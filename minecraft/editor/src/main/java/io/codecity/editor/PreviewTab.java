@@ -337,7 +337,7 @@ final class PreviewTab extends EditorScreen.Tab {
       y = number(use == Use.BILLBOARD ? "Height" : "Length", deep, 1, LONGEST, n -> deep = n, x + 6, y);
     }
     if (use == Use.STREET) y = number("Gate height", tall, 0, 100, n -> tall = n, x + 6, y);
-    y = number("Age", age, PackDraft.AGES.getFirst(), PackDraft.AGES.getLast(), n -> age = n, x + 6, y);
+    y = number("Age", age, 0, 100, n -> age = n, x + 6, y);
     y = number("Era left", part, 0, 100, n -> part = n, x + 6, y);
     if (use == Use.BUILDING) {
       y = colors(x, y + 4, w);

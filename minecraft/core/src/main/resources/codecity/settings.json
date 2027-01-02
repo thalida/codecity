@@ -218,6 +218,7 @@
       "GAPS": 2,
       "GAP_WIDTH": 12,
       "AWAY": 5,
+      "UNEVEN": 0.4,
       "FALL": 0.9,
       "MIST": 1
     },
@@ -242,8 +243,7 @@
       "DEEP_4": "minecraft:deepslate"
     },
     "BENCHES": {
-      "MANY": 1,
-      "APART": 45
+      "APART": 100
     },
     "UNDERSIDE": {
       "WAVES": 1,
@@ -297,7 +297,7 @@
       "SOFT": 5,
       "FROM": 0.55,
       "GRASS": 1,
-      "DRIFTS": 1,
+      "PATCHES": 60,
       "ERAS": 48,
       "GRASS_COLOR": "#3f9c86",
       "GRASS_COLOR_2": "#6d7fc0",
@@ -373,7 +373,6 @@
     },
     "PICTURES": {
       "PIXELS": "16",
-      "LEAST": 0.35,
       "UNEVEN": 1.5
     },
     "LANDMARKS": {
@@ -507,7 +506,9 @@
       "LIGHT": 10,
       "WORN": 33,
       "OLD": 67,
-      "UNDATED": 25
+      "UNDATED": 25,
+      "RUINED": 0.45,
+      "KEEPS": 0.35
     },
     "FOREST": {
       "APART": 1.25,
@@ -854,11 +855,27 @@
       },
       {
         "title": "Wear starts slowly",
-        "tip": "How long everything stays nearly new before its wear shows: walls, windows, roads, gates, pictures and bats. At 1 it shows evenly, and higher leaves more of it for very old ones.",
+        "tip": "How long everything stays nearly new before its wear shows: buildings, streets, gates, pictures, bats, fog, light, sounds and the map. At 1 it shows evenly, and higher leaves more of it for very old ones.",
         "of": "WEAR.CURVE",
         "min": 1,
         "max": 4,
         "step": 0.1
+      },
+      {
+        "title": "How ruined a full ruin is",
+        "tip": "How much has fallen from a building, street or gate that is worn all the way. At 0 nothing ever falls, and at 1 all of it has but what holds the rest up.",
+        "of": "WEAR.RUINED",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
+      {
+        "title": "What a full ruin keeps",
+        "tip": "How much of its light, color and sound is left on what is worn all the way: pictures, lamp light, music and the notes at a gate. It gets less bit by bit. At 1 none of it ever fades.",
+        "of": "WEAR.KEEPS",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
       },
       {
         "title": "Words for wear",
@@ -1348,6 +1365,14 @@
         "step": 1
       },
       {
+        "title": "Slope of the land",
+        "tip": "How many blocks the land may rise or fall for each block away from a street, a plot or a lake. Lakes get deeper as fast. Lower is gentler. Shows the next time the city is rebuilt.",
+        "of": "PLAINS.SLOPE",
+        "min": 0.05,
+        "max": 1,
+        "step": 0.05
+      },
+      {
         "title": "Lakes",
         "tip": "How much of the land outside the city is water, in percent. Lakes of all sizes are added until it is, and spill over where they reach the edge. At 0 there are none. Shows the next time the city is rebuilt.",
         "of": "WATER.SHARE",
@@ -1356,12 +1381,20 @@
         "step": 0.5
       },
       {
-        "title": "Benches",
-        "tip": "How many benches there are for every 100 by 100 blocks of land outside the city, wherever there is a good view: of water, over the edge or back at the city. At 0 there are none. Shows the next time the city is rebuilt.",
-        "of": "BENCHES.MANY",
+        "title": "How uneven lakes are",
+        "tip": "How far their shores are from round, their beds from even and the ends of waterfalls from straight. Shows the next time the city is rebuilt.",
+        "of": "WATER.UNEVEN",
         "min": 0,
-        "max": 10,
-        "step": 0.25
+        "max": 0.8,
+        "step": 0.05
+      },
+      {
+        "title": "Benches",
+        "tip": "How many blocks there are between any two benches. They stand wherever there is a good view: of water, over the edge or back at the city. At 0 there are none. Shows the next time the city is rebuilt.",
+        "of": "BENCHES.APART",
+        "min": 0,
+        "max": 400,
+        "step": 5
       },
       {
         "title": "Blocks of the land",
@@ -1408,6 +1441,17 @@
           "Ore 5": "UNDERSIDE.GEM_5",
           "Ore 6": "UNDERSIDE.GEM_6",
           "Ore 7": "UNDERSIDE.GEM_7"
+        }
+      },
+      {
+        "title": "Size of patches",
+        "tip": "About how many blocks wide an area of one kind of ground is. Patches of plants, and everything smaller, follow it. Shows the next time the city is rebuilt.",
+        "of": "WILD.PATCHES",
+        "min": 10,
+        "max": 200,
+        "step": 5,
+        "with": {
+          "WILD.DRIFTS": 0.01666667
         }
       },
       {

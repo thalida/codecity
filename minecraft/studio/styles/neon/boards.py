@@ -1,6 +1,6 @@
 """What a neon building shows a picture on: a big glowing screen with a lit edge, and vines finding their way in."""
 
-from streets import billboard, board_lights, pieces
+from streets import billboard, bulbs, pieces
 
 SCREEN = ("sea_lantern", "picture")
 CASE = ("black_concrete", "board frame")
@@ -20,7 +20,7 @@ def big_screen():
 
 PIECES = pieces(big_screen)
 ROWS = {
-    "picture": {"patch": 1, 0: ["sea_lantern"], 50: [("sea_lantern", 55), ("gray_concrete", 45)], 100: ["black_concrete"]},
-    "board frame": {0: ["black_concrete"], 100: [("black_concrete", 80), ("gray_concrete", 20)]},
-    "board light": board_lights("pearlescent_froglight"),
+    "picture": {"patch": 1, "new": ["sea_lantern"], "worn": ["black_concrete"]},
+    "board frame": {"new": ["black_concrete"], "worn": ["gray_concrete"]},
+    "board light": bulbs("pearlescent_froglight"),
 }

@@ -86,7 +86,7 @@ public final class Builder {
             p -> isOpen(b, spots, p),
             p -> spots.containsKey(p) && b.label(spots.get(p)).equals(Palette.WINDOW),
             b.ground());
-    Map<BlockPos, Double> turns = turns(b, spots, lamps, palette, exposed, file);
+    Map<BlockPos, Palette.Turn> turns = turns(b, spots, lamps, palette, exposed, file);
     spots.forEach(
         (to, from) -> {
           BlockState placed = b.blocks().get(from);
@@ -104,82 +104,35 @@ public final class Builder {
                       .orElse(placed));
         });
     dropLoose(b, spots, palette, out);
-    for (String label : palette.sure())
-      spots.keySet().stream()
-          .filter(p -> b.label(spots.get(p)).equals(label))
-          .mapToDouble(turns::get)
-          .min()
-          .stream()
-          .boxed()
-          .flatMap(turn -> palette.first(label, turn).stream())
-          .forEach(
-              name ->
-                  named(name).ifPresent(
-                      wanted ->
-                          inSight(b, label, spots, out)
-                              .ifPresent(
-                                  p -> out.put(p, with(wanted.defaultBlockState(), name)))));
     return out;
   }
 
   /**
-   * When each spot changes, from 0 to 1. Windows go dim one after another, each as long after the
-   * last, so how worn a building is says how many did and the first goes right away. What has none
-   * starts with its first small patch instead.
+   * When each spot changes. Windows go dim one after another, each as long after the last, so how
+   * worn a building is says how many did.
    */
-  private static Map<BlockPos, Double> turns(
+  private static Map<BlockPos, Palette.Turn> turns(
       Building b, Map<BlockPos, BlockPos> spots, Map<BlockPos, BlockPos> lamps, Palette palette,
       Exposed exposed, long file) {
-    Map<BlockPos, Double> out = new HashMap<>();
-    TreeSet<Double> lights = new TreeSet<>();
-    TreeSet<Double> others = new TreeSet<>();
+    Map<BlockPos, Palette.Turn> out = new HashMap<>();
+    TreeSet<Palette.Turn> lights = new TreeSet<>();
     spots.forEach(
         (to, from) -> {
           String label = b.label(from);
           if (label.isEmpty()) return;
           BlockPos p = lamps.getOrDefault(to, foot(to, b.blocks().get(from)));
-          double turn =
+          Palette.Turn turn =
               palette.turn(label, file, p.getX(), p.getY(), p.getZ(), exposed.at(p));
           out.put(to, turn);
           if (label.equals(Palette.LIGHT)) lights.add(turn);
-          else if (palette.isWorn()
-              && !palette.comesWithAge(label)
-              && !palette.block(label, file, p.getX(), p.getY(), p.getZ(), 0.0)
-                  .equals(palette.block(label, file, p.getX(), p.getY(), p.getZ(), 1.0)))
-            others.add(turn);
         });
-    Map<Double, Double> places = new HashMap<>();
-    for (double turn : lights) places.put(turn, (double) places.size() / lights.size());
-    if (lights.isEmpty() && !others.isEmpty()) places.put(others.first(), 0.0);
+    Map<Palette.Turn, Palette.Turn> places = new HashMap<>();
+    for (Palette.Turn turn : lights)
+      places.put(turn, new Palette.Turn((double) places.size() / lights.size(), turn.pace()));
     out.replaceAll(
         (p, turn) ->
-            lights.isEmpty() || b.label(spots.get(p)).equals(Palette.LIGHT)
-                ? places.getOrDefault(turn, turn)
-                : turn);
+            b.label(spots.get(p)).equals(Palette.LIGHT) ? places.getOrDefault(turn, turn) : turn);
     return out;
-  }
-
-  /** The spot of a label that is easiest to see from the street, next to something to hold on to. */
-  private static Optional<BlockPos> inSight(
-      Building b, String label, Map<BlockPos, BlockPos> from, Map<BlockPos, BlockState> out) {
-    int front = from.keySet().stream().mapToInt(BlockPos::getZ).max().orElse(0);
-    return from.keySet().stream()
-        .filter(p -> b.label(from.get(p)).equals(label))
-        .filter(p -> Arrays.stream(Direction.values()).anyMatch(d -> isSolid(out, p.relative(d))))
-        .min(
-            Comparator.comparing((BlockPos p) -> isHidden(out, p, front))
-                .thenComparing(BlockPos::getY)
-                .thenComparing(p -> -p.getZ())
-                .thenComparing(BlockPos::getX));
-  }
-
-  private static boolean isSolid(Map<BlockPos, BlockState> out, BlockPos p) {
-    return out.containsKey(p) && full(out.get(p).getBlock());
-  }
-
-  /** Whether anything solid is between a spot and the front of the building. */
-  private static boolean isHidden(Map<BlockPos, BlockState> out, BlockPos p, int front) {
-    return IntStream.rangeClosed(1, front - p.getZ()).anyMatch(n -> isSolid(out, p.south(n)));
   }
 
   /** What comes with age goes again if what it held on to is gone, or was left out of this size. */

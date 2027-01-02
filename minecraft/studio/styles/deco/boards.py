@@ -1,6 +1,6 @@
 """What an Art deco building hangs a picture on: a poster in a stepped gold frame, lit from above."""
 
-from streets import billboard, board_lights, pieces
+from streets import billboard, bulbs, pieces
 
 POSTER = ("white_concrete", "picture")
 WALL = ("cyan_concrete", "wall color")
@@ -22,7 +22,7 @@ def poster():
 
 PIECES = pieces(poster)
 ROWS = {
-    "picture": {"patch": 1, 0: ["white_concrete"], 50: [("white_concrete", 75), ("light_gray_concrete", 25)], 100: [("white_concrete", 30), ("light_gray_concrete", 45), ("gray_concrete", 25)]},
-    "board stone": {0: ["smooth_quartz"], 50: [("smooth_quartz", 68), ("polished_diorite", 32)], 100: [("smooth_quartz", 22), ("polished_diorite", 38), ("diorite", 40)]},
-    "board light": board_lights("ochre_froglight"),
+    "picture": {"patch": 1, "new": ["white_concrete"], "worn": [("light_gray_concrete", 64), ("gray_concrete", 36)]},
+    "board stone": {"new": ["smooth_quartz"], "worn": [("polished_diorite", 49), ("diorite", 51)]},
+    "board light": bulbs("ochre_froglight"),
 }

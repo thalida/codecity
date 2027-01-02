@@ -1,5 +1,7 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.city.WearWords;
+
 /**
  * How a color shows how long a file was left alone.
  *
@@ -12,7 +14,7 @@ public record AgeFade(double rich, double light, double much) {
    * @param age from 0 for the newest to 100 for the oldest
    */
   public int of(int color, double age) {
-    double old = Math.clamp(age / 100 * much, 0, 1);
+    double old = Math.clamp(WearWords.shows(age) / 100 * much, 0, 1);
     double keeps = 1 + (Math.min(1, rich) - 1) * old;
     double bright = 1 + (Math.min(1, light) - 1) * old;
     int[] parts = {color >> 16 & 255, color >> 8 & 255, color & 255};

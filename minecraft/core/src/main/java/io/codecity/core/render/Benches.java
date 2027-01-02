@@ -12,12 +12,9 @@ import java.util.function.IntBinaryOperator;
  * facing the city. Always on level open land, with nothing in the way of the view.
  */
 public final class Benches {
-  /**
-   * @param many how many there are for every 100 by 100 blocks of open land
-   * @param apart how many blocks there are between any two
-   */
-  public record Look(double many, double apart) {
-    public static final Look NONE = new Look(0, 0);
+  /** @param apart how many blocks there are between any two, or 0 for no benches */
+  public record Look(double apart) {
+    public static final Look NONE = new Look(0);
   }
 
   /** The middle of a seat, right over the ground, and which way someone on it looks. */
@@ -38,24 +35,18 @@ public final class Benches {
     CITY
   }
 
-  /** How many blocks of open land there are to one, where there is as much as asked for. */
-  private static final double LAND = 10_000;
-  /** How many spots are looked at for each before there is taken to be no good view left. */
+  /** How many spots are looked at where one bench has room, and in all at most. */
   private static final int TRIES = 400;
+  private static final int MOST_TRIES = 1_000_000;
   /** How far a bench reaches from its middle to each side, behind it, and with room for feet. */
   private static final int SIDE = 2;
   private static final int BEHIND = 1;
   private static final int BEFORE = 1;
-  /** How far it is from a bench to what it looks at. */
-  private static final int NEAR = 2;
-  private static final int FAR = 6;
-  /** How many blocks of the view have to be open, and how much higher the land in it may get. */
-  private static final int OPEN = 12;
+  /** The closest it can be to what it looks at, with room for feet. */
+  static final int NEAR = BEFORE + 1;
+  /** How much higher than a bench the land in its view may get, and how tall people are. */
   private static final int EYES = 1;
-  /** How far over the streets a hill is worth sitting on. */
-  private static final int HIGH = 3;
-  /** From how many blocks away the city still fills the view. */
-  private static final int CLOSE = 60;
+  private static final int PERSON = 2;
 
   private final Look look;
   private final Island island;
@@ -63,6 +54,9 @@ public final class Benches {
   private final Room built;
   private final Room forest;
   private final IntBinaryOperator ground;
+  private final double far;
+  private final double open;
+  private final double tallest;
   private final List<Bench> all = new ArrayList<>();
 
   /**
@@ -70,46 +64,48 @@ public final class Benches {
    * @param built how far everything built is
    * @param forest how far the nearest tree's leaves are
    * @param ground how high the land is anywhere, water and all
+   * @param tallest how high the tallest building is
    */
   Benches(
-      Look look, Island island, Waters waters, Room built, Room forest, IntBinaryOperator ground,
-      long seed) {
-    this.look = look;
+      Plains.Land land, Island island, Waters waters, Room built, Room forest,
+      IntBinaryOperator ground, double tallest, long seed) {
+    look = land.benches();
     this.island = island;
     this.waters = waters;
     this.built = built;
     this.forest = forest;
     this.ground = ground;
-    if (island == null) return;
+    this.tallest = tallest;
+    far = Math.max(NEAR, land.water().away());
+    open = land.cover().near();
+    if (island == null || look.apart == 0) return;
     SplittableRandom random = new SplittableRandom(seed);
-    Island.Open land = island.open(SIDE);
-    int many = (int) Math.round(look.many * land.area() / LAND);
     // Few spots at random are by water, so lakes get theirs first. The rest go to any good view.
     List<BlockRect> lakes = waters.still();
-    for (int i = 0; i < many && !lakes.isEmpty(); i++)
-      if (!add(random, facing -> beside(lakes, facing, random))) break;
-    for (int i = all.size(); i < many; i++) add(random, facing -> land.any(random));
+    if (!lakes.isEmpty()) fill(random, lakes.size(), facing -> beside(lakes, facing, random));
+    Island.Open around = island.open(SIDE);
+    if (!around.spots().isEmpty()) fill(random, around.area(), facing -> around.any(random));
   }
 
   List<Bench> all() {
     return all;
   }
 
-  /** Looks at one spot after another until a bench can stand there. */
-  private boolean add(SplittableRandom random, Function<Facing, int[]> spot) {
-    for (int n = 0; n < TRIES; n++) {
+  /** Looks at one spot after another, and puts a bench wherever one can stand. */
+  private void fill(SplittableRandom random, double area, Function<Facing, int[]> spot) {
+    double tries = Math.min(MOST_TRIES, TRIES * (1 + area / (look.apart * look.apart)));
+    for (int n = 0; n < tries; n++) {
       Facing facing = Facing.values()[random.nextInt(Facing.values().length)];
       int[] at = spot.apply(facing);
       Bench found = look(at[0], at[1], facing);
-      if (found != null) return all.add(found);
+      if (found != null) all.add(found);
     }
-    return false;
   }
 
   /** A few blocks back from some water, for someone who looks at it. */
-  private static int[] beside(List<BlockRect> lakes, Facing facing, SplittableRandom random) {
+  private int[] beside(List<BlockRect> lakes, Facing facing, SplittableRandom random) {
     BlockRect of = lakes.get(random.nextInt(lakes.size()));
-    int back = random.nextInt(NEAR, FAR + 1);
+    int back = random.nextInt(NEAR, (int) far + 1);
     return new int[] {of.minX() - back * ahead(facing)[0], of.minZ() - back * ahead(facing)[1]};
   }
 
@@ -122,13 +118,14 @@ public final class Benches {
     if (all.stream().anyMatch(b -> Math.hypot(b.x - x, b.z - z) < look.apart)) return null;
     if (!fits(x, z, ahead)) return null;
     int y = ground.applyAsInt(x, z);
-    if (view == View.CITY && y < HIGH) return null;
+    // From up on a hill, over the heads of those on the streets.
+    if (view == View.CITY && y <= PERSON) return null;
     return open(x, y, z, ahead) ? new Bench(x, y + 1, z, facing, view) : null;
   }
 
   /** What someone here would look at, or null if it's nothing worth sitting down for. */
   private View view(int x, int z, int[] ahead) {
-    for (int n = NEAR; n <= FAR; n++) {
+    for (int n = NEAR; n <= far; n++) {
       int atX = x + n * ahead[0];
       int atZ = z + n * ahead[1];
       if (!island.has(atX, atZ)) return View.EDGE;
@@ -156,7 +153,7 @@ public final class Benches {
   }
 
   private boolean open(int x, int y, int z, int[] ahead) {
-    for (int n = 1; n <= OPEN; n++) {
+    for (int n = 1; n <= open; n++) {
       int atX = x + n * ahead[0];
       int atZ = z + n * ahead[1];
       if (!island.has(atX, atZ)) return true;
@@ -166,10 +163,11 @@ public final class Benches {
     return true;
   }
 
+  /** From no farther away than its tallest building is high, or the city looks small. */
   private boolean towardCity(int x, int z, int[] ahead) {
     double away = built.at(x, z);
-    return away <= CLOSE
-        && built.at(x + OPEN * ahead[0], z + OPEN * ahead[1]) < away - OPEN / 2.0;
+    int on = (int) open;
+    return away <= tallest && built.at(x + on * ahead[0], z + on * ahead[1]) < away - open / 2;
   }
 
   private static int[] ahead(Facing facing) {

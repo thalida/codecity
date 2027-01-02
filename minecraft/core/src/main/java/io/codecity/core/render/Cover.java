@@ -1,5 +1,8 @@
 package io.codecity.core.render;
 
+import io.codecity.core.settings.Scale;
+import java.util.Arrays;
+
 /**
  * What the top of the land is, which goes by where it is: teal where it is low or by water, violet
  * on hills, moss close to the forest and grass on the rest. Where two meet they mix in clumps that
@@ -17,7 +20,7 @@ public final class Cover {
    * @param moss how much of the land by the forest is moss, where 1 is about half
    * @param marsh how many of the dips are marshes, where 1 is a few
    * @param shade how much of the forest's ground is dark soil, where 1 is a few spots
-   * @param size how wide those areas are, where 1 is about sixty blocks
+   * @param size about how many blocks wide those areas are
    * @param soft about how many blocks it takes where one mixes with the next
    * @param from how much of any reason it takes for half the land to follow it
    */
@@ -25,23 +28,17 @@ public final class Cover {
       double glades, double moss, double marsh, double shade, double size, double soft,
       double from) {
     static final Look NONE = new Look(0, 0, 0, 0, 1, 1, 1);
-  }
 
-  /** How many blocks from water the land is wet, and from a tree it still belongs to the forest. */
-  private static final double WET = 16;
-  private static final double WOODS = 14;
-  /** How many blocks over or under the streets a real hill or dip is. */
-  private static final double HILL = 6;
-  private static final double DIP = 4;
-  /** About how much less of a reason there is one block on. */
-  private static final double FADE = 0.04;
-  private static final double WIDE = 60;
-  /** How many blocks across the long tongues and the small clumps at an edge are. */
-  private static final double TONGUE = 20;
-  private static final double CLUMP = 9;
-  /** How many blocks across a marsh and a dark spot in the forest are, about. */
-  private static final double MARSHY = 45;
-  private static final double SHADY = 28;
+    /** Up to how many blocks away something still counts as beside it, as woods and water do. */
+    double near() {
+      return size / 4;
+    }
+
+    /** About how many blocks wide the smallest clumps are. */
+    double clump() {
+      return near() / 2;
+    }
+  }
 
   private static final int WOODED = 13;
   private static final int TONGUES = 14;
@@ -53,50 +50,61 @@ public final class Cover {
   private final Plains.Shape shape;
   private final Room water;
   private final Room trees;
+  private final Scale hills;
+  private final Scale dips;
 
-  Cover(Look look, Plains.Shape shape, Room water, Room trees) {
+  /** @param heights how high the land of this island is, here and there, over the streets */
+  Cover(Look look, Plains.Shape shape, Room water, Room trees, int[] heights) {
     this.look = look;
     this.shape = shape;
     this.water = water;
     this.trees = trees;
+    hills = Scale.of(Arrays.stream(heights).filter(h -> h > 0).asDoubleStream());
+    dips = Scale.of(Arrays.stream(heights).filter(h -> h < 0).mapToDouble(h -> -h));
   }
 
   /** @param height of the land over the streets */
   String at(int x, int z, double height) {
     double tint = shape.tint(x, z);
-    double wet = near(water, WET, x, z);
-    double low = Math.clamp(-height / HILL, 0, 1);
-    double high = Math.clamp(height / HILL, 0, 1);
+    double wet = near(water, x, z);
+    double low = height < 0 ? dips.share(-height) : 0;
+    double high = height > 0 ? hills.share(height) : 0;
     // The grass drifts between the same two colors, so each goes where it already looks like that.
-    double teal = strength(look.glades, wet + low - 0.4 * tint);
-    double violet = strength(look.glades, high + 0.4 * tint - wet);
-    double wave = shape.wave(WOODED, WIDE * look.size, x, z);
-    double moss = strength(look.moss, near(trees, WOODS, x, z) * (0.6 + 0.6 * wave));
+    double teal = strength(look.glades, wet + low * (1 - tint));
+    double violet = strength(look.glades, high * (1 + tint) - wet);
+    double woods = near(trees, x, z);
+    double moss = strength(look.moss, half(woods, shape.wave(WOODED, look.size, x, z)));
     double most = Math.max(moss, Math.max(teal, violet));
-    double clump = (1 + uneven(shape, x, z)) / 2;
+    double clump = (1 + uneven(x, z)) / 2;
     if (most <= clump) return CityRenderer.GRASS;
     if (most == moss) {
-      double dark = near(trees, WOODS, x, z) * (0.5 + 0.7 * shape.wave(SHADES, SHADY, x, z));
+      double dark = half(woods, shape.wave(SHADES, look.size / 2, x, z));
       return strength(look.shade, dark) > clump ? SHADE : MOSS;
     }
     if (most != teal) return VIOLET;
-    double dip = Math.clamp(-height / DIP, 0, 1);
-    double marsh = dip * (0.5 + 0.7 * shape.wave(MARSHES, MARSHY, x, z));
+    double marsh = half(low, shape.wave(MARSHES, look.size, x, z));
     return strength(look.marsh, marsh) > clump ? MARSH : TEAL;
+  }
+
+  /** As much of a reason as it takes for half of wherever the first one is all there. */
+  private double half(double reason, double wave) {
+    return look.from * reason * (1 + wave);
   }
 
   /** From 0 where nothing is like that to 1 where everything is. */
   private double strength(double amount, double reason) {
     if (amount <= 0) return 0;
-    return Math.clamp((reason * amount - look.from) / (FADE * Math.max(1, look.soft)) + 0.5, 0, 1);
+    double mixed = Math.max(1, look.soft) / (look.size / 2);
+    return Math.clamp((reason * amount - look.from) / mixed + 0.5, 0, 1);
   }
 
-  private static double near(Room of, double far, int x, int z) {
-    return of.has(x, z) ? Math.clamp(1 - of.at(x, z) / far, 0, 1) : 0;
+  private double near(Room of, int x, int z) {
+    return of.has(x, z) ? Math.clamp(1 - of.at(x, z) / look.near(), 0, 1) : 0;
   }
 
-  /** From -1 to 1, in rounded tongues and clumps and never in single blocks. */
-  static double uneven(Plains.Shape shape, int x, int z) {
-    return 0.6 * shape.wave(TONGUES, TONGUE, x, z) + 0.4 * shape.wave(CLUMPS, CLUMP, x, z);
+  /** From -1 to 1, in rounded tongues and clumps half as big, and never in single blocks. */
+  double uneven(int x, int z) {
+    return (2 * shape.wave(TONGUES, look.near(), x, z) + shape.wave(CLUMPS, look.clump(), x, z))
+        / 3;
   }
 }

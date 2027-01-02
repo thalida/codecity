@@ -132,7 +132,7 @@ is moved.
 
 **How worn a building is** goes by how long nobody touched its file. There is no number it waits for:
 any wear at all shows, also a fraction of a percent, though the card says Fresh until **A little worn from** (10%, about 11 weeks). At first that is one dim window or a small faded patch. It grows slowly at first (**Wear starts slowly**), so
-most of it comes late. Damp places wear first (`Exposed`): under windows and ledges, along the ground and along the edges of roads. The percent itself goes fast at first and ever slower (`Aging`): half
+most of it comes late. Each block goes from new to worn to gone, and **How ruined a full ruin is** says how much falls in all. Damp places are first (`Exposed`): under windows and ledges, along the ground and along the edges of roads. The percent itself goes fast at first and ever slower (`Aging`): half
 after the half-life of 2 years, and all the way after **Years to a full ruin**. An edit repairs part of that,
 the first the most, until **Edits to fix a ruin** in a row make even a ruin new. The edit that takes a file to a new era builds it anew, and it wears from
 that day on. `Wear` works it out from the last day of work in each of those weeks.
@@ -336,12 +336,13 @@ does it, with no animals, and no trees but the commits. `Plains` brings it level
 is built. From there it rises or falls by at most `PLAINS.SLOPE` blocks for each block farther away, and evens out
 until it is at its own height. `PLAINS.HILLS` is how strongly it does so on its own. The game's own way of fitting land to villages
 (`Beardifier`) reaches only 12 blocks out, so it can't do this for a city.
-Its top (`Cover`) goes by where it is: teal in low places and by water, violet on hills, moss by the forest, grass on the rest.
+Its top (`Cover`) goes by where it is: teal in low places and by water, violet on hills (high and low by this island's own land, on the one formula), moss by the forest, grass on the rest.
 
 **Benches** (`Benches`) stand on level open land wherever there is a good view: of water, over the island's edge, or from a hill back at the city.
-Lakes get theirs first. The `BENCHES` settings say how many there are for so much land and how far apart. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
+Lakes get theirs first. They fill all such places, `BENCHES.APART` blocks from each other. How close the city still fills the view goes by its tallest building. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
 
-**Water** (`Waters`): lakes, only outside the outline of everything that stands there. They are added in all sizes until `WATER.SHARE` percent of that land is water.
+**Water** (`Waters`): lakes, only outside the outline of everything that stands there. They are added until `WATER.SHARE` percent of that land is water,
+from as wide as the city's usual street to as wide as there is room for. Their banks and their ground go down as fast as `PLAINS.SLOPE` lets land do anywhere.
 One that reaches the island's edge has a narrow shore there with gaps in it, and falls off through those. Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
 (`structure_void`), which hold it back, and players' games draw mist around those (`Mist`). The `WATER` settings change all of it.
 Their bed is in patches: pale and muddy in the shallows, dark at the deepest, with wet ground around them. The `POND` settings

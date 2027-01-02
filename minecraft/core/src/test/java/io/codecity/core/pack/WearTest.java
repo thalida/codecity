@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.PackDraft.Rows;
+import io.codecity.core.settings.SettingsLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,10 +31,11 @@ class WearTest {
     }
   }
 
+  /** Where it is damp, as that goes first. */
   private static double gone(Palette now, String label) {
     int gone = 0;
     for (int i = 0; i < SIDE * SIDE * SIDE; i++)
-      if (now.block(label, 7, i % SIDE, i / SIDE % SIDE, i / SIDE / SIDE, false).equals(Optional.of("air")))
+      if (now.block(label, 7, i % SIDE, i / SIDE % SIDE, i / SIDE / SIDE, true).equals(Optional.of("air")))
         gone++;
     return (double) gone / (SIDE * SIDE * SIDE);
   }
@@ -75,11 +77,11 @@ class WearTest {
         int fresh = 0;
         for (int i = 0; i < SIDE * SIDE * SIDE; i++) {
           String now =
-              half.block(Palette.WALL, 7, i % SIDE, i / SIDE % SIDE, i / SIDE / SIDE, false)
+              half.block(Palette.WALL, i, 0, 0, 0, i % 2 == 0)
                   .orElseThrow();
           if (now.endsWith("_concrete") || now.endsWith("_wool")) fresh++;
         }
-        assertEquals(0.45, (double) fresh / (SIDE * SIDE * SIDE), 0.12, name + " " + color);
+        assertEquals(0.5, (double) fresh / (SIDE * SIDE * SIDE), 0.05, name + " " + color);
       }
   }
 
@@ -91,8 +93,18 @@ class WearTest {
       assertEquals(w.ordinal() - 1, WearWords.of(w.from() - 0.01).ordinal());
     }
     assertEquals(WearWords.FRESH, WearWords.of(0));
-    assertEquals(0, WearWords.broken(WearWords.WORN.from()));
-    assertEquals(1, WearWords.broken(100));
+  }
+
+  /** Light, color and sound go by the same wear as everything else. */
+  @Test
+  void whatIsLeftGoesFromAllToWhatARuinKeeps() {
+    assertEquals(1, WearWords.left(0));
+    assertEquals(SettingsLoader.ruinKeeps(), WearWords.left(100), 1e-9);
+    double before = 1;
+    for (int age = 1; age <= 100; age++) {
+      assertTrue(WearWords.left(age) < before, "nothing faded at " + age);
+      before = WearWords.left(age);
+    }
   }
 
   /** Each word looks clearly different from the one before, and hardly anything shows early on. */

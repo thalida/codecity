@@ -291,9 +291,9 @@ def gem_floor(material):
 
 def gem_rows(material):
     """What age does to the gem's colors: glass clouds over, the ground fades, and the lights over it dim."""
-    clouded = lambda c: {"patch": 1, 0: [c], 50: [(c, 85), ("gray_stained_glass", 15)], 100: [(c, 60), ("gray_stained_glass", 40)]}
-    faded = lambda c, old: {"patch": 3, 0: [c], 50: [(c, 80), (old, 20)], 100: [(c, 35), (old, 65)]}
-    lit = {0: ["light[level=15]"], 50: ["light[level=11]"], 100: ["light[level=4]"]}
+    clouded = lambda c: {"patch": 1, "new": [c], "worn": [(c, 60), ("gray_stained_glass", 40)]}
+    faded = lambda c, old: {"patch": 3, "new": [c], "worn": [(c, 35), (old, 65)]}
+    lit = {"all": True, "new": ["light[level=15]"], "worn": ["light[level=11]"], "gone": ["light[level=4]"]}
     floor = {label: faded(new, f"{c}_terracotta") for c, (new, label) in zip(GEM_COLORS, gem_floor(material))}
     return {label: clouded(glass) for glass, label in GEM_SIDES} | floor | {OVER[1]: lit, INSIDE[1]: bulbs(INSIDE[0])}
 
@@ -423,22 +423,15 @@ def empty_plot(path, stones, step, post, top, rope, goods, posts=2):
 
 
 def lanterns(kept=False):
-    """A lantern burns lower and blue with age. One that lights a street is kept, others are gone in the end."""
-    if kept:
-        return {"patch": 1, 0: ["lantern"], 50: [("lantern", 30), ("soul_lantern", 70)], 100: ["soul_lantern"]}
-    return {"patch": 1, 0: ["lantern"], 50: [("lantern", 30), ("soul_lantern", 45), ("air", 25)], 100: ["air"]}
+    """A lantern burns low and blue with age. One that lights a street is kept, others are gone in the end."""
+    return {"patch": 1, "new": ["lantern"], "worn": ["soul_lantern"]} | ({} if kept else {"gone": ["air"], "all": True})
 
 
 def bulbs(new):
     """The same for a block of light: copper bulbs dim as they weather, then all go out."""
     weathered, oxidized = "waxed_weathered_copper_bulb[lit=true]", "waxed_oxidized_copper_bulb[lit="
-    return {"patch": 1, 0: [new], 50: [(new, 25), (weathered, 30), (oxidized + "true]", 20), (oxidized + "false]", 25)], 100: [oxidized + "false]"]}
-
-
-def board_lights(new):
-    """The same for the frame of a billboard, which goes dark sooner, like the picture in it."""
-    weathered, oxidized = "waxed_weathered_copper_bulb[lit=true]", "waxed_oxidized_copper_bulb[lit="
-    return {"patch": 1, 0: [new], 50: [(weathered, 30), (oxidized + "true]", 35), (oxidized + "false]", 35)], 100: [oxidized + "false]"]}
+    worn = [(weathered, 60), (oxidized + "true]", 40)]
+    return {"patch": 1, "all": True, "new": [new], "worn": worn, "gone": [oxidized + "false]"]}
 
 
 def thing(wide, deep, blocks, often=1):
@@ -483,57 +476,24 @@ def pieces(*drawings):
 
 
 def overgrown():
-    """How what gathers on a street comes up with age, the same in every style."""
+    """What gathers on a street as it wears, the same in every style."""
 
-    def leaves(new, half, old):
-        rows = {}
-        for age, (few, some, many) in ((0, (new, 0, 0)), (50, (half // 3, half // 3, half // 3)), (100, (0, old // 3, old - old // 3))):
-            found = [(LEAF + n, p) for n, p in (("1]", few), ("2]", some), ("4]", many)) if p]
-            rows[age] = [("air", 100 - few - some - many), *found]
-        return {"patch": 3, **rows}
+    def over(share, *what):
+        return {"patch": 3, "new": ["air"], "worn": [("air", 100 - share), *what]}
 
-    def moss(half, old):
-        return {"patch": 3, 0: ["air"], 50: [("air", 100 - half), ("moss_carpet", half)], 100: [("air", 100 - old), ("moss_carpet", old)]}
+    def leaves(share):
+        return over(share, (LEAF + "2]", share // 3), (LEAF + "4]", share - share // 3))
 
     return {
-        "road moss": moss(20, 50),
-        "edge moss": moss(35, 70),
-        "road leaves": leaves(16, 45, 75),
-        "edge leaves": leaves(40, 75, 92),
-        "plot ground": {
-            "patch": 3,
-            0: ["air"],
-            50: [("air", 75), ("coarse_dirt", 10), ("moss_block", 15)],
-            100: [("air", 40), ("coarse_dirt", 20), ("moss_block", 40)],
-        },
+        "road moss": over(50, ("moss_carpet", 50)),
+        "edge moss": over(70, ("moss_carpet", 70)),
+        "road leaves": leaves(75),
+        "edge leaves": leaves(92),
+        "plot ground": over(60, ("coarse_dirt", 20), ("moss_block", 40)),
     }
 
 
-def mossy(new, half, old, moss=1.0):
+def mossy(new, old):
     """A road block's ageing. Moss blocks are part of the road, level with it, and come up in the same
     patches as the carpet over them."""
-
-    def with_moss(blocks, share):
-        share = round(share * moss)
-        left = 100 - share
-        out = [(b, p * left // 100) for b, p in blocks]
-        out[0] = (out[0][0], out[0][1] + left - sum(p for _, p in out))
-        return [*out, ("moss_block", share)] if share else out
-
-    return {"patch": 3, 0: new, 50: with_moss(half, 10), 100: with_moss(old, 30)}
-
-
-def whole(row):
-    """The same wear without what falls out, for a gate: it gets old, but keeps every part."""
-    return {age: full(blocks) if isinstance(blocks, list) else blocks for age, blocks in row.items()}
-
-
-def full(blocks):
-    """The other blocks take the share of the empty ones."""
-    kept = [b for b in blocks if b[0] != "air"]
-    if len(kept) == len(blocks):
-        return blocks
-    total = sum(share for _, share in kept)
-    shares = [share * 100 // total for _, share in kept]
-    shares[0] += 100 - sum(shares)
-    return [(name, share) for (name, _), share in zip(kept, shares)]
+    return {"patch": 3, "new": new, "worn": [*((b, p * 7 // 10) for b, p in old), ("moss_block", None)]}

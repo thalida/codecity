@@ -160,6 +160,16 @@ public final class SettingsLoader {
     return number(world, "WEAR", "UNDATED");
   }
 
+  /** How ruined a full ruin is, from 0, nothing ever falls, to 1, all of it has. */
+  public static double ruined() {
+    return number(world, "WEAR", "RUINED");
+  }
+
+  /** How much of its light, color and sound something keeps on a full ruin, from 0 to 1. */
+  public static double ruinKeeps() {
+    return number(world, "WEAR", "KEEPS");
+  }
+
   /** How much earlier wear comes to what is exposed than to the rest, from 0 to 1. */
   public static double wearLead() {
     return number(world, "WEAR", "LEAD");
@@ -608,7 +618,7 @@ public final class SettingsLoader {
   public static Plains.Land plains() {
     return plains(
         number(world, "PLAINS", "LEVEL"), number(world, "WORLD", "GROUND_BUFFER_PERCENT"),
-        new Benches.Look(number(world, "BENCHES", "MANY"), number(world, "BENCHES", "APART")));
+        new Benches.Look(number(world, "BENCHES", "APART")));
   }
 
   /** The land the lobby stands on, whose benches are drawn with its garden. */
@@ -645,6 +655,7 @@ public final class SettingsLoader {
         new Waters.Look(
             number(world, "WATER", "SHARE") / 100, value(world, "WATER", "GAPS").getAsInt(),
             number(world, "WATER", "GAP_WIDTH") / 100, number(world, "WATER", "AWAY"),
+            number(world, "WATER", "UNEVEN"),
             number(world, "WATER", "FALL"),
             new Waters.Bed(
                 number(world, "POND", "SHORE"), blocks("POND", "BESIDE"), blocks("POND", "SHALLOW"),
@@ -652,7 +663,7 @@ public final class SettingsLoader {
         new Cover.Look(
             number(world, "WILD", "GLADES"), number(world, "WILD", "MOSS"),
             number(world, "WILD", "MARSH"), number(world, "WILD", "SHADE"),
-            number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"),
+            number(world, "WILD", "PATCHES"), number(world, "WILD", "SOFT"),
             number(world, "WILD", "FROM")),
         benches);
   }
@@ -1028,7 +1039,6 @@ public final class SettingsLoader {
         Math.min(1, number(world, web, "DATA_EMISSION")),
         (int) number(world, own, "MOST"),
         Integer.parseInt(value(world, own, "PIXELS").getAsString()),
-        number(world, own, "LEAST"),
         number(world, own, "UNEVEN"));
   }
 

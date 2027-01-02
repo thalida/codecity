@@ -20,44 +20,44 @@ MORE={'icon':'minecraft:iron_sword','color':'#d98a3a','beside':4,'air':[
  "arrival": {"sound": "block.note_block.harp", "notes": [-5, 0, 4, 7], "apart": 0.22, "fades": 0.85, "loud": 0.3}}
 TL,BR,CD='deepslate_tiles','deepslate_bricks','cobbled_deepslate'; SB,MB,CB='stone_bricks','mossy_stone_bricks','cracked_stone_bricks'; CO,AN,MC='cobblestone','andesite','mossy_cobblestone'
 PALETTES={'Slate':{'patch':4,'blocks':{
- 'frame':{0:['spruce_log'],50:[('spruce_log',60),('dark_oak_log',40)],100:[('dark_oak_log',65),('spruce_log',20),('stripped_dark_oak_log',15)]},
- 'beams':{0:['dark_oak_planks'],50:[('dark_oak_planks',75),('dark_oak_log',25)],100:[('dark_oak_log',65),('dark_oak_planks',35)]},
- 'roof edge':{0:['spruce_planks'],50:[('spruce_planks',80),('dark_oak_planks',20)],100:[('dark_oak_planks',65),('spruce_planks',35)]},
- 'roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[(TL,20),(BR,25),(CD,55)]},
- 'worn roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('air',35),(CD,65)]},
- 'rafters':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('dark_oak_planks',75),(CD,25)]},
- 'loose trim':{100:['air']},'loose beam':{0:['dark_oak_planks'],100:['air']},'carved stone':{0:['chiseled_stone_bricks'],50:[('chiseled_stone_bricks',65),(CB,20),(MB,15)],100:[('chiseled_stone_bricks',20),(CB,45),(MB,35)]},
- 'roof valley':{0:[TL],50:[(BR,50),(CD,50)],100:[(BR,25),(CD,75)]},
- 'stone foot':{0:[SB],50:[(SB,35),(MB,35),(MC,30)],100:[(CB,30),(MB,35),(MC,35)]},
- 'damp stone':{0:[SB],50:[(SB,50),(MB,50)],100:[(CB,40),(MB,60)]},
- 'stone':{0:[SB],50:[(SB,70),(CB,20),(MB,10)],100:[(SB,20),(CB,45),(MB,35)]},
- 'damp rubble':{0:[(CO,70),(AN,30)],50:[(CO,35),(AN,20),(MC,45)],100:[(CO,15),(AN,10),(MC,75)]},
- 'rubble':{0:[(CO,70),(AN,30)],50:[(CO,60),(AN,25),(MC,15)],100:[(CO,40),(AN,15),(MC,45)]},
- 'damp rubble steps':{0:[(CO,70),(AN,30)],50:[(CO,35),(AN,20),(MC,45)],100:[(CO,15),(AN,10),(MC,75)]},
- 'rubble steps':{0:[(CO,70),(AN,30)],50:[(CO,60),(AN,25),(MC,15)],100:[(CO,40),(AN,15),(MC,45)]},
- 'plants':{'patch':3,0:['flowering_azalea_leaves'],50:[('azalea_leaves',50),('pale_oak_leaves',22),('air',28)],100:[('pale_oak_leaves',20),('mangrove_roots',15),('air',65)]},
- 'overgrowth':{0:['air'],50:['azalea_leaves'],100:[('azalea_leaves',15),('pale_oak_leaves',55),('mangrove_roots',30)]},
- 'climbing weeds':{0:['air'],50:[('azalea_leaves',25),('air',75)],100:[('azalea_leaves',15),('pale_oak_leaves',50),('mangrove_roots',35)]},
- 'fallen stones':{0:['air'],50:[('cobbled_deepslate',15),('mossy_cobblestone',10),('air',75)],100:[('cobbled_deepslate',50),('mossy_cobblestone',50)]},
- 'bars':{100:[('iron_bars',75),('air',25)]},
- 'moss':{0:['air'],50:['moss_carpet']},
- 'shutters':{0:['spruce_trapdoor'],100:[('spruce_trapdoor',65),('air',35)]},
- 'loose shutter':{0:['spruce_trapdoor'],50:['air']},
- 'chimney fire':{0:['campfire'],50:['air']},
- 'chimney collar':{0:['spruce_trapdoor'],100:['dark_oak_trapdoor']},
- 'chimney hay':{0:['hay_block'],50:['cobblestone']},
- 'loose hay':{50:[('hay_block',60),('air',40)],100:['air']},
- 'pond':{100:['mud']},
- 'path':{'patch':3,0:[('dirt_path',70),('gravel',15),('coarse_dirt',15)],50:[('dirt_path',35),('gravel',20),('coarse_dirt',30),('moss_block',15)],100:[('dirt_path',20),('gravel',20),('coarse_dirt',30),('moss_block',30)]},
- 'path edge':{'patch':2,0:[('dirt_path',35),('coarse_dirt',35),('grass_block',30)],50:[('dirt_path',10),('coarse_dirt',35),('grass_block',55)],100:[('coarse_dirt',35),('grass_block',65)]},
- 'road':{'patch':3,0:[(CO,65),(AN,25),('gravel',10)],50:[(CO,40),(AN,20),('gravel',10),(MC,20),('moss_block',10)],100:[(CO,15),(AN,10),('gravel',10),(MC,35),('moss_block',30)]},
- 'road edge':{'patch':3,0:[(SB,45),(CO,55)],50:[(SB,25),(CO,30),(CB,25),(MB,20)],100:[(SB,10),(CO,10),(CB,30),(MB,50)]},
- 'road middle':{'patch':1,0:[(SB,45),(CO,30),(AN,25)],50:[(SB,25),(CO,20),(AN,15),(CB,25),(MC,15)],100:[(SB,10),(CO,10),(AN,10),(CB,25),(MC,45)]},
+ 'frame':{'new':['spruce_log'],'worn':[('dark_oak_log', 81), ('stripped_dark_oak_log', 19)]},
+ 'beams':{'new':['dark_oak_planks'],'worn':['dark_oak_log']},
+ 'roof edge':{'new':['spruce_planks'],'worn':['dark_oak_planks']},
+ 'roof':{'new':[TL],'worn':[(BR, 31), (CD, 69)]},
+ 'worn roof':{'new':[TL],'worn':[CD]},
+ 'rafters':{'new':[TL],'worn':[('dark_oak_planks',75),(CD,25)]},
+ 'loose trim':{'all': True, 'gone': ['air']},'loose beam':{'new':['dark_oak_planks'],'all': True, 'gone': ['air']},'carved stone':{'new':['chiseled_stone_bricks'],'worn':[(CB, 56), (MB, 44)]},
+ 'roof valley':{'new':[TL],'worn':[(BR,25),(CD,75)]},
+ 'stone foot':{'new':[SB],'worn':[(CB,30),(MB,35),(MC,35)]},
+ 'damp stone':{'new':[SB],'worn':[(CB,40),(MB,60)]},
+ 'stone':{'new':[SB],'worn':[(CB, 56), (MB, 44)]},
+ 'damp rubble':{'new':[(CO,70),(AN,30)],'worn':[MC]},
+ 'rubble':{'new':[(CO,70),(AN,30)],'worn':[MC]},
+ 'damp rubble steps':{'new':[(CO,70),(AN,30)],'worn':[MC]},
+ 'rubble steps':{'new':[(CO,70),(AN,30)],'worn':[MC]},
+ 'plants':{'patch':3,'new':['flowering_azalea_leaves'],'worn':[('pale_oak_leaves', 57), ('mangrove_roots', 43)]},
+ 'overgrowth':{'new':['air'],'worn':[('azalea_leaves',15),('pale_oak_leaves',55),('mangrove_roots',30)]},
+ 'climbing weeds':{'new':['air'],'worn':[('azalea_leaves',15),('pale_oak_leaves',50),('mangrove_roots',35)]},
+ 'fallen stones':{'new':['air'],'worn':[('cobbled_deepslate',50),('mossy_cobblestone',50)]},
+ 'bars':{'worn':['iron_bars']},
+ 'moss':{'new':['air'],'worn':['moss_carpet']},
+ 'shutters':{'new':['spruce_trapdoor']},
+ 'loose shutter':{'new':['spruce_trapdoor'],'all': True, 'gone': ['air']},
+ 'chimney fire':{'new':['campfire'],'all': True, 'gone': ['air']},
+ 'chimney collar':{'new':['spruce_trapdoor'],'worn':['dark_oak_trapdoor']},
+ 'chimney hay':{'new':['hay_block'],'worn':['cobblestone']},
+ 'loose hay':{'all': True, 'gone': ['air']},
+ 'pond':{'worn':['mud']},
+ 'path':{'patch':3,'new':['dirt_path'],'worn':[('gravel',28),('coarse_dirt',42),('moss_block',30)]},
+ 'path edge':{'patch':2,'new':[('dirt_path',54),('grass_block',46)],'worn':['coarse_dirt']},
+ 'road':{'patch':3,'new':[(CO,73),(AN,27)],'worn':[('gravel',15),(MC,55),('moss_block',30)]},
+ 'road edge':{'patch':3,'new':[(SB,45),(CO,55)],'worn':[(CB, 38), (MB, 62)]},
+ 'road middle':{'patch':1,'new':[(SB,45),(CO,30),(AN,25)],'worn':[(CB, 36), (MC, 64)]},
  **overgrown(),
- 'post foot':{0:[CO],50:[(CO,50),(MC,50)],100:[MC]},
- 'post':{0:['spruce_fence'],50:[('spruce_fence',50),('dark_oak_fence',50)],100:['dark_oak_fence']},
- 'door path':{'patch':1,0:[(SB,60),(CO,40)],50:[(SB,30),(CO,30),(CB,20),(MC,20)],100:[(SB,10),(CO,15),(CB,25),(MC,50)]},
- 'door':{100:['dark_oak_door']},'second door':{50:['spruce_door'],100:['air']}},
+ 'post foot':{'new':[CO],'worn':[MC]},
+ 'post':{'new':['spruce_fence'],'worn':['dark_oak_fence']},
+ 'door path':{'patch':1,'new':[(SB,60),(CO,40)],'worn':[(CB, 33), (MC, 67)]},
+ 'door':{'worn':['dark_oak_door']},'second door':{'all': True, 'gone': ['air']}},
  **colored()}}
 
 # The other two looks real medieval builds share: brick roofs over light timber, and wood shingles over mud brick. Only what differs from slate is said.
@@ -66,51 +66,36 @@ def like(name,**rows):
     P=PALETTES[name]; rows={k.replace('_',' '):v for k,v in rows.items()}
     return {'patch':P['patch'],'blocks':{k:dict(v) for k,v in {**P['blocks'],**rows}.items()},**{w:{c:dict(v) for c,v in P[w].items()} for w in('walls','windows')}}
 PALETTES['Brick']=like('Slate',
- frame={0:['stripped_spruce_log'],50:[('stripped_spruce_log',55),('spruce_log',45)],100:[('spruce_log',60),('stripped_spruce_log',10),('dark_oak_log',30)]},
- beams={0:[SP],50:[(SP,75),(DO,25)],100:[(DO,65),(SP,35)]},
- loose_beam={0:[SP],100:['air']},
- roof={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[(BK,30),('granite',25),(MU,45)]},
- worn_roof={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[('air',35),(MU,65)]},
- rafters={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[(DO,75),(MU,25)]},
- roof_valley={0:[BK],50:[(BK,50),(MU,50)],100:[(BK,20),(MU,80)]},
- fallen_stones={0:['air'],50:[(MU,15),('granite',10),('air',75)],100:[(MU,60),('granite',40)]})
+ frame={'new':['stripped_spruce_log'],'worn':[('spruce_log', 67), ('dark_oak_log', 33)]},
+ beams={'new':[SP],'worn':[DO]},
+ loose_beam={'new':[SP],'all': True, 'gone': ['air']},
+ roof={'new':[BK],'worn':[('granite', 36), (MU, 64)]},
+ worn_roof={'new':[BK],'worn':[MU]},
+ rafters={'new':[BK],'worn':[(DO,75),(MU,25)]},
+ roof_valley={'new':[BK],'worn':[MU]},
+ fallen_stones={'new':['air'],'worn':[(MU,60),('granite',40)]})
 PALETTES['Timber']=like('Slate',
- frame={0:['dark_oak_log'],100:[('dark_oak_log',65),('stripped_dark_oak_log',35)]},
- roof_edge={0:[DO]},
- roof={0:[SP],50:[(SP,75),(DO,25)],100:[(SP,50),(DO,50)]},
- worn_roof={0:[SP],50:[(SP,60),(DO,40)],100:[('air',35),(DO,65)]},
- rafters={0:[SP],50:[(SP,60),(DO,40)],100:[(DO,100)]},
- roof_valley={0:[SP],50:[(SP,45),(DO,55)],100:[(SP,15),(DO,85)]},
- stone_foot={0:[MU],50:[(MU,65),('granite',35)],100:[(MU,45),('granite',55)]},
- damp_stone={0:[MU],50:[(MU,75),('granite',25)],100:[(MU,45),('granite',55)]},
- stone={0:[MU],50:[(MU,90),('granite',10)],100:[(MU,70),('granite',30)]},
- rubble={0:[(MU,70),(PM,30)],50:[(MU,60),(PM,25),('granite',15)],100:[(MU,50),(PM,10),('granite',40)]},
- damp_rubble={0:[(MU,70),(PM,30)],50:[(MU,45),(PM,20),('granite',35)],100:[(MU,30),(PM,10),('granite',60)]},
- rubble_steps={0:[MU],50:[(MU,85),('granite',15)],100:[(MU,60),('granite',40)]},
- damp_rubble_steps={0:[MU],50:[(MU,65),('granite',35)],100:[(MU,40),('granite',60)]},
- carved_stone={0:[DO],50:[(DO,75),('dark_oak_log',25)],100:[('dark_oak_log',65),(DO,35)]},
- fallen_stones={0:['air'],50:[(MU,13),('granite',12),('air',75)],100:[(MU,50),('granite',50)]})
+ frame={'new':['dark_oak_log'],'worn':['stripped_dark_oak_log']},
+ roof_edge={'new':[DO]},
+ roof={'new':[SP],'worn':[DO]},
+ worn_roof={'new':[SP],'worn':[DO]},
+ rafters={'new':[SP],'worn':[(DO,100)]},
+ roof_valley={'new':[SP],'worn':[DO]},
+ stone_foot={'new':[MU],'worn':['granite']},
+ damp_stone={'new':[MU],'worn':['granite']},
+ stone={'new':[MU],'worn':['granite']},
+ rubble={'new':[(MU,70),(PM,30)],'worn':['granite']},
+ damp_rubble={'new':[(MU,70),(PM,30)],'worn':['granite']},
+ rubble_steps={'new':[MU],'worn':['granite']},
+ damp_rubble_steps={'new':[MU],'worn':['granite']},
+ carved_stone={'new':[DO],'worn':['dark_oak_log']},
+ fallen_stones={'new':['air'],'worn':[(MU,50),('granite',50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
 PALETTES={k:{**p,'part':(10,100)} for k,p in PALETTES.items()}
 # The stone under the house is brick by now, with a pale carved stone.
-BRICKS={0:[BK],50:[(BK,80),(MU,20)],100:[(BK,45),(MU,55)]}
+BRICKS={'new':[BK],'worn':[MU]}
 PALETTES['Late']=for_part(PALETTES['Slate'],LATE,stone=BRICKS,damp_stone=BRICKS,
- carved_stone={0:['polished_calcite'],50:[('polished_calcite',68),('calcite',32)],100:[('polished_calcite',22),('calcite',38),('diorite',40)]})
-
-# A spot rolls its number once for all ages, so a block has to keep its place in the list, newest first: then it only ever gets older.
-WEAR=['pumpkin','lantern','polished_calcite','calcite','diorite','polished_andesite','stone','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','glass','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars','dark_oak_fence',
- TL,BR,SB,CO,AN,CD,CB,'gravel','dark_oak_log','dark_oak_planks','stripped_dark_oak_log',MB,MC,'gray_wool','podzol','coarse_dirt','grass_block','moss_carpet','moss_block','mud','mud_bricks','leaf_litter','pale_oak_leaves','mangrove_roots','short_dry_grass','tall_dry_grass','dead_bush','cobweb','air']
-def wear(v):
-    n=v[0]
-    if n in WEAR: return WEAR.index(n)
-    if n in WORN.values(): return WEAR.index('terracotta')
-    return WEAR.index(n.rsplit('_',1)[1])
-for P in PALETTES.values():
-    for rows in [P['blocks'],*P['walls'].values(),*P['windows'].values()]:
-        for label,ages in (rows.items() if rows is P['blocks'] else [('',rows)]):
-            if label.endswith((' moss',' leaves')) or label=='plot ground': continue  # there, nothing comes before something
-            for a,l in ages.items():
-                if a!='patch' and len(l)>1: ages[a]=sorted(l,key=wear)
+ carved_stone={'new':['polished_calcite'],'worn':[('calcite', 49), ('diorite', 51)]})
 
 for k,P in PALETTES.items(): P['blocks'].update({**street.ROWS,**boards.ROWS,**street.PARTS.get(k,{})})
 

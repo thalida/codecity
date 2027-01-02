@@ -4,6 +4,7 @@ import io.codecity.core.pack.Air;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.AirNames;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +64,7 @@ final class ArchSounds {
     if (before != null && !at.equals(before) && at.distanceTo(before) < STEP)
       for (CityLife.Living s : streets)
         if (!s.street().isIn(before) && s.street().isIn(at) && s.street().isUnder(at))
-          arrive(s.street(), now);
+          arrive(s, now);
     before = at;
     List<Note> left = new ArrayList<>();
     for (Note n : next)
@@ -74,9 +75,16 @@ final class ArchSounds {
     next = left;
   }
 
-  private static void arrive(CityIcons.Street s, long now) {
+  /**
+   * On a worn street the tune is quieter, and runs down like an old music box: slower, and lower
+   * until on a full ruin its lowest note is the lowest the game can play.
+   */
+  private static void arrive(CityLife.Living living, long now) {
+    CityIcons.Street s = living.street();
+    double left = living.left();
     Air.Arrival a = s.air().arrival();
-    double loud = a.loud() * SettingsLoader.archLoudness();
+    double down = (OCTAVE + Collections.min(a.notes())) * living.worn();
+    double loud = a.loud() * left * SettingsLoader.archLoudness();
     long again = ticks(SettingsLoader.archAgain());
     Long last = played.get(s.path());
     if (a.sound().isBlank() || loud == 0 || last != null && now - last < again) return;
@@ -88,9 +96,9 @@ final class ArchSounds {
     for (int i = 0; i < a.notes().size(); i++)
       all.add(
           new Note(
-              now + ticks(i * a.apart()), sound.get().value(),
+              now + ticks(i * a.apart() * Math.pow(2, down / OCTAVE)), sound.get().value(),
               (float) (loud * Math.pow(a.fades(), i)),
-              (float) Math.pow(2, a.notes().get(i) / OCTAVE)));
+              (float) Math.pow(2, (a.notes().get(i) - down) / OCTAVE)));
     next = all;
   }
 

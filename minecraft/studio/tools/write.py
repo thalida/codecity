@@ -5,7 +5,7 @@ sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); B
 from backs import plain
 from nbt import state,tag
 from packing import Ints
-from streets import lanterns
+from ruins import BAND,CRUMBLES,DIMS,DOWN,EARTH,FALLS,FAR,GREEN,GREEN_ROAD,LIGHTS,MOSSY,OVERGROWN,THIN,UP,WEBS,WEB_ROOM
 ROADS=getattr(look,'ROAD_LABELS',[]); STREETS=getattr(look,'STREETS',{})
 def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':{'id':'minecraft:marker','data':{'codecity':says}}}
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
@@ -14,18 +14,8 @@ GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's co
 LIGHT='minecraft:pearlescent_froglight'; BACK='minecraft:black_concrete'
 # Blocks you can see past, so what is behind them stays as drawn.
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
-OWN=('patch','sure')  # what a row says besides its ages
-# What glows white right behind the glass is gray and then black with age, one window after another.
-DIMS={'window light':{'patch':3,0:['pearlescent_froglight'],32:[('light_gray_concrete',20),('gray_concrete',40),('black_concrete',40)],100:['black_concrete']},
-    # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
-    'cobweb':{'patch':3,'sure':True,0:['air'],50:[('cobweb',40),('air',60)],100:['cobweb']},
-    'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},
-    # A lamp nobody said anything else about.
-    'old lamp':lanterns(),
-    'bush tips':{0:['air'],50:['air'],100:[('azalea_leaves',70),('spruce_leaves',15),('air',15)]}}
-# The light that goes best with each color of glass. A pack can say otherwise in its palettes' own 'lights'.
-LIT={'ochre':('orange','yellow'),'verdant':('lime','green','cyan'),'pearlescent':('red','light_blue','blue','purple','magenta','pink')}
-LIGHTS={c:{**{a:v for a,v in DIMS['window light'].items() if a not in OWN},0:[f'{kind}_froglight']} for kind,colors in LIT.items() for c in colors}
+OWN=('patch','all')  # what a row says besides its blocks: how many change together, and whether all of it is gone from a ruin
+STAGES=('new','worn','gone')  # what a block goes through as it wears. The mod says when
 ON_SHOW=('crystal','vine')  # what may stand right behind glass, to be looked at
 WAYS={(1,0,0):'east',(-1,0,0):'west',(0,0,1):'south',(0,0,-1):'north',(0,1,0):'up',(0,-1,0):'down'}
 def covers(v,way):
@@ -79,7 +69,6 @@ def windows(B,M):
     hidden=(rooms|hidden_())-flush-back
     for k in hidden: B[k]=BACK; M.pop(k,None)
     return (len(panes),'panes',len(back)+len(flush),'lights',len(blind),'closed',len(hidden),'black'),out
-WEBS=5  # cobwebs for every 100 places against the outside, so a bigger building gets more
 def scattered(k):
     """A steady number up to 1 for a spot, so a drawing always comes out the same."""
     return (int.from_bytes(hashlib.md5(repr(k).encode()).digest()[:4],'big')+1)/2**32
@@ -90,7 +79,6 @@ def footing(B):
     low=[k for k,v in B.items() if '_slab' in v and 'type=top' not in v and 'type=double' not in v and stands(B.get((k[0],k[1]+1,k[2]),''))]
     for k in low: B[k]=B[k].split('[')[0]+'[type=double]'
     return len(low),'footings'
-DOWN,UP=.22,.32  # how much of the roof edge and of the ground beside the walls has a bush creeping from it
 def bushes(B,M,out,street):
     """Bushes for old age, creeping down from the roof and up from the ground in clumps, clear of windows and doors."""
     leaf='minecraft:azalea_leaves[persistent=true]'; size=[max(k[i] for k in B) for i in range(3)]
@@ -116,12 +104,10 @@ def bushes(B,M,out,street):
     for k,l in new.items(): B[k]=leaf; M[k]=l
     ring=lambda ks:{(k[0]+a,k[1]+b,k[2]+c) for k in ks for a,b,c in SIDES}
     close=ring(new); green=0
-    for k in close|{c for c in ring(close) if scattered(c)<.5}:
+    for k in close|{c for c in ring(close) if scattered(c)<THIN}:
         if M.get(k)=='wall color' and not any(p in B[k] for p in PARTIAL): M[k]='mossy wall'; green+=1
         elif (l:=M.get(k)) in MOSS and k in B and (l in SHAPED or not any(p in B[k] for p in PARTIAL)): M[k]='mossy '+l; green+=1
     return len(new),'leaves',green,'mossy'
-GREEN,BAND=.42,12  # how much of every wall is overgrown in the end, in each stretch so many blocks high
-FAR=(3,11)  # how far one growth gets
 def growth(B,M,out,street):
     """Moss and leaves for old age, spreading over the walls from damp places: up from the ground, and down from ledges and the edges of roofs.
     It finds its own way along the wall, slower where that is dry, with leaves where it is oldest and only mossy stone at its tips.
@@ -170,8 +156,7 @@ def growth(B,M,out,street):
     return new,'leaves',green,'mossy, of',len(skin)
 def webs(B,M,out,street,grow):
     """Cobwebs for old age: on the outside, clear of doorways, and most of all in corners and under ledges."""
-    rows=[r for p in PALETTES.values() for k in('blocks','walls') for r in p.get(k,{}).items()]
-    goes={l for l,ages in rows if any('air' in str(c) for a,c in ages.items() if a not in OWN)}|{'window','window light'}|({'wall color'} if any('air' in str(c) for p in PALETTES.values() for r in p.get('walls',{}).values() for a,c in r.items() if a not in OWN) else set())
+    goes={l for p in PALETTES.values() for l,r in p['blocks'].items() if staged(l,r).get('gone')}|{'window','window light','wall color'}
     # A web hangs on something whole that never falls away, or it would end up in the air.
     solid=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and M.get(c) not in goes and not any(p in B[c] for p in PARTIAL)
     holds=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and (M.get(c)=='window' or not any(p in B[c] for p in PARTIAL if p not in('stairs','slab')))
@@ -182,16 +167,8 @@ def webs(B,M,out,street,grow):
         walls=sum(any(holds((x+a*i,y,z+c*i)) for i in(1,-1)) for a,c in((1,0),(0,1)))
         above=holds((x,y+1,z)) and M.get((x,y+1,z)) not in goes; below=holds((x,y-1,z))
         # Whole bunches come first, a few spots short of full, so there is clear wall between them.
-        if (walls or above or below) and scattered(k)<.7: spots.append((scattered((x//4,y//4,z//4,'web'))/(1+2*(walls>1)+2*above+(walls>0 and (below or y==street))),k))
-    new=[k for _,k in sorted(spots)[:round(len(spots)/.7*WEBS/100)]]
-    # One you see from the street, a little above it, which comes before any other.
-    first={}
-    for k in B:
-        if B[k]!='minecraft:air': first[k[:2]]=max(k[2],first.get(k[:2],-1))
-    front=[(n,k) for n,k in spots if k not in new and k[2]>first.get(k[:2],-1) and street+1<k[1]<street+9]
-    # Not in a part that small sizes leave out, if there is anywhere else.
-    stays=[f for f in front if not any(a<=f[1][i]<=b for i,w in enumerate('xyz') for a,b in grow.get(w,()))]
-    if front: new.append(min(stays or front)[1])
+        if (walls or above or below) and scattered(k)<WEB_ROOM: spots.append((scattered((x//4,y//4,z//4,'web'))/(1+2*(walls>1)+2*above+(walls>0 and (below or y==street))),k))
+    new=[k for _,k in sorted(spots)[:round(len(spots)/WEB_ROOM*WEBS/100)]]
     for k in new: B[k]='minecraft:cobweb'; M[k]='cobweb'
     return len(new),'cobwebs'
 def building(src,about,version):
@@ -230,135 +207,66 @@ def green(block):
     if 'stone_brick' in block and 'black' not in block and 'end_' not in block: return 'mossy_stone_bricks'
     if any(t in block for t in('cobble','andesite','tuff','smooth_stone')) or block=='stone': return 'mossy_cobblestone'
     return 'moss_block' if any(t in block for t in('calcite','quartz','sandstone','brick','planks','log','deepslate','blackstone','mud','concrete')) else None
-def mossy(new,ages):
-    """A label's own ageing with moss over it. What is gone stays gone, or an overgrown wall would never fall apart."""
-    out={0:[new]}; now=[new]
-    for a,much in((50,35),(100,75)):
-        now=ages.get(a) or now; all_=dict(shares(now)); gone=all_.pop('air',0); left=[(b,p*(100-much)//100) for b,p in all_.items()]
-        out[a]=[*left,(green(new),100-gone-sum(p for _,p in left)),*([('air',gone)] if gone else [])]
-    return out
 MOSS={}  # each label that can go mossy, and what it becomes in each palette
 for l in LABELS:
-    drawn=next((b for b,o in getattr(look,'BY',{}).items() if o==l),None); rows=[p['blocks'].get(l,{}) for p in PALETTES.values()]
-    new=[shares(r[0])[0][0] if r.get(0) else drawn for r in rows]
-    if all(b and green(b) for b in new): MOSS[l]=[mossy(b,r) for b,r in zip(new,rows)]
-STREET_GROWTH={0:.45,50:.7,100:1}  # how much of what each style asks for grows and gathers on its streets at each age
+    rows=[p['blocks'].get(l,{}) for p in PALETTES.values()]; drawn=next((b for b,o in getattr(look,'BY',{}).items() if o==l),None)
+    if all((b:=shares(r['new'])[0][0] if r.get('new') else drawn) and green(b) for r in rows): MOSS[l]=[shares(r['new'])[0][0] if r.get('new') else drawn for r in rows]
 GATHERS=('moss_block','moss_carpet','leaf_litter','fern','azalea','petals','wildflowers','mushroom')
 PATHS=re.compile(r'(road|edge|path|lane)\b|(door path|wayside plants|bed plants|flowers|plot ground)$')
-def tidy(ages):
-    """The same row with less growing in it, and more of what it grows over."""
-    out={}
-    for a,c in ages.items():
-        if a in OWN: out[a]=c; continue
-        l=shares(c); less=[(b,round(p*STREET_GROWTH[a]) if b.startswith(GATHERS) else p) for b,p in l]
-        # Worn paving where there is some, or an old street would look newer for having less moss on it.
-        new=[b for b,_ in shares(ages[0])] if ages.get(0) else []; bare=[b for b,_ in less if not b.startswith(GATHERS)]
-        worn=[b for b in bare if b not in (*new,'air','coarse_dirt',look.HOLES)] if a else []
-        under=worn or bare[:1]
-        if not under: less.append(('air',0)); under=['air']
-        free=100-sum(p for _,p in less); all_=sum(p for b,p in less if b in under)
-        out[a]=whole([(b,p+(free*(p/all_ if all_ else 1/len(under)) if b in under else 0)) for b,p in less])
-    return out
 PAVING=re.compile(r'(road|edge|path|lane)\b|door path$')
 LOOSE=('packed_mud','mud','gravel','coarse_dirt','rooted_dirt','moss_block','moss_carpet','leaf_litter')
 def swept(label,ages):
     """A brand-new street has whole paving and nothing lying on it: mud, gravel and leaves only come with wear."""
-    whole=[(b,p) for b,p in shares(ages.get(0) or []) if not b.startswith(LOOSE)] if PAVING.match(label) and ages.get(0) else []
+    whole=[(b,p) for b,p in shares(ages.get('new') or []) if not b.startswith(LOOSE)] if PAVING.match(label) and ages.get('new') else []
     if not whole: return ages
     kept=sum(p for _,p in whole); even=[(b,p*100//kept) for b,p in whole]
-    even[0]=(even[0][0],even[0][1]+100-sum(p for _,p in even)); return {**ages,0:even}
-SHAPED={l for l,rows in MOSS.items() if all('mossy_' in [b for b,_ in r[100] if b!='air'][-1] for r in rows)}  # moss itself has no stairs or slabs
-NEW={50:45,100:5}  # how much of anything still looks new by then, the same for every material in every style
-FALLS=2  # how many times over old age gets to knock out what the style says can fall
-# How much of each kind of part is gone from a ruin, the same in every style. What holds a building up stays.
-GONE={'roof':28,'wall':16,'window':35,'trim':15,'fitting':45,'garden':85,'support':0}
-KINDS={k:re.compile(f'({names})$') for k,names in {
-    'roof':'(worn )?roof|dome|roof edge','support':'frame|beams?|post|rafters|roof valley',
-    'trim':'trim|panel|ledge|slats|corner stone|copper (trim|joint)|green copper|gold|metal|finial|mast|board frame',
-    'fitting':'rail|grille|vent|bars|shutters|crate|barrel|jar|board shelf|chimney pot|shade|hay',
-    'garden':'hedge|planting|plants|pot plants|hanging flower'}.items()}
-SOON=.25  # how much of that has gone by 50, so it goes ever faster after
-# The file's own wall, going mossy beside a bush. Its color always shows through, and it falls apart like the rest of the wall.
-OVERGROWN={0:['wall color'],**{a:[('wall color',100-sum(moss.values())-gone),*moss.items(),('air',gone)] for a,moss,gone in(
-    (50,{'mossy_stone_bricks':3,'moss_block':13},round(GONE['wall']*SOON)),(100,{'mossy_cobblestone':4,'mossy_stone_bricks':5,'moss_block':25},GONE['wall']))}}
-def kind(label): return next((k for k,names in KINDS.items() if names.match(label)),None)
-def harsher(ages,part=None):
-    """A row's wear made plain to see: by 50 half of it has changed, and by 100 hardly anything looks new."""
-    was={a:shares(ages[a]) for a in(0,50,100) if ages.get(a)}
-    new={b for b,_ in was[0]} if 0 in was else {next(iter(was.values()))[0][0]}
-    if 100 not in was or 'air' in new or any(g in b for l in was.values() for b,_ in l for g in GLOWS): return ages
-    old=dict(was[100]); gone=old.get('air',0); more=GONE.get(part,round(100*(1-(1-gone/100)**FALLS)))
-    fresh={b:p for b,p in was.get(0,[(next(iter(new)),100)])}
-    def at(a,parts,air):
-        """So much of it new, so much gone, and the rest worn."""
-        worn={b:p for b,p in parts.items() if p and b not in new and b!='air'}; keep=NEW[a] if worn else 100-air
-        keep=min(keep,100-air); rest=100-air-keep
-        return {b:p*keep/sum(fresh.values()) for b,p in fresh.items()}|{b:p*rest/sum(worn.values()) for b,p in worn.items()}|({'air':air} if air else {})
-    mid=dict(was.get(50) or []); half={b:(mid.get(b,0)+old.get(b,0))/2 for b in [*mid,*(b for b in old if b not in mid)]}
-    out={50:at(50,half,more*SOON),100:at(100,old,more)}
-    order=list(out[50]); order=[b for b in order if b!='air']+(['air'] if 'air' in order else [])
-    tail=[b for b in out[100] if b!='air']+(['air'] if more else [])
-    return {**ages,50:whole([(b,out[50][b]) for b in order]),100:whole([(b,out[100][b]) for b in tail])}
+    even[0]=(even[0][0],even[0][1]+100-sum(p for _,p in even)); return {**ages,'new':even}
+SHAPED={l for l,rows in MOSS.items() if all('mossy_' in green(b) for b in rows)}  # moss itself has no stairs or slabs
 def whole(parts):
     """Shares as whole numbers that still add up to 100."""
-    out=[(b,round(p)) for b,p in parts]; i=max(range(len(out)),key=lambda i:out[i][1])
+    all_=sum(p for _,p in parts); out=[(b,round(p*100/all_)) for b,p in parts]; i=max(range(len(out)),key=lambda i:out[i][1])
     out[i]=(out[i][0],out[i][1]+100-sum(p for _,p in out)); return [x for x in out if x[1]>0]
-CRUMBLES=re.compile(r'(road|edge|path|lane|tiles|floor|gem middle)\b')
-BARE={50:(12,8),100:(30,26)}  # how much of a road is bare earth, and how much a shallow hole with rubble in it
-MOSSY={50:22,100:40}  # how much of a road that moss grows on is under it, in every style
-def crumbled(ages):
-    """Paving with pieces missing. Moss stays last in the list, so it comes up where the moss over it does."""
-    new=[b for b,_ in shares(ages[0])] if ages.get(0) else []
-    if 'air' in new: return ages
-    out={**ages}
-    for a,(earth,hole) in BARE.items():
-        l=shares(ages.get(a) or ages.get(50) or ages[0]); grown=[x for x in l if x[0].startswith(GATHERS)]; paved=[x for x in l if x not in grown]
-        if not paved: continue
-        all_=sum(p for _,p in grown); grown=[(b,p*MOSSY[a]/all_) for b,p in grown]
-        left=100-sum(p for _,p in grown); keep=(100-earth-hole)/100*left/sum(p for _,p in paved)
-        out[a]=whole([*((b,p*keep) for b,p in paved),('coarse_dirt',left*earth/100),(look.HOLES,left*hole/100),*grown])
-        same={}
-        for b,p in out[a]: same[b]=same.get(b,0)+p
-        out[a]=list(same.items())
-    return out
-CHIPS={50:4,100:15}  # how much of a gate has been knocked out. What still holds something up stays
-CURBS={50:15,100:45}  # and how much of a curb is gone
-def chipped(ages,chips=CHIPS):
-    """A gate or a curb with stones missing, a few together."""
-    out={**ages,'patch':min(ages.get('patch',2),2)}
-    for a,gone in chips.items():
-        if not (l:=ages.get(a)): continue
-        if left:=[x for x in shares(l) if x[0]!='air']: out[a]=whole([*((b,p*(100-gone)/sum(p for _,p in left)) for b,p in left),('air',gone)])
-    return out
-STONE=re.compile(r'gate( (?!glass|lamp|light|window|iron)|$)|carved stone|bracket')
+def staged(label,ages,made=()):
+    """A style's row as new, worn and gone. What falls needs no saying, only what is left of it if that isn't nothing."""
+    if 'gone' in ages: return ages
+    keep={k:v for k,v in ages.items() if k in OWN}; new,old=(shares(ages[k]) if ages.get(k) else [] for k in('new','worn'))
+    names={b for b,_ in new}|(set() if new else set(made)); out={**keep,**({'new':new} if new else {})}
+    if 'air' in names: return {**out,'worn':old} if old else out  # it comes with wear
+    worn=[x for x in old if x[0]!='air' and x[0] not in names]
+    if label in ROADS and CRUMBLES.match(label) and old and not any(g in str(ages) for g in GLOWS):
+        paved=[x for x in worn if not x[0].startswith(GATHERS)] or [x for x in old if not x[0].startswith(GATHERS) and x[0]!='air'] or new
+        grown=[x for x in worn if x[0].startswith(GATHERS)]; left=100-EARTH-(GREEN_ROAD if grown else 0)
+        part=lambda l,much:[(b,p*much/sum(q for _,q in l)) for b,p in l]; mix={}
+        for b,p in [*part(paved,left),('coarse_dirt',EARTH),*(part(grown,GREEN_ROAD) if grown else [])]: mix[b]=mix.get(b,0)+p
+        return {**out,'worn':whole(list(mix.items())),'gone':[look.HOLES]}
+    if worn: out['worn']=whole(worn)
+    if old and not worn and {b for b,_ in old}=={'air'}: return {**out,'gone':['air'],'all':True}
+    return {**out,'gone':['air']} if FALLS.match(label) or any(b=='air' for b,_ in old) else out
+def mossy(label,new,row):
+    """The same label with moss over it."""
+    return {**row,'new':[new],'worn':whole([*((b,p*(100-MOSSY)/100) for b,p in shares(row.get('worn') or [new])),(green(new),MOSSY)])}
 def drawn(roads):
-    """The block of each paving label that the style only says is worn into something, as it is drawn."""
+    """The blocks each label is drawn in, which are what it is made of when new."""
     seen={}
+    for b,l in getattr(look,'BY',{}).items(): seen.setdefault(l,set()).add(b.split(':')[-1].split('[')[0])
     for r in roads:
         for k,l in r.marks.items():
-            if k in r.blocks: seen.setdefault(l,set()).add(r.blocks[k].split(':')[-1])
-    return {l:next(iter(b)) for l,b in seen.items() if l in ROADS and CRUMBLES.match(l) and len(b)==1}
-def aged(label,ages):
-    if label in DIMS or label=='mossy wall' or label.endswith((' moss',' leaves')) or not any(ages.get(a) for a in(0,50,100)): return ages
-    ages=harsher(ages,kind(label.removeprefix('mossy ')))
-    if label in ROADS and CRUMBLES.match(label) and not any(g in str(ages.get(0)) for g in GLOWS): return crumbled(ages)
-    if label in ROADS and label=='curb': return chipped(ages,CURBS)
-    return chipped(ages) if label in ROADS and STONE.match(label) else ages
+            if k in r.blocks: seen.setdefault(l,set()).add(r.blocks[k].split(':')[-1].split('[')[0])
+    return seen
 def lit(rows):
-    """What still shines at the oldest age, which nothing should."""
-    return {l:c for l,ages in rows.items() if (c:=[b for b,_ in shares(next((ages[a] for a in(100,50,0) if ages.get(a)),['air'])) if any(g in b for g in GLOWS if g!='light[') and 'lit=false' not in b])}
+    """What still shines on a ruin, which nothing should."""
+    shines=lambda l:[b for b,_ in shares(l) if any(g in b for g in GLOWS if g!='light[') and 'lit=false' not in b]
+    return {l:c for l,r in rows.items() if (c:=shines(r['gone']) if r.get('all') else shines(r.get('worn') or r.get('new') or ['air']))}
 def main(version):
     pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*(l for l in DIMS if l not in LABELS),*('mossy '+l for l in MOSS),'mossy wall',*ROADS],'era':ERA,'palettes':{}}
     if ERA is None: del pack['era']
-    for i,p in enumerate(PALETTES.values()): p['blocks'].update({**DIMS,**{'mossy '+l:rows[i] for l,rows in MOSS.items()},'mossy wall':OVERGROWN})
-    new=drawn([draw() for draw in STREETS.values()])
-    for p in PALETTES.values():
-        b=p['blocks']; b.update({l:{0:[new[l]],**b[l]} for l in new if b.get(l) and not b[l].get(0)})
+    made=drawn([draw() for draw in STREETS.values()]); new={l:next(iter(b)) for l,b in made.items() if l in ROADS and CRUMBLES.match(l) and len(b)==1}
+    for i,p in enumerate(PALETTES.values()):
+        b=p['blocks']; b.update({l:{'new':[new[l]],**b[l]} for l in new if b.get(l) and not b[l].get('new')})
         b.update({l:swept(l,b[l]) for l in ROADS if PATHS.match(l) and l in b})  # first, or what only comes with wear would count as new
-        p['blocks'].update({l:aged(l,r) for l,r in p['blocks'].items()}); p['walls']={c:harsher(r,'wall') for c,r in p['walls'].items()}
-        p['windows']={c:{0:r[0],50:[(r[0][0],round(100-GONE['window']*SOON)),('air',round(GONE['window']*SOON))],100:[(r[0][0],100-GONE['window']),('air',GONE['window'])]} for c,r in p['windows'].items()}
-        assert not (shines:={l:b for l,b in lit(p['blocks']).items() if l not in ROADS}),shines  # only street lamps may
-    for p in PALETTES.values(): p['blocks'].update({l:tidy(p['blocks'][l]) for l in ROADS if PATHS.match(l) and l in p['blocks']}); p['lights']={**LIGHTS,**p.get('lights',{})}
+        b=p['blocks']={l:staged(l,r,made.get(l,())) for l,r in {**b,**DIMS}.items()}; b.update({'mossy '+l:mossy(l,rows[i],b.get(l,{})) for l,rows in MOSS.items()}); b['mossy wall']=OVERGROWN
+        p['lights']={**LIGHTS,**{c:staged('',r) for c,r in p.get('lights',{}).items()}}
+        assert not (shines:={l:b_ for l,b_ in lit(b).items() if l not in ROADS}),shines  # only street lamps may
     if os.path.isdir(f'{OUT}/structure/{PACK}'): shutil.rmtree(f'{OUT}/structure/{PACK}')
     os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}'); used={'wall color','window'}
     with multiprocessing.Pool() as all_cores:  # finding where every lamp goes is slow for a big building
@@ -367,7 +275,7 @@ def main(version):
     pack['labels']=[l for l in dict.fromkeys(pack['labels']) if l in used]
     for name,p in PALETTES.items():
         p['blocks']={l:r for l,r in p['blocks'].items() if l in used}
-        pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{str(a):c if a in OWN else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows','lights') if k in p}}
+        pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{a:r[a] if a in OWN else choices(r[a]) for a in (*OWN,*STAGES) if a in r} for row,r in p[k].items()} for k in('blocks','walls','windows','lights') if k in p}}
     open(f'{OUT}/codecity/pack/{PACK}.json','w').write(json.dumps(pack,indent=2)+'\n')
 def labels_in(d): return {l for e in d['entities'] if (l:=e['nbt']['data']['codecity'].get('label'))}
 def save(name,d): open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d,Ints)[1],mtime=0))

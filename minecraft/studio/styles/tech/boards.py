@@ -1,6 +1,6 @@
 """What a high-tech building shows a picture on: a thin screen set into its wall."""
 
-from streets import billboard, board_lights, pieces
+from streets import billboard, bulbs, pieces
 
 SCREEN = ("sea_lantern", "picture")
 STEEL = ("light_gray_concrete", "board frame")
@@ -15,7 +15,7 @@ def wall_screen():
 
 PIECES = pieces(wall_screen)
 ROWS = {
-    "picture": {"patch": 1, 0: ["sea_lantern"], 50: [("sea_lantern", 55), ("gray_concrete", 45)], 100: ["gray_concrete"]},
-    "board frame": {0: ["light_gray_concrete"], 50: [("light_gray_concrete", 70), ("andesite", 30)], 100: [("light_gray_concrete", 30), ("andesite", 40), ("tuff", 30)]},
-    "board light": board_lights("verdant_froglight"),
+    "picture": {"patch": 1, "new": ["sea_lantern"], "worn": ["gray_concrete"]},
+    "board frame": {"new": ["light_gray_concrete"], "worn": [("andesite", 57), ("tuff", 43)]},
+    "board light": bulbs("verdant_froglight"),
 }

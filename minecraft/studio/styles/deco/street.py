@@ -2,7 +2,7 @@
 
 from math import atan2, pi
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, low_gate, mossy, overgrown, paved, pieces, plot, ring, sector, square, stepped, thing, whole
+from streets import bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, low_gate, mossy, overgrown, paved, pieces, plot, ring, sector, square, stepped, thing
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -469,58 +469,55 @@ CITY_GATES = {
 
 
 PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
-CREAMS = [("smooth_sandstone", 60), ("sandstone", 40)], [("smooth_sandstone", 25), ("sandstone", 45), ("cut_sandstone", 30)]
+CREAMS = [("smooth_sandstone", 25), ("sandstone", 45), ("cut_sandstone", 30)]
 ROWS = gem_rows("concrete") | {
-    "site cap": {"patch": 1, 0: ["light_weighted_pressure_plate"], 100: [("light_weighted_pressure_plate", 55), ("polished_blackstone_pressure_plate", 45)]},
-    "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
-    "site stones": {"patch": 2, 0: ["polished_blackstone_slab"], 50: [("polished_blackstone_slab", 55), ("polished_blackstone_brick_slab", 45)], 100: [("polished_blackstone_brick_slab", 40), ("blackstone_slab", 60)]},
-    "site step": {"patch": 2, 0: ["smooth_sandstone_slab"], 100: [("smooth_sandstone_slab", 40), ("sandstone_slab", 60)]},
-    "site post": {"patch": 1, 0: ["waxed_cut_copper"], 50: [("waxed_cut_copper", 50), ("waxed_exposed_cut_copper", 50)], 100: [("waxed_weathered_cut_copper", 60), ("waxed_oxidized_cut_copper", 40)]},
-    "site rope": {"patch": 2, 0: ["iron_chain"]},
-    "site goods": {"patch": 2, 0: ["polished_blackstone"], 100: [("polished_blackstone", 40), ("blackstone", 60)]},
-    "road": mossy(["smooth_sandstone"], *CREAMS),
-    "road line": {50: [("polished_blackstone", 70), ("polished_blackstone_bricks", 30)], 100: [("polished_blackstone", 25), ("polished_blackstone_bricks", 35), ("blackstone", 40)]},
-    "road edge": {"patch": 3, 0: ["cut_sandstone"], 50: [("cut_sandstone", 60), ("sandstone", 40)], 100: [("cut_sandstone", 40), ("sandstone", 60)]},
-    "lamp foot": {100: [("polished_blackstone", 50), ("polished_blackstone_bricks", 50)]},
+    "site cap": {"patch": 1, "new": ["light_weighted_pressure_plate"], "worn": ["polished_blackstone_pressure_plate"]},
+    "site ground": {"patch": 3, "new": ["coarse_dirt"], "worn": [("grass_block", 38), ("moss_block", 62)]},
+    "site stones": {"patch": 2, "new": ["polished_blackstone_slab"], "worn": [("polished_blackstone_brick_slab", 40), ("blackstone_slab", 60)]},
+    "site step": {"patch": 2, "new": ["smooth_sandstone_slab"], "worn": ["sandstone_slab"]},
+    "site post": {"patch": 1, "new": ["waxed_cut_copper"], "worn": [("waxed_weathered_cut_copper", 60), ("waxed_oxidized_cut_copper", 40)]},
+    "site rope": {"patch": 2, "new": ["iron_chain"]},
+    "site goods": {"patch": 2, "new": ["polished_blackstone"], "worn": ["blackstone"]},
+    "road": mossy(["smooth_sandstone"], CREAMS),
+    "road line": {"worn": [("polished_blackstone_bricks", 47), ("blackstone", 53)]},
+    "road edge": {"patch": 3, "new": ["cut_sandstone"], "worn": ["sandstone"]},
+    "lamp foot": {"worn": ["polished_blackstone_bricks"]},
     "lamp post": {},
     "street lamp": bulbs("ochre_froglight"),
-    "flower bed": {50: [("azalea_leaves", 70), ("spruce_leaves", 30)], 100: [("spruce_leaves", 50), ("pale_oak_leaves", 50)]},
-    "door path": {"patch": 1, 50: CREAMS[0], 100: CREAMS[1]},
+    "flower bed": {"worn": [("spruce_leaves", 50), ("pale_oak_leaves", 50)]},
+    "door path": {"patch": 1, "worn": CREAMS},
     "door lamp": bulbs("ochre_froglight"),
     "curb": {
         "patch": 2,
-        50: [("polished_blackstone_slab", 70), ("polished_blackstone_brick_slab", 30)],
-        100: [("polished_blackstone_slab", 25), ("polished_blackstone_brick_slab", 30), ("blackstone_slab", 45)],
+        "worn": [("polished_blackstone_brick_slab", 40), ("blackstone_slab", 60)],
     },
     "gold": {
         "patch": 2,
-        50: [("gold_block", 45), ("raw_gold_block", 30), ("waxed_exposed_cut_copper", 25)],
-        100: [("raw_gold_block", 25), ("waxed_exposed_cut_copper", 40), ("waxed_weathered_cut_copper", 35)],
+        "worn": [("raw_gold_block", 25), ("waxed_exposed_cut_copper", 40), ("waxed_weathered_cut_copper", 35)],
     },
     "gem glass": {
         "patch": 2,
-        0: [("cyan_stained_glass", 70), ("green_stained_glass", 30)],
-        50: [("cyan_stained_glass", 40), ("green_stained_glass", 30), ("gray_stained_glass", 30)],
-        100: [("green_stained_glass", 20), ("gray_stained_glass", 45), ("light_gray_stained_glass", 35)],
+        "new": [("cyan_stained_glass", 70), ("green_stained_glass", 30)],
+        "worn": [("gray_stained_glass", 56), ("light_gray_stained_glass", 44)],
     },
-    "lantern glass": {50: [("glass", 50), ("light_gray_stained_glass", 50)], 100: ["light_gray_stained_glass"]},
+    "lantern glass": {"worn": ["light_gray_stained_glass"]},
     "gate lamp": lanterns(kept=True),
-    "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
-    "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
-    "jar": {100: [("decorated_pot", 50), ("air", 50)]},
-    "brass": {50: [("waxed_cut_copper", 40), ("waxed_exposed_cut_copper", 60)], 100: [("waxed_exposed_cut_copper", 40), ("waxed_weathered_cut_copper", 60)]},
+    "crystal": {"worn": ["tuff"]},
+    "crystal tip": {"worn": ["medium_amethyst_bud"]},
+    "jar": {},
+    "brass": {"worn": [("waxed_exposed_cut_copper", 40), ("waxed_weathered_cut_copper", 60)]},
     "wood": {},
     **overgrown(),
 }
 # What the palettes for one part of the era have instead: brick along the first roads, white curbs along the last.
 PARTS = {
     "Early": {
-        "road edge": {"patch": 3, 0: ["bricks"], 50: [("bricks", 75), ("mud_bricks", 25)], 100: [("bricks", 45), ("mud_bricks", 55)]},
-        "gem glass": {"patch": 2, 0: ["glass"], 50: [("glass", 75), ("white_stained_glass", 25)], 100: [("glass", 35), ("white_stained_glass", 30), ("light_gray_stained_glass", 35)]},
+        "road edge": {"patch": 3, "new": ["bricks"], "worn": ["mud_bricks"]},
+        "gem glass": {"patch": 2, "new": ["glass"], "worn": [("white_stained_glass", 46), ("light_gray_stained_glass", 54)]},
     },
     "Late": {
-        "curb": {"patch": 2, 0: ["smooth_quartz_slab"], 50: [("smooth_quartz_slab", 60), ("polished_diorite_slab", 40)], 100: [("smooth_quartz_slab", 20), ("polished_diorite_slab", 30), ("diorite_slab", 50)]},
-        "gem glass": {"patch": 2, 0: ["light_blue_stained_glass"], 50: [("light_blue_stained_glass", 60), ("light_gray_stained_glass", 40)], 100: [("light_gray_stained_glass", 65), ("gray_stained_glass", 35)]},
+        "curb": {"patch": 2, "new": ["smooth_quartz_slab"], "worn": [("polished_diorite_slab", 38), ("diorite_slab", 62)]},
+        "gem glass": {"patch": 2, "new": ["light_blue_stained_glass"], "worn": [("light_gray_stained_glass", 65), ("gray_stained_glass", 35)]},
     },
 }
 LABELS = [*ROWS, "gate", "gate trim"]
@@ -528,4 +525,4 @@ LABELS = [*ROWS, "gate", "gate trim"]
 
 def rows(blocks):
     """The gates have the same stone and metal as the buildings."""
-    return {**ROWS, "gate": blocks["trim"], "gate trim": whole(blocks["metal"])}
+    return {**ROWS, "gate": blocks["trim"], "gate trim": blocks["metal"]}

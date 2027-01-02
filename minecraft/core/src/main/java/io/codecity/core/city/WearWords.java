@@ -46,15 +46,11 @@ public enum WearWords {
    * and faster, or what is only a little worn would already look like a ruin.
    */
   public static double shows(double age) {
-    return 100 * slowly(age / 100, SettingsLoader.wearCurve());
+    return 100 * Math.pow(Math.clamp(age / 100, 0, 1), SettingsLoader.wearCurve());
   }
 
-  /** How big holes are by now, from 0 until something counts as worn to 1 for a ruin. */
-  public static double broken(double age) {
-    return slowly((age - WORN.from()) / (100 - WORN.from()), SettingsLoader.wearCurve());
-  }
-
-  private static double slowly(double part, double curve) {
-    return Math.pow(Math.clamp(part, 0, 1), curve);
+  /** How much something is still what it was when new, from 1 down to what a full ruin keeps. */
+  public static double left(double age) {
+    return 1 - (1 - SettingsLoader.ruinKeeps()) * shows(age) / 100;
   }
 }

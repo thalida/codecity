@@ -44,22 +44,18 @@ One path for everything that ages:
 
 **days and edits → how worn (0 to 100) → how much of it shows → which spots go first → what they turn into**
 
-- One table says how much of each **kind of part** is gone from a ruin, for every style: roof, wall, window, trim, fittings,
-  garden plants, and what holds a building up, which stays. Another says how much of a road is moss, earth and holes. They are
-  `GONE`, `KINDS`, `BARE` and `MOSSY` in `tools/write.py`. `just mc-wear` lists every part that styles don't agree on.
-- Still to do: a pack has a short table of **materials**: stone, wood, metal, cloth, paving, curb, gate, lamp, plant and so on. Each
-  says how much still looks new, how much is gone and how much is mossy, at any ages the pack likes.
-- A label names its material, its new blocks and its worn ones. Only a label that really is different has its own ages.
-- A palette is the pack's shared rows plus what it changes. Today 52 of the rows all styles share are the same in all 19 palettes.
-- What gathers with age, such as cobwebs, moss and bats, uses the same path. The amount follows the wear, and the
-  spot you see from the street is first in line, so no number is needed for when it begins.
+- Every block goes **new, worn, gone** in one run. A style says which blocks those are, and the mod says when.
+- Rain and damp get there first (`Exposed`). What holds something up stays (`Held`).
+- Three settings in all: how slowly it starts, how much has fallen from a full ruin, and how much light, color and sound it keeps.
+- Fog, lamp light, sounds, music, bats, pictures and the map read the same number (`WearWords.shows` and `left`).
+- `just mc-wear` lists every part that styles don't agree on.
 
-**Replaces:** the ageing numbers in `tools/write.py`, `packing.py` and `streets.py`, "at least one from age", medieval's
-own second ageing, the jumps at 25, 33, 67 and 75, and the looks that could only be given at 0, 50 and 100.
+**Replaced:** the ageing numbers of every kind of part in `tools/write.py`, blocks for ages 0, 50 and 100, a schedule of its own for
+holes, "the first one in sight", and the jumps at 25, 33, 67 and 75.
 
 **You will see:**
 
-- Cobwebs come gradually. An old building still always has one.
+- Cobwebs come gradually, like everything else.
 - Bats come gradually instead of all from 45.
 - Pictures and billboards get dark at the same pace as their building. They keep more light in between than before.
 - Ruins are more ruined, and every style falls apart as much as the others. Overgrown walls can have holes too, which moss kept
@@ -154,11 +150,11 @@ unless it is under "You will see". The audit has every row behind this.
 
 | Thing                              | Shared parts it uses                | Fixed today, a choice after                                                                                                 | Settings                                                                                                        |
 | ---------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Benches                            | placing                             | how open the view must be, how far from the city, how far from water                                                        | BENCHES                                                                                                         |
+| Benches                            | placing                             | nothing                                                                                                                     | BENCHES                                                                                                         |
 | Trees                              | placing, patches, ground and plants | about 30 rules of their shape                                                                                               | TREES, FOREST, LEAVES, TREE_WOOD, TREE_LIGHT, YOUNG_TREES, WINTER_TREES, SPRING_TREES, SUMMER_TREES, FALL_TREES |
 | What lies under trees              | patches                             | how thick it is and how uneven                                                                                              | TREE_LITTER                                                                                                     |
 | Old groves                         | placing                             | how far apart they are                                                                                                      | FOREST                                                                                                          |
-| Lakes and waterfalls               | placing, patches                    | how round and deep they are, how wide gaps may get, the mist                                                                | WATER, POND                                                                                                     |
+| Lakes and waterfalls               | placing, patches                    | the mist                                                                                                                    | WATER, POND                                                                                                     |
 | Hills and the invisible wall       | placing                             | nothing                                                                                                                     | PLAINS, WORLD                                                                                                   |
 | Ground colors, glades, marshes     | patches, ground and plants          | the share and width of each, its blocks                                                                                     | WILD                                                                                                            |
 | Flowers, mushrooms, boulders, logs | ground and plants, placing          | the mix of each, where it grows, which eras                                                                                 | WILD                                                                                                            |
@@ -224,7 +220,7 @@ value? Only a real choice about all cities gets a place in the editor.
 - **Names, icons and cards:** Icon size, Name size, Card lines (table), Card colors (table), Card size, Card distance, Card place
 - **Maps:** Map distance, Map names and icons, Landmarks (table), Map colors (table)
 - **Sky and weather:** Sky by time of day (table), Night colors (table), Minutes in a day, Night brightness, Stars, Changing night, Rain, City fog
-- **Land and water:** Land around the city, Island depth, Hills, Lakes, Benches, Blocks of the land (table), Plants, rocks and crystals (table), Plant colors (table)
+- **Land and water:** Land around the city, Island depth, Hills, Slope of the land, Lakes, How uneven lakes are, Benches, Size of patches, Blocks of the land (table), Plants, rocks and crystals (table), Plant colors (table)
 - **Trees and animals:** Tree size, Room between groves, Tree shapes (table), Leaves by month (table), Wood and ground by season (table), Allay size, Allay speed, Sparkles, Bats
 
 63 settings follow one of these, and the other values stay in the file without a control. None of them changed when they moved.
