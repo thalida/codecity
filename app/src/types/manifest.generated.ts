@@ -116,7 +116,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/svg": {
+    "/api/picture": {
         parameters: {
             query?: never;
             header?: never;
@@ -124,11 +124,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Svg
-         * @description An SVG drawn as a PNG in its own shape and colors, on a clear background.
-         *     Resolved exactly like GET /api/file. Nothing it links to is loaded.
+         * Get Picture
+         * @description An SVG, WebP, AVIF or ICO as a PNG in its own shape and colors, at most 512
+         *     pixels on its longer side. Resolved exactly like GET /api/file.
          */
-        get: operations["get_svg_api_svg_get"];
+        get: operations["get_picture_api_picture_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1125,7 +1125,7 @@ export interface operations {
                     "application/json": components["schemas"]["FileTooLargeResponse"];
                 };
             };
-            /** @description Not a font this server can draw. */
+            /** @description Not a file this server can draw. */
             415: {
                 headers: {
                     [name: string]: unknown;
@@ -1141,9 +1141,16 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
+            /** @description Too busy to draw it now; retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
-    get_svg_api_svg_get: {
+    get_picture_api_picture_get: {
         parameters: {
             query: {
                 /** @description The manifest's `src`: which repo to read from */
@@ -1188,7 +1195,7 @@ export interface operations {
                     "application/json": components["schemas"]["FileTooLargeResponse"];
                 };
             };
-            /** @description Not an SVG this server can draw. */
+            /** @description Not a file this server can draw. */
             415: {
                 headers: {
                     [name: string]: unknown;
@@ -1203,6 +1210,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description Too busy to draw it now; retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
