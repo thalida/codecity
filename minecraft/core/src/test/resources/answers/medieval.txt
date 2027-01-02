@@ -5,418 +5,418 @@ arrival | 50 | [0.00 0.203 0.612, 0.33 0.172 0.744, 0.66 0.146 0.869, 0.99 0.124
 arrival | 67 | [0.00 0.169 0.571, 0.37 0.144 0.673, 0.73 0.122 0.766, 1.10 0.104 0.845]
 arrival | 100 | [0.00 0.105 0.500, 0.44 0.089 0.553, 0.88 0.076 0.600, 1.32 0.064 0.637]
 frame | 0 | {spruce_log=100}
-frame | 10 | {dark_oak_log=8, spruce_log=88, stripped_dark_oak_log=3}
-frame | 33 | {dark_oak_log=22, spruce_log=65, stripped_dark_oak_log=13}
-frame | 50 | {dark_oak_log=35, spruce_log=47, stripped_dark_oak_log=18}
-frame | 67 | {dark_oak_log=49, spruce_log=25, stripped_dark_oak_log=26}
+frame | 10 | {dark_oak_log=9, spruce_log=90, stripped_dark_oak_log=1}
+frame | 33 | {dark_oak_log=21, spruce_log=67, stripped_dark_oak_log=12}
+frame | 50 | {dark_oak_log=33, spruce_log=49, stripped_dark_oak_log=18}
+frame | 67 | {dark_oak_log=45, spruce_log=33, stripped_dark_oak_log=22}
 frame | 100 | {dark_oak_log=67, stripped_dark_oak_log=33}
 beams | 0 | {dark_oak_planks=100}
-beams | 10 | {dark_oak_log=12, dark_oak_planks=88}
-beams | 33 | {dark_oak_log=35, dark_oak_planks=65}
-beams | 50 | {dark_oak_log=53, dark_oak_planks=47}
-beams | 67 | {dark_oak_log=75, dark_oak_planks=25}
+beams | 10 | {dark_oak_log=10, dark_oak_planks=90}
+beams | 33 | {dark_oak_log=33, dark_oak_planks=67}
+beams | 50 | {dark_oak_log=51, dark_oak_planks=49}
+beams | 67 | {dark_oak_log=67, dark_oak_planks=33}
 beams | 100 | {dark_oak_log=100}
 roof edge | 0 | {spruce_planks=100}
-roof edge | 10 | {dark_oak_planks=12, spruce_planks=88}
-roof edge | 33 | {dark_oak_planks=35, spruce_planks=65}
-roof edge | 50 | {air=9, dark_oak_planks=43, spruce_planks=47}
-roof edge | 67 | {air=13, dark_oak_planks=61, spruce_planks=25}
-roof edge | 100 | {air=27, dark_oak_planks=73}
+roof edge | 10 | {dark_oak_planks=10, spruce_planks=90}
+roof edge | 33 | {dark_oak_planks=33, spruce_planks=67}
+roof edge | 50 | {air=6, dark_oak_planks=45, spruce_planks=49}
+roof edge | 67 | {air=14, dark_oak_planks=53, spruce_planks=33}
+roof edge | 100 | {air=25, dark_oak_planks=75}
 roof | 0 | {deepslate_tiles=100}
-roof | 10 | {cobbled_deepslate=6, deepslate_bricks=6, deepslate_tiles=88}
-roof | 33 | {cobbled_deepslate=22, deepslate_bricks=13, deepslate_tiles=65}
-roof | 50 | {air=9, cobbled_deepslate=31, deepslate_bricks=13, deepslate_tiles=47}
-roof | 67 | {air=13, cobbled_deepslate=44, deepslate_bricks=17, deepslate_tiles=25}
-roof | 100 | {air=27, cobbled_deepslate=56, deepslate_bricks=16}
+roof | 10 | {cobbled_deepslate=6, deepslate_bricks=4, deepslate_tiles=90}
+roof | 33 | {cobbled_deepslate=21, deepslate_bricks=13, deepslate_tiles=67}
+roof | 50 | {air=6, cobbled_deepslate=35, deepslate_bricks=10, deepslate_tiles=49}
+roof | 67 | {air=14, cobbled_deepslate=39, deepslate_bricks=14, deepslate_tiles=33}
+roof | 100 | {air=25, cobbled_deepslate=60, deepslate_bricks=15}
 worn roof | 0 | {deepslate_tiles=100}
-worn roof | 10 | {cobbled_deepslate=12, deepslate_tiles=88}
-worn roof | 33 | {cobbled_deepslate=35, deepslate_tiles=65}
-worn roof | 50 | {air=9, cobbled_deepslate=43, deepslate_tiles=47}
-worn roof | 67 | {air=13, cobbled_deepslate=61, deepslate_tiles=25}
-worn roof | 100 | {air=27, cobbled_deepslate=73}
+worn roof | 10 | {cobbled_deepslate=10, deepslate_tiles=90}
+worn roof | 33 | {cobbled_deepslate=33, deepslate_tiles=67}
+worn roof | 50 | {air=6, cobbled_deepslate=45, deepslate_tiles=49}
+worn roof | 67 | {air=14, cobbled_deepslate=53, deepslate_tiles=33}
+worn roof | 100 | {air=25, cobbled_deepslate=75}
 rafters | 0 | {deepslate_tiles=100}
-rafters | 10 | {cobbled_deepslate=3, dark_oak_planks=8, deepslate_tiles=88}
-rafters | 33 | {cobbled_deepslate=13, dark_oak_planks=22, deepslate_tiles=65}
-rafters | 50 | {cobbled_deepslate=18, dark_oak_planks=35, deepslate_tiles=47}
-rafters | 67 | {cobbled_deepslate=27, dark_oak_planks=48, deepslate_tiles=25}
+rafters | 10 | {cobbled_deepslate=1, dark_oak_planks=9, deepslate_tiles=90}
+rafters | 33 | {cobbled_deepslate=12, dark_oak_planks=21, deepslate_tiles=67}
+rafters | 50 | {cobbled_deepslate=21, dark_oak_planks=30, deepslate_tiles=49}
+rafters | 67 | {cobbled_deepslate=26, dark_oak_planks=41, deepslate_tiles=33}
 rafters | 100 | {cobbled_deepslate=38, dark_oak_planks=62}
 loose trim | 0 | {as drawn=100}
 loose trim | 10 | {as drawn=100}
 loose trim | 33 | {as drawn=100}
-loose trim | 50 | {air=27, as drawn=73}
-loose trim | 67 | {air=53, as drawn=47}
+loose trim | 50 | {air=25, as drawn=75}
+loose trim | 67 | {air=51, as drawn=49}
 loose trim | 100 | {air=100}
 loose beam | 0 | {dark_oak_planks=100}
 loose beam | 10 | {dark_oak_planks=100}
 loose beam | 33 | {dark_oak_planks=100}
-loose beam | 50 | {air=27, dark_oak_planks=73}
-loose beam | 67 | {air=53, dark_oak_planks=47}
+loose beam | 50 | {air=25, dark_oak_planks=75}
+loose beam | 67 | {air=51, dark_oak_planks=49}
 loose beam | 100 | {air=100}
 carved stone | 0 | {chiseled_stone_bricks=100}
-carved stone | 10 | {chiseled_stone_bricks=88, cracked_stone_bricks=6, mossy_stone_bricks=6}
-carved stone | 33 | {chiseled_stone_bricks=65, cracked_stone_bricks=16, mossy_stone_bricks=19}
-carved stone | 50 | {air=9, chiseled_stone_bricks=47, cracked_stone_bricks=19, mossy_stone_bricks=24}
-carved stone | 67 | {air=13, chiseled_stone_bricks=25, cracked_stone_bricks=29, mossy_stone_bricks=32}
-carved stone | 100 | {air=27, cracked_stone_bricks=37, mossy_stone_bricks=36}
+carved stone | 10 | {chiseled_stone_bricks=90, cracked_stone_bricks=4, mossy_stone_bricks=6}
+carved stone | 33 | {chiseled_stone_bricks=67, cracked_stone_bricks=16, mossy_stone_bricks=17}
+carved stone | 50 | {air=6, chiseled_stone_bricks=49, cracked_stone_bricks=18, mossy_stone_bricks=27}
+carved stone | 67 | {air=14, chiseled_stone_bricks=33, cracked_stone_bricks=25, mossy_stone_bricks=28}
+carved stone | 100 | {air=25, cracked_stone_bricks=36, mossy_stone_bricks=39}
 roof valley | 0 | {deepslate_tiles=100}
-roof valley | 10 | {cobbled_deepslate=6, deepslate_bricks=5, deepslate_tiles=88}
-roof valley | 33 | {cobbled_deepslate=23, deepslate_bricks=12, deepslate_tiles=65}
-roof valley | 50 | {cobbled_deepslate=35, deepslate_bricks=17, deepslate_tiles=47}
-roof valley | 67 | {cobbled_deepslate=52, deepslate_bricks=23, deepslate_tiles=25}
+roof valley | 10 | {cobbled_deepslate=7, deepslate_bricks=3, deepslate_tiles=90}
+roof valley | 33 | {cobbled_deepslate=22, deepslate_bricks=12, deepslate_tiles=67}
+roof valley | 50 | {cobbled_deepslate=40, deepslate_bricks=12, deepslate_tiles=49}
+roof valley | 67 | {cobbled_deepslate=46, deepslate_bricks=21, deepslate_tiles=33}
 roof valley | 100 | {cobbled_deepslate=74, deepslate_bricks=26}
 stone foot | 0 | {stone_bricks=100}
-stone foot | 10 | {cracked_stone_bricks=6, mossy_cobblestone=4, mossy_stone_bricks=2, stone_bricks=88}
-stone foot | 33 | {cracked_stone_bricks=13, mossy_cobblestone=15, mossy_stone_bricks=6, stone_bricks=65}
-stone foot | 50 | {cracked_stone_bricks=18, mossy_cobblestone=23, mossy_stone_bricks=12, stone_bricks=47}
-stone foot | 67 | {cracked_stone_bricks=24, mossy_cobblestone=34, mossy_stone_bricks=17, stone_bricks=25}
+stone foot | 10 | {cracked_stone_bricks=4, mossy_cobblestone=3, mossy_stone_bricks=3, stone_bricks=90}
+stone foot | 33 | {cracked_stone_bricks=13, mossy_cobblestone=15, mossy_stone_bricks=6, stone_bricks=67}
+stone foot | 50 | {cracked_stone_bricks=13, mossy_cobblestone=25, mossy_stone_bricks=13, stone_bricks=49}
+stone foot | 67 | {cracked_stone_bricks=22, mossy_cobblestone=29, mossy_stone_bricks=16, stone_bricks=33}
 stone foot | 100 | {cracked_stone_bricks=27, mossy_cobblestone=46, mossy_stone_bricks=26}
 damp stone | 0 | {stone_bricks=100}
-damp stone | 10 | {cracked_stone_bricks=6, mossy_stone_bricks=6, stone_bricks=88}
-damp stone | 33 | {cracked_stone_bricks=14, mossy_stone_bricks=22, stone_bricks=65}
-damp stone | 50 | {cracked_stone_bricks=21, mossy_stone_bricks=32, stone_bricks=47}
-damp stone | 67 | {cracked_stone_bricks=27, mossy_stone_bricks=47, stone_bricks=25}
+damp stone | 10 | {cracked_stone_bricks=4, mossy_stone_bricks=6, stone_bricks=90}
+damp stone | 33 | {cracked_stone_bricks=13, mossy_stone_bricks=20, stone_bricks=67}
+damp stone | 50 | {cracked_stone_bricks=14, mossy_stone_bricks=37, stone_bricks=49}
+damp stone | 67 | {cracked_stone_bricks=23, mossy_stone_bricks=44, stone_bricks=33}
 damp stone | 100 | {cracked_stone_bricks=38, mossy_stone_bricks=62}
 stone | 0 | {stone_bricks=100}
-stone | 10 | {cracked_stone_bricks=6, mossy_stone_bricks=6, stone_bricks=88}
-stone | 33 | {cracked_stone_bricks=16, mossy_stone_bricks=19, stone_bricks=65}
-stone | 50 | {cracked_stone_bricks=25, mossy_stone_bricks=27, stone_bricks=47}
-stone | 67 | {cracked_stone_bricks=36, mossy_stone_bricks=38, stone_bricks=25}
+stone | 10 | {cracked_stone_bricks=4, mossy_stone_bricks=6, stone_bricks=90}
+stone | 33 | {cracked_stone_bricks=16, mossy_stone_bricks=17, stone_bricks=67}
+stone | 50 | {cracked_stone_bricks=22, mossy_stone_bricks=30, stone_bricks=49}
+stone | 67 | {cracked_stone_bricks=33, mossy_stone_bricks=34, stone_bricks=33}
 stone | 100 | {cracked_stone_bricks=49, mossy_stone_bricks=51}
 damp rubble | 0 | {andesite=41, cobblestone=59}
-damp rubble | 10 | {andesite=37, cobblestone=51, mossy_cobblestone=12}
-damp rubble | 33 | {andesite=27, cobblestone=38, mossy_cobblestone=35}
-damp rubble | 50 | {andesite=22, cobblestone=26, mossy_cobblestone=53}
-damp rubble | 67 | {andesite=13, cobblestone=13, mossy_cobblestone=75}
+damp rubble | 10 | {andesite=39, cobblestone=51, mossy_cobblestone=10}
+damp rubble | 33 | {andesite=28, cobblestone=38, mossy_cobblestone=33}
+damp rubble | 50 | {andesite=19, cobblestone=30, mossy_cobblestone=51}
+damp rubble | 67 | {andesite=15, cobblestone=18, mossy_cobblestone=67}
 damp rubble | 100 | {mossy_cobblestone=100}
 rubble | 0 | {andesite=41, cobblestone=59}
-rubble | 10 | {andesite=37, cobblestone=51, mossy_cobblestone=12}
-rubble | 33 | {andesite=27, cobblestone=38, mossy_cobblestone=35}
-rubble | 50 | {andesite=22, cobblestone=26, mossy_cobblestone=53}
-rubble | 67 | {andesite=13, cobblestone=13, mossy_cobblestone=75}
+rubble | 10 | {andesite=39, cobblestone=51, mossy_cobblestone=10}
+rubble | 33 | {andesite=28, cobblestone=38, mossy_cobblestone=33}
+rubble | 50 | {andesite=19, cobblestone=30, mossy_cobblestone=51}
+rubble | 67 | {andesite=15, cobblestone=18, mossy_cobblestone=67}
 rubble | 100 | {mossy_cobblestone=100}
 damp rubble steps | 0 | {andesite=41, cobblestone=59}
-damp rubble steps | 10 | {andesite=37, cobblestone=51, mossy_cobblestone=12}
-damp rubble steps | 33 | {andesite=27, cobblestone=38, mossy_cobblestone=35}
-damp rubble steps | 50 | {andesite=22, cobblestone=26, mossy_cobblestone=53}
-damp rubble steps | 67 | {andesite=13, cobblestone=13, mossy_cobblestone=75}
+damp rubble steps | 10 | {andesite=39, cobblestone=51, mossy_cobblestone=10}
+damp rubble steps | 33 | {andesite=28, cobblestone=38, mossy_cobblestone=33}
+damp rubble steps | 50 | {andesite=19, cobblestone=30, mossy_cobblestone=51}
+damp rubble steps | 67 | {andesite=15, cobblestone=18, mossy_cobblestone=67}
 damp rubble steps | 100 | {mossy_cobblestone=100}
 rubble steps | 0 | {andesite=41, cobblestone=59}
-rubble steps | 10 | {andesite=37, cobblestone=51, mossy_cobblestone=12}
-rubble steps | 33 | {andesite=27, cobblestone=38, mossy_cobblestone=35}
-rubble steps | 50 | {andesite=22, cobblestone=26, mossy_cobblestone=53}
-rubble steps | 67 | {andesite=13, cobblestone=13, mossy_cobblestone=75}
+rubble steps | 10 | {andesite=39, cobblestone=51, mossy_cobblestone=10}
+rubble steps | 33 | {andesite=28, cobblestone=38, mossy_cobblestone=33}
+rubble steps | 50 | {andesite=19, cobblestone=30, mossy_cobblestone=51}
+rubble steps | 67 | {andesite=15, cobblestone=18, mossy_cobblestone=67}
 rubble steps | 100 | {mossy_cobblestone=100}
 plants | 0 | {flowering_azalea_leaves=100}
-plants | 10 | {flowering_azalea_leaves=88, mangrove_roots=7, pale_oak_leaves=5}
-plants | 33 | {flowering_azalea_leaves=66, mangrove_roots=20, pale_oak_leaves=14}
-plants | 50 | {air=9, flowering_azalea_leaves=48, mangrove_roots=25, pale_oak_leaves=18}
-plants | 67 | {air=14, flowering_azalea_leaves=29, mangrove_roots=30, pale_oak_leaves=27}
-plants | 100 | {air=25, mangrove_roots=34, pale_oak_leaves=40}
+plants | 10 | {flowering_azalea_leaves=90, mangrove_roots=5, pale_oak_leaves=5}
+plants | 33 | {flowering_azalea_leaves=66, mangrove_roots=16, pale_oak_leaves=18}
+plants | 50 | {air=6, flowering_azalea_leaves=49, mangrove_roots=26, pale_oak_leaves=19}
+plants | 67 | {air=13, flowering_azalea_leaves=32, mangrove_roots=28, pale_oak_leaves=26}
+plants | 100 | {air=25, mangrove_roots=36, pale_oak_leaves=39}
 overgrowth | 0 | {air=100}
-overgrowth | 10 | {air=88, azalea_leaves=4, mangrove_roots=4, pale_oak_leaves=3}
-overgrowth | 33 | {air=65, azalea_leaves=6, mangrove_roots=13, pale_oak_leaves=16}
-overgrowth | 50 | {air=47, azalea_leaves=9, mangrove_roots=19, pale_oak_leaves=25}
-overgrowth | 67 | {air=25, azalea_leaves=9, mangrove_roots=28, pale_oak_leaves=37}
+overgrowth | 10 | {air=90, azalea_leaves=0, mangrove_roots=1, pale_oak_leaves=8}
+overgrowth | 33 | {air=67, azalea_leaves=9, mangrove_roots=12, pale_oak_leaves=12}
+overgrowth | 50 | {air=49, azalea_leaves=9, mangrove_roots=22, pale_oak_leaves=21}
+overgrowth | 67 | {air=33, azalea_leaves=11, mangrove_roots=26, pale_oak_leaves=30}
 overgrowth | 100 | {azalea_leaves=12, mangrove_roots=41, pale_oak_leaves=48}
 climbing weeds | 0 | {air=100}
-climbing weeds | 10 | {air=88, azalea_leaves=4, mangrove_roots=4, pale_oak_leaves=3}
-climbing weeds | 33 | {air=65, azalea_leaves=6, mangrove_roots=15, pale_oak_leaves=14}
-climbing weeds | 50 | {air=47, azalea_leaves=9, mangrove_roots=23, pale_oak_leaves=21}
-climbing weeds | 67 | {air=25, azalea_leaves=9, mangrove_roots=34, pale_oak_leaves=32}
+climbing weeds | 10 | {air=90, azalea_leaves=0, mangrove_roots=3, pale_oak_leaves=6}
+climbing weeds | 33 | {air=67, azalea_leaves=9, mangrove_roots=15, pale_oak_leaves=10}
+climbing weeds | 50 | {air=49, azalea_leaves=9, mangrove_roots=25, pale_oak_leaves=18}
+climbing weeds | 67 | {air=33, azalea_leaves=11, mangrove_roots=29, pale_oak_leaves=26}
 climbing weeds | 100 | {azalea_leaves=12, mangrove_roots=46, pale_oak_leaves=42}
 fallen stones | 0 | {air=100}
-fallen stones | 10 | {air=88, cobbled_deepslate=6, mossy_cobblestone=6}
-fallen stones | 33 | {air=65, cobbled_deepslate=16, mossy_cobblestone=19}
-fallen stones | 50 | {air=47, cobbled_deepslate=25, mossy_cobblestone=28}
-fallen stones | 67 | {air=25, cobbled_deepslate=35, mossy_cobblestone=39}
+fallen stones | 10 | {air=90, cobbled_deepslate=4, mossy_cobblestone=6}
+fallen stones | 33 | {air=67, cobbled_deepslate=13, mossy_cobblestone=20}
+fallen stones | 50 | {air=49, cobbled_deepslate=19, mossy_cobblestone=32}
+fallen stones | 67 | {air=33, cobbled_deepslate=30, mossy_cobblestone=37}
 fallen stones | 100 | {cobbled_deepslate=46, mossy_cobblestone=54}
 bars | 0 | {as drawn=100}
-bars | 10 | {as drawn=88, iron_bars=12}
-bars | 33 | {as drawn=65, iron_bars=35}
-bars | 50 | {air=9, as drawn=47, iron_bars=43}
-bars | 67 | {air=13, as drawn=25, iron_bars=61}
-bars | 100 | {air=27, iron_bars=73}
+bars | 10 | {as drawn=90, iron_bars=10}
+bars | 33 | {as drawn=67, iron_bars=33}
+bars | 50 | {air=6, as drawn=49, iron_bars=45}
+bars | 67 | {air=14, as drawn=33, iron_bars=53}
+bars | 100 | {air=25, iron_bars=75}
 moss | 0 | {air=100}
-moss | 10 | {air=88, moss_carpet=12}
-moss | 33 | {air=65, moss_carpet=35}
-moss | 50 | {air=47, moss_carpet=53}
-moss | 67 | {air=25, moss_carpet=75}
+moss | 10 | {air=90, moss_carpet=10}
+moss | 33 | {air=67, moss_carpet=33}
+moss | 50 | {air=49, moss_carpet=51}
+moss | 67 | {air=33, moss_carpet=67}
 moss | 100 | {moss_carpet=100}
 shutters | 0 | {spruce_trapdoor=100}
 shutters | 10 | {spruce_trapdoor=100}
 shutters | 33 | {spruce_trapdoor=100}
-shutters | 50 | {air=9, spruce_trapdoor=91}
-shutters | 67 | {air=13, spruce_trapdoor=87}
-shutters | 100 | {air=27, spruce_trapdoor=73}
+shutters | 50 | {air=6, spruce_trapdoor=94}
+shutters | 67 | {air=14, spruce_trapdoor=86}
+shutters | 100 | {air=25, spruce_trapdoor=75}
 loose shutter | 0 | {spruce_trapdoor=100}
 loose shutter | 10 | {spruce_trapdoor=100}
 loose shutter | 33 | {spruce_trapdoor=100}
-loose shutter | 50 | {air=27, spruce_trapdoor=73}
-loose shutter | 67 | {air=53, spruce_trapdoor=47}
+loose shutter | 50 | {air=25, spruce_trapdoor=75}
+loose shutter | 67 | {air=51, spruce_trapdoor=49}
 loose shutter | 100 | {air=100}
 chimney fire | 0 | {campfire=100}
 chimney fire | 10 | {campfire=100}
 chimney fire | 33 | {campfire=100}
-chimney fire | 50 | {air=27, campfire=73}
-chimney fire | 67 | {air=53, campfire=47}
+chimney fire | 50 | {air=25, campfire=75}
+chimney fire | 67 | {air=51, campfire=49}
 chimney fire | 100 | {air=100}
 chimney collar | 0 | {spruce_trapdoor=100}
-chimney collar | 10 | {dark_oak_trapdoor=12, spruce_trapdoor=88}
-chimney collar | 33 | {dark_oak_trapdoor=35, spruce_trapdoor=65}
-chimney collar | 50 | {dark_oak_trapdoor=53, spruce_trapdoor=47}
-chimney collar | 67 | {dark_oak_trapdoor=75, spruce_trapdoor=25}
+chimney collar | 10 | {dark_oak_trapdoor=10, spruce_trapdoor=90}
+chimney collar | 33 | {dark_oak_trapdoor=33, spruce_trapdoor=67}
+chimney collar | 50 | {dark_oak_trapdoor=51, spruce_trapdoor=49}
+chimney collar | 67 | {dark_oak_trapdoor=67, spruce_trapdoor=33}
 chimney collar | 100 | {dark_oak_trapdoor=100}
 chimney hay | 0 | {hay_block=100}
-chimney hay | 10 | {cobblestone=12, hay_block=88}
-chimney hay | 33 | {cobblestone=35, hay_block=65}
-chimney hay | 50 | {cobblestone=53, hay_block=47}
-chimney hay | 67 | {cobblestone=75, hay_block=25}
+chimney hay | 10 | {cobblestone=10, hay_block=90}
+chimney hay | 33 | {cobblestone=33, hay_block=67}
+chimney hay | 50 | {cobblestone=51, hay_block=49}
+chimney hay | 67 | {cobblestone=67, hay_block=33}
 chimney hay | 100 | {cobblestone=100}
 loose hay | 0 | {as drawn=100}
 loose hay | 10 | {as drawn=100}
 loose hay | 33 | {as drawn=100}
-loose hay | 50 | {air=27, as drawn=73}
-loose hay | 67 | {air=53, as drawn=47}
+loose hay | 50 | {air=25, as drawn=75}
+loose hay | 67 | {air=51, as drawn=49}
 loose hay | 100 | {air=100}
 pond | 0 | {as drawn=100}
-pond | 10 | {as drawn=88, mud=12}
-pond | 33 | {as drawn=65, mud=35}
-pond | 50 | {as drawn=47, mud=53}
-pond | 67 | {as drawn=25, mud=75}
+pond | 10 | {as drawn=90, mud=10}
+pond | 33 | {as drawn=67, mud=33}
+pond | 50 | {as drawn=49, mud=51}
+pond | 67 | {as drawn=33, mud=67}
 pond | 100 | {mud=100}
 path | 0 | {dirt_path=100}
-path | 10 | {coarse_dirt=2, dirt_path=88, gravel=3, moss_block=7}
-path | 33 | {coarse_dirt=10, dirt_path=66, gravel=6, moss_block=18}
-path | 50 | {coarse_dirt=12, cobblestone_slab=9, dirt_path=48, gravel=7, moss_block=23}
-path | 67 | {coarse_dirt=20, cobblestone_slab=14, dirt_path=29, gravel=8, moss_block=29}
-path | 100 | {coarse_dirt=28, cobblestone_slab=25, gravel=13, moss_block=34}
+path | 10 | {coarse_dirt=3, dirt_path=90, gravel=3, moss_block=3}
+path | 33 | {coarse_dirt=10, dirt_path=66, gravel=9, moss_block=14}
+path | 50 | {coarse_dirt=10, cobblestone_slab=6, dirt_path=49, gravel=9, moss_block=25}
+path | 67 | {coarse_dirt=18, cobblestone_slab=13, dirt_path=32, gravel=9, moss_block=27}
+path | 100 | {coarse_dirt=28, cobblestone_slab=25, gravel=12, moss_block=35}
 path edge | 0 | {dirt_path=55, grass_block=45}
-path edge | 10 | {coarse_dirt=11, dirt_path=50, grass_block=40}
-path edge | 33 | {coarse_dirt=30, dirt_path=40, grass_block=30}
-path edge | 50 | {coarse_dirt=39, cobblestone_slab=7, dirt_path=33, grass_block=21}
-path edge | 67 | {coarse_dirt=51, cobblestone_slab=13, dirt_path=21, grass_block=14}
-path edge | 100 | {coarse_dirt=78, cobblestone_slab=22}
+path edge | 10 | {coarse_dirt=10, dirt_path=50, grass_block=40}
+path edge | 33 | {coarse_dirt=33, dirt_path=37, grass_block=30}
+path edge | 50 | {coarse_dirt=44, cobblestone_slab=6, dirt_path=30, grass_block=20}
+path edge | 67 | {coarse_dirt=54, cobblestone_slab=13, dirt_path=20, grass_block=13}
+path edge | 100 | {coarse_dirt=75, cobblestone_slab=25}
 road | 0 | {andesite=36, cobblestone=64}
-road | 10 | {andesite=32, coarse_dirt=1, cobblestone=56, gravel=2, moss_block=7, mossy_cobblestone=2}
-road | 33 | {andesite=23, coarse_dirt=4, cobblestone=43, gravel=3, moss_block=18, mossy_cobblestone=9}
-road | 50 | {andesite=17, coarse_dirt=4, cobblestone=31, cobblestone_slab=9, gravel=1, moss_block=23, mossy_cobblestone=14}
-road | 67 | {andesite=9, coarse_dirt=8, cobblestone=20, cobblestone_slab=14, gravel=2, moss_block=29, mossy_cobblestone=18}
-road | 100 | {coarse_dirt=9, cobblestone_slab=25, gravel=6, moss_block=34, mossy_cobblestone=26}
+road | 10 | {andesite=33, coarse_dirt=1, cobblestone=57, gravel=0, moss_block=3, mossy_cobblestone=5}
+road | 33 | {andesite=25, coarse_dirt=5, cobblestone=41, gravel=4, moss_block=14, mossy_cobblestone=10}
+road | 50 | {andesite=17, coarse_dirt=5, cobblestone=32, cobblestone_slab=6, gravel=4, moss_block=25, mossy_cobblestone=11}
+road | 67 | {andesite=10, coarse_dirt=6, cobblestone=23, cobblestone_slab=13, gravel=4, moss_block=27, mossy_cobblestone=17}
+road | 100 | {coarse_dirt=9, cobblestone_slab=25, gravel=5, moss_block=35, mossy_cobblestone=25}
 road edge | 0 | {cobblestone=53, stone_bricks=47}
-road edge | 10 | {coarse_dirt=3, cobblestone=46, cracked_stone_bricks=5, mossy_stone_bricks=5, stone_bricks=42}
-road edge | 33 | {coarse_dirt=10, cobblestone=33, cracked_stone_bricks=11, mossy_stone_bricks=12, stone_bricks=34}
-road edge | 50 | {coarse_dirt=13, cobblestone=22, cobblestone_slab=9, cracked_stone_bricks=13, mossy_stone_bricks=17, stone_bricks=26}
-road edge | 67 | {coarse_dirt=18, cobblestone=13, cobblestone_slab=14, cracked_stone_bricks=16, mossy_stone_bricks=24, stone_bricks=17}
-road edge | 100 | {coarse_dirt=20, cobblestone_slab=25, cracked_stone_bricks=24, mossy_stone_bricks=30}
+road edge | 10 | {coarse_dirt=3, cobblestone=48, cracked_stone_bricks=5, mossy_stone_bricks=2, stone_bricks=42}
+road edge | 33 | {coarse_dirt=7, cobblestone=36, cracked_stone_bricks=12, mossy_stone_bricks=14, stone_bricks=31}
+road edge | 50 | {coarse_dirt=11, cobblestone=23, cobblestone_slab=6, cracked_stone_bricks=13, mossy_stone_bricks=21, stone_bricks=27}
+road edge | 67 | {coarse_dirt=16, cobblestone=14, cobblestone_slab=13, cracked_stone_bricks=16, mossy_stone_bricks=22, stone_bricks=18}
+road edge | 100 | {coarse_dirt=20, cobblestone_slab=25, cracked_stone_bricks=23, mossy_stone_bricks=32}
 road middle | 0 | {andesite=23, cobblestone=31, stone_bricks=46}
-road middle | 10 | {andesite=21, coarse_dirt=2, cobblestone=28, cracked_stone_bricks=4, mossy_cobblestone=5, stone_bricks=41}
-road middle | 33 | {andesite=15, coarse_dirt=5, cobblestone=22, cracked_stone_bricks=10, mossy_cobblestone=15, stone_bricks=32}
-road middle | 50 | {andesite=12, coarse_dirt=7, cobblestone=18, cobblestone_slab=7, cracked_stone_bricks=13, mossy_cobblestone=19, stone_bricks=25}
-road middle | 67 | {andesite=8, coarse_dirt=9, cobblestone=13, cobblestone_slab=12, cracked_stone_bricks=16, mossy_cobblestone=25, stone_bricks=18}
-road middle | 100 | {coarse_dirt=12, cobblestone_slab=23, cracked_stone_bricks=23, mossy_cobblestone=41}
+road middle | 10 | {andesite=20, coarse_dirt=2, cobblestone=28, cracked_stone_bricks=3, mossy_cobblestone=5, stone_bricks=41}
+road middle | 33 | {andesite=14, coarse_dirt=6, cobblestone=22, cracked_stone_bricks=11, mossy_cobblestone=16, stone_bricks=31}
+road middle | 50 | {andesite=10, coarse_dirt=8, cobblestone=17, cobblestone_slab=6, cracked_stone_bricks=14, mossy_cobblestone=22, stone_bricks=23}
+road middle | 67 | {andesite=6, coarse_dirt=10, cobblestone=12, cobblestone_slab=13, cracked_stone_bricks=17, mossy_cobblestone=27, stone_bricks=15}
+road middle | 100 | {coarse_dirt=12, cobblestone_slab=25, cracked_stone_bricks=23, mossy_cobblestone=40}
 road moss | 0 | {air=100}
-road moss | 10 | {air=93, moss_carpet=7}
-road moss | 33 | {air=80, moss_carpet=20}
+road moss | 10 | {air=95, moss_carpet=5}
+road moss | 33 | {air=83, moss_carpet=17}
 road moss | 50 | {air=70, moss_carpet=30}
-road moss | 67 | {air=61, moss_carpet=39}
+road moss | 67 | {air=62, moss_carpet=38}
 road moss | 100 | {air=49, moss_carpet=51}
 edge moss | 0 | {air=100}
-edge moss | 10 | {air=93, moss_carpet=7}
-edge moss | 33 | {air=77, moss_carpet=23}
+edge moss | 10 | {air=95, moss_carpet=5}
+edge moss | 33 | {air=79, moss_carpet=21}
 edge moss | 50 | {air=65, moss_carpet=35}
-edge moss | 67 | {air=50, moss_carpet=50}
+edge moss | 67 | {air=54, moss_carpet=46}
 edge moss | 100 | {air=33, moss_carpet=67}
 road leaves | 0 | {air=100}
-road leaves | 10 | {air=91, leaf_litter[segment_amount=2]=1, leaf_litter[segment_amount=4]=7}
-road leaves | 33 | {air=73, leaf_litter[segment_amount=2]=7, leaf_litter[segment_amount=4]=20}
-road leaves | 50 | {air=61, leaf_litter[segment_amount=2]=9, leaf_litter[segment_amount=4]=30}
-road leaves | 67 | {air=46, leaf_litter[segment_amount=2]=15, leaf_litter[segment_amount=4]=39}
+road leaves | 10 | {air=94, leaf_litter[segment_amount=2]=2, leaf_litter[segment_amount=4]=5}
+road leaves | 33 | {air=76, leaf_litter[segment_amount=2]=7, leaf_litter[segment_amount=4]=17}
+road leaves | 50 | {air=60, leaf_litter[segment_amount=2]=10, leaf_litter[segment_amount=4]=30}
+road leaves | 67 | {air=49, leaf_litter[segment_amount=2]=13, leaf_litter[segment_amount=4]=38}
 road leaves | 100 | {air=26, leaf_litter[segment_amount=2]=23, leaf_litter[segment_amount=4]=51}
 edge leaves | 0 | {air=100}
-edge leaves | 10 | {air=91, leaf_litter[segment_amount=2]=2, leaf_litter[segment_amount=4]=7}
-edge leaves | 33 | {air=69, leaf_litter[segment_amount=2]=9, leaf_litter[segment_amount=4]=23}
-edge leaves | 50 | {air=52, leaf_litter[segment_amount=2]=15, leaf_litter[segment_amount=4]=34}
-edge leaves | 67 | {air=34, leaf_litter[segment_amount=2]=19, leaf_litter[segment_amount=4]=48}
+edge leaves | 10 | {air=91, leaf_litter[segment_amount=2]=5, leaf_litter[segment_amount=4]=5}
+edge leaves | 33 | {air=70, leaf_litter[segment_amount=2]=9, leaf_litter[segment_amount=4]=21}
+edge leaves | 50 | {air=53, leaf_litter[segment_amount=2]=13, leaf_litter[segment_amount=4]=34}
+edge leaves | 67 | {air=36, leaf_litter[segment_amount=2]=19, leaf_litter[segment_amount=4]=45}
 edge leaves | 100 | {air=8, leaf_litter[segment_amount=2]=30, leaf_litter[segment_amount=4]=62}
 plot ground | 0 | {air=100}
-plot ground | 10 | {air=93, coarse_dirt=1, moss_block=7}
-plot ground | 33 | {air=78, coarse_dirt=4, moss_block=18}
-plot ground | 50 | {air=67, coarse_dirt=5, moss_block=28}
-plot ground | 67 | {air=55, coarse_dirt=9, moss_block=37}
+plot ground | 10 | {air=95, coarse_dirt=1, moss_block=3}
+plot ground | 33 | {air=80, coarse_dirt=5, moss_block=14}
+plot ground | 50 | {air=67, coarse_dirt=6, moss_block=27}
+plot ground | 67 | {air=58, coarse_dirt=7, moss_block=34}
 plot ground | 100 | {air=41, coarse_dirt=12, moss_block=47}
 post foot | 0 | {cobblestone=100}
-post foot | 10 | {cobblestone=88, mossy_cobblestone=12}
-post foot | 33 | {cobblestone=65, mossy_cobblestone=35}
-post foot | 50 | {cobblestone=47, mossy_cobblestone=53}
-post foot | 67 | {cobblestone=25, mossy_cobblestone=75}
+post foot | 10 | {cobblestone=90, mossy_cobblestone=10}
+post foot | 33 | {cobblestone=67, mossy_cobblestone=33}
+post foot | 50 | {cobblestone=49, mossy_cobblestone=51}
+post foot | 67 | {cobblestone=33, mossy_cobblestone=67}
 post foot | 100 | {mossy_cobblestone=100}
 post | 0 | {spruce_fence=100}
-post | 10 | {dark_oak_fence=12, spruce_fence=88}
-post | 33 | {dark_oak_fence=35, spruce_fence=65}
-post | 50 | {dark_oak_fence=53, spruce_fence=47}
-post | 67 | {dark_oak_fence=75, spruce_fence=25}
+post | 10 | {dark_oak_fence=10, spruce_fence=90}
+post | 33 | {dark_oak_fence=33, spruce_fence=67}
+post | 50 | {dark_oak_fence=51, spruce_fence=49}
+post | 67 | {dark_oak_fence=67, spruce_fence=33}
 post | 100 | {dark_oak_fence=100}
 door path | 0 | {cobblestone=39, stone_bricks=61}
-door path | 10 | {cobblestone=35, cracked_stone_bricks=4, mossy_cobblestone=6, stone_bricks=55}
-door path | 33 | {cobblestone=26, cracked_stone_bricks=11, mossy_cobblestone=20, stone_bricks=43}
-door path | 50 | {cobblestone=21, cracked_stone_bricks=16, mossy_cobblestone=29, stone_bricks=34}
-door path | 67 | {cobblestone=15, cracked_stone_bricks=22, mossy_cobblestone=40, stone_bricks=24}
+door path | 10 | {cobblestone=34, cracked_stone_bricks=4, mossy_cobblestone=6, stone_bricks=56}
+door path | 33 | {cobblestone=25, cracked_stone_bricks=12, mossy_cobblestone=21, stone_bricks=42}
+door path | 50 | {cobblestone=18, cracked_stone_bricks=17, mossy_cobblestone=33, stone_bricks=32}
+door path | 67 | {cobblestone=12, cracked_stone_bricks=23, mossy_cobblestone=44, stone_bricks=21}
 door path | 100 | {cracked_stone_bricks=34, mossy_cobblestone=66}
 door | 0 | {as drawn=100}
-door | 10 | {as drawn=88, dark_oak_door=12}
-door | 33 | {as drawn=65, dark_oak_door=35}
-door | 50 | {as drawn=47, dark_oak_door=53}
-door | 67 | {as drawn=25, dark_oak_door=75}
+door | 10 | {as drawn=90, dark_oak_door=10}
+door | 33 | {as drawn=67, dark_oak_door=33}
+door | 50 | {as drawn=49, dark_oak_door=51}
+door | 67 | {as drawn=33, dark_oak_door=67}
 door | 100 | {dark_oak_door=100}
 second door | 0 | {as drawn=100}
 second door | 10 | {as drawn=100}
 second door | 33 | {as drawn=100}
-second door | 50 | {air=27, as drawn=73}
-second door | 67 | {air=53, as drawn=47}
+second door | 50 | {air=25, as drawn=75}
+second door | 67 | {air=51, as drawn=49}
 second door | 100 | {air=100}
 gem pink | 0 | {pink_stained_glass=100}
 gem pink | 10 | {gray_stained_glass=10, pink_stained_glass=90}
-gem pink | 33 | {gray_stained_glass=31, pink_stained_glass=69}
-gem pink | 50 | {gray_stained_glass=45, pink_stained_glass=55}
-gem pink | 67 | {gray_stained_glass=61, pink_stained_glass=39}
+gem pink | 33 | {gray_stained_glass=33, pink_stained_glass=67}
+gem pink | 50 | {gray_stained_glass=50, pink_stained_glass=50}
+gem pink | 67 | {gray_stained_glass=67, pink_stained_glass=33}
 gem pink | 100 | {gray_stained_glass=100}
 gem orange | 0 | {orange_stained_glass=100}
 gem orange | 10 | {gray_stained_glass=10, orange_stained_glass=90}
-gem orange | 33 | {gray_stained_glass=31, orange_stained_glass=69}
-gem orange | 50 | {gray_stained_glass=45, orange_stained_glass=55}
-gem orange | 67 | {gray_stained_glass=61, orange_stained_glass=39}
+gem orange | 33 | {gray_stained_glass=33, orange_stained_glass=67}
+gem orange | 50 | {gray_stained_glass=50, orange_stained_glass=50}
+gem orange | 67 | {gray_stained_glass=67, orange_stained_glass=33}
 gem orange | 100 | {gray_stained_glass=100}
 gem yellow | 0 | {yellow_stained_glass=100}
 gem yellow | 10 | {gray_stained_glass=10, yellow_stained_glass=90}
-gem yellow | 33 | {gray_stained_glass=31, yellow_stained_glass=69}
-gem yellow | 50 | {gray_stained_glass=45, yellow_stained_glass=55}
-gem yellow | 67 | {gray_stained_glass=61, yellow_stained_glass=39}
+gem yellow | 33 | {gray_stained_glass=33, yellow_stained_glass=67}
+gem yellow | 50 | {gray_stained_glass=50, yellow_stained_glass=50}
+gem yellow | 67 | {gray_stained_glass=67, yellow_stained_glass=33}
 gem yellow | 100 | {gray_stained_glass=100}
 gem lime | 0 | {lime_stained_glass=100}
 gem lime | 10 | {gray_stained_glass=10, lime_stained_glass=90}
-gem lime | 33 | {gray_stained_glass=31, lime_stained_glass=69}
-gem lime | 50 | {gray_stained_glass=45, lime_stained_glass=55}
-gem lime | 67 | {gray_stained_glass=61, lime_stained_glass=39}
+gem lime | 33 | {gray_stained_glass=33, lime_stained_glass=67}
+gem lime | 50 | {gray_stained_glass=50, lime_stained_glass=50}
+gem lime | 67 | {gray_stained_glass=67, lime_stained_glass=33}
 gem lime | 100 | {gray_stained_glass=100}
 gem cyan | 0 | {cyan_stained_glass=100}
 gem cyan | 10 | {cyan_stained_glass=90, gray_stained_glass=10}
-gem cyan | 33 | {cyan_stained_glass=69, gray_stained_glass=31}
-gem cyan | 50 | {cyan_stained_glass=55, gray_stained_glass=45}
-gem cyan | 67 | {cyan_stained_glass=39, gray_stained_glass=61}
+gem cyan | 33 | {cyan_stained_glass=67, gray_stained_glass=33}
+gem cyan | 50 | {cyan_stained_glass=50, gray_stained_glass=50}
+gem cyan | 67 | {cyan_stained_glass=33, gray_stained_glass=67}
 gem cyan | 100 | {gray_stained_glass=100}
 gem light blue | 0 | {light_blue_stained_glass=100}
 gem light blue | 10 | {gray_stained_glass=10, light_blue_stained_glass=90}
-gem light blue | 33 | {gray_stained_glass=31, light_blue_stained_glass=69}
-gem light blue | 50 | {gray_stained_glass=45, light_blue_stained_glass=55}
-gem light blue | 67 | {gray_stained_glass=61, light_blue_stained_glass=39}
+gem light blue | 33 | {gray_stained_glass=33, light_blue_stained_glass=67}
+gem light blue | 50 | {gray_stained_glass=50, light_blue_stained_glass=50}
+gem light blue | 67 | {gray_stained_glass=67, light_blue_stained_glass=33}
 gem light blue | 100 | {gray_stained_glass=100}
 gem blue | 0 | {blue_stained_glass=100}
 gem blue | 10 | {blue_stained_glass=90, gray_stained_glass=10}
-gem blue | 33 | {blue_stained_glass=69, gray_stained_glass=31}
-gem blue | 50 | {blue_stained_glass=55, gray_stained_glass=45}
-gem blue | 67 | {blue_stained_glass=39, gray_stained_glass=61}
+gem blue | 33 | {blue_stained_glass=67, gray_stained_glass=33}
+gem blue | 50 | {blue_stained_glass=50, gray_stained_glass=50}
+gem blue | 67 | {blue_stained_glass=33, gray_stained_glass=67}
 gem blue | 100 | {gray_stained_glass=100}
 gem magenta | 0 | {magenta_stained_glass=100}
 gem magenta | 10 | {gray_stained_glass=10, magenta_stained_glass=90}
-gem magenta | 33 | {gray_stained_glass=31, magenta_stained_glass=69}
-gem magenta | 50 | {gray_stained_glass=45, magenta_stained_glass=55}
-gem magenta | 67 | {gray_stained_glass=61, magenta_stained_glass=39}
+gem magenta | 33 | {gray_stained_glass=33, magenta_stained_glass=67}
+gem magenta | 50 | {gray_stained_glass=50, magenta_stained_glass=50}
+gem magenta | 67 | {gray_stained_glass=67, magenta_stained_glass=33}
 gem magenta | 100 | {gray_stained_glass=100}
 gem pink floor | 0 | {pink_concrete_powder=100}
-gem pink floor | 10 | {pink_concrete_powder=88, pink_terracotta=12}
+gem pink floor | 10 | {pink_concrete_powder=90, pink_terracotta=10}
 gem pink floor | 33 | {pink_concrete_powder=66, pink_terracotta=34}
-gem pink floor | 50 | {pink_concrete_powder=48, pink_terracotta=52}
-gem pink floor | 67 | {pink_concrete_powder=29, pink_terracotta=71}
+gem pink floor | 50 | {pink_concrete_powder=49, pink_terracotta=51}
+gem pink floor | 67 | {pink_concrete_powder=32, pink_terracotta=68}
 gem pink floor | 100 | {pink_terracotta=100}
 gem orange floor | 0 | {orange_concrete_powder=100}
-gem orange floor | 10 | {orange_concrete_powder=88, orange_terracotta=12}
+gem orange floor | 10 | {orange_concrete_powder=90, orange_terracotta=10}
 gem orange floor | 33 | {orange_concrete_powder=66, orange_terracotta=34}
-gem orange floor | 50 | {orange_concrete_powder=48, orange_terracotta=52}
-gem orange floor | 67 | {orange_concrete_powder=29, orange_terracotta=71}
+gem orange floor | 50 | {orange_concrete_powder=49, orange_terracotta=51}
+gem orange floor | 67 | {orange_concrete_powder=32, orange_terracotta=68}
 gem orange floor | 100 | {orange_terracotta=100}
 gem yellow floor | 0 | {yellow_concrete_powder=100}
-gem yellow floor | 10 | {yellow_concrete_powder=88, yellow_terracotta=12}
+gem yellow floor | 10 | {yellow_concrete_powder=90, yellow_terracotta=10}
 gem yellow floor | 33 | {yellow_concrete_powder=66, yellow_terracotta=34}
-gem yellow floor | 50 | {yellow_concrete_powder=48, yellow_terracotta=52}
-gem yellow floor | 67 | {yellow_concrete_powder=29, yellow_terracotta=71}
+gem yellow floor | 50 | {yellow_concrete_powder=49, yellow_terracotta=51}
+gem yellow floor | 67 | {yellow_concrete_powder=32, yellow_terracotta=68}
 gem yellow floor | 100 | {yellow_terracotta=100}
 gem lime floor | 0 | {lime_concrete_powder=100}
-gem lime floor | 10 | {lime_concrete_powder=88, lime_terracotta=12}
+gem lime floor | 10 | {lime_concrete_powder=90, lime_terracotta=10}
 gem lime floor | 33 | {lime_concrete_powder=66, lime_terracotta=34}
-gem lime floor | 50 | {lime_concrete_powder=48, lime_terracotta=52}
-gem lime floor | 67 | {lime_concrete_powder=29, lime_terracotta=71}
+gem lime floor | 50 | {lime_concrete_powder=49, lime_terracotta=51}
+gem lime floor | 67 | {lime_concrete_powder=32, lime_terracotta=68}
 gem lime floor | 100 | {lime_terracotta=100}
 gem cyan floor | 0 | {cyan_concrete_powder=100}
-gem cyan floor | 10 | {cyan_concrete_powder=88, cyan_terracotta=12}
+gem cyan floor | 10 | {cyan_concrete_powder=90, cyan_terracotta=10}
 gem cyan floor | 33 | {cyan_concrete_powder=66, cyan_terracotta=34}
-gem cyan floor | 50 | {cyan_concrete_powder=48, cyan_terracotta=52}
-gem cyan floor | 67 | {cyan_concrete_powder=29, cyan_terracotta=71}
+gem cyan floor | 50 | {cyan_concrete_powder=49, cyan_terracotta=51}
+gem cyan floor | 67 | {cyan_concrete_powder=32, cyan_terracotta=68}
 gem cyan floor | 100 | {cyan_terracotta=100}
 gem light blue floor | 0 | {light_blue_concrete_powder=100}
-gem light blue floor | 10 | {light_blue_concrete_powder=88, light_blue_terracotta=12}
+gem light blue floor | 10 | {light_blue_concrete_powder=90, light_blue_terracotta=10}
 gem light blue floor | 33 | {light_blue_concrete_powder=66, light_blue_terracotta=34}
-gem light blue floor | 50 | {light_blue_concrete_powder=48, light_blue_terracotta=52}
-gem light blue floor | 67 | {light_blue_concrete_powder=29, light_blue_terracotta=71}
+gem light blue floor | 50 | {light_blue_concrete_powder=49, light_blue_terracotta=51}
+gem light blue floor | 67 | {light_blue_concrete_powder=32, light_blue_terracotta=68}
 gem light blue floor | 100 | {light_blue_terracotta=100}
 gem blue floor | 0 | {blue_concrete_powder=100}
-gem blue floor | 10 | {blue_concrete_powder=88, blue_terracotta=12}
+gem blue floor | 10 | {blue_concrete_powder=90, blue_terracotta=10}
 gem blue floor | 33 | {blue_concrete_powder=66, blue_terracotta=34}
-gem blue floor | 50 | {blue_concrete_powder=48, blue_terracotta=52}
-gem blue floor | 67 | {blue_concrete_powder=29, blue_terracotta=71}
+gem blue floor | 50 | {blue_concrete_powder=49, blue_terracotta=51}
+gem blue floor | 67 | {blue_concrete_powder=32, blue_terracotta=68}
 gem blue floor | 100 | {blue_terracotta=100}
 gem magenta floor | 0 | {magenta_concrete_powder=100}
-gem magenta floor | 10 | {magenta_concrete_powder=88, magenta_terracotta=12}
+gem magenta floor | 10 | {magenta_concrete_powder=90, magenta_terracotta=10}
 gem magenta floor | 33 | {magenta_concrete_powder=66, magenta_terracotta=34}
-gem magenta floor | 50 | {magenta_concrete_powder=48, magenta_terracotta=52}
-gem magenta floor | 67 | {magenta_concrete_powder=29, magenta_terracotta=71}
+gem magenta floor | 50 | {magenta_concrete_powder=49, magenta_terracotta=51}
+gem magenta floor | 67 | {magenta_concrete_powder=32, magenta_terracotta=68}
 gem magenta floor | 100 | {magenta_terracotta=100}
 light over the gem | 0 | {light[level=15]=100}
-light over the gem | 10 | {light[level=11]=12, light[level=15]=88}
-light over the gem | 33 | {light[level=11]=35, light[level=15]=65}
-light over the gem | 50 | {light[level=11]=25, light[level=15]=47, light[level=4]=27}
-light over the gem | 67 | {light[level=11]=21, light[level=15]=25, light[level=4]=53}
+light over the gem | 10 | {light[level=11]=10, light[level=15]=90}
+light over the gem | 33 | {light[level=11]=33, light[level=15]=67}
+light over the gem | 50 | {light[level=11]=26, light[level=15]=49, light[level=4]=25}
+light over the gem | 67 | {light[level=11]=16, light[level=15]=33, light[level=4]=51}
 light over the gem | 100 | {light[level=4]=100}
 light in the gem | 0 | {sea_lantern=100}
 light in the gem | 10 | {sea_lantern=90, waxed_oxidized_copper_bulb[lit=true]=4, waxed_weathered_copper_bulb[lit=true]=6}
-light in the gem | 33 | {sea_lantern=69, waxed_oxidized_copper_bulb[lit=true]=12, waxed_weathered_copper_bulb[lit=true]=18}
-light in the gem | 50 | {sea_lantern=55, waxed_oxidized_copper_bulb[lit=false]=23, waxed_oxidized_copper_bulb[lit=true]=8, waxed_weathered_copper_bulb[lit=true]=13}
-light in the gem | 67 | {sea_lantern=39, waxed_oxidized_copper_bulb[lit=false]=46, waxed_oxidized_copper_bulb[lit=true]=6, waxed_weathered_copper_bulb[lit=true]=10}
+light in the gem | 33 | {sea_lantern=67, waxed_oxidized_copper_bulb[lit=true]=14, waxed_weathered_copper_bulb[lit=true]=19}
+light in the gem | 50 | {sea_lantern=50, waxed_oxidized_copper_bulb[lit=false]=25, waxed_oxidized_copper_bulb[lit=true]=9, waxed_weathered_copper_bulb[lit=true]=15}
+light in the gem | 67 | {sea_lantern=33, waxed_oxidized_copper_bulb[lit=false]=51, waxed_oxidized_copper_bulb[lit=true]=6, waxed_weathered_copper_bulb[lit=true]=10}
 light in the gem | 100 | {waxed_oxidized_copper_bulb[lit=false]=100}
 gem middle | 0 | {calcite=100}
-gem middle | 10 | {calcite=88, coarse_dirt=3, diorite=8}
-gem middle | 33 | {calcite=65, coarse_dirt=13, diorite=22}
-gem middle | 50 | {calcite=47, coarse_dirt=16, cobblestone_slab=9, diorite=28}
-gem middle | 67 | {calcite=25, coarse_dirt=22, cobblestone_slab=13, diorite=39}
-gem middle | 100 | {coarse_dirt=21, cobblestone_slab=27, diorite=52}
+gem middle | 10 | {calcite=90, coarse_dirt=1, diorite=9}
+gem middle | 33 | {calcite=67, coarse_dirt=12, diorite=21}
+gem middle | 50 | {calcite=49, coarse_dirt=15, cobblestone_slab=6, diorite=30}
+gem middle | 67 | {calcite=33, coarse_dirt=18, cobblestone_slab=14, diorite=35}
+gem middle | 100 | {coarse_dirt=23, cobblestone_slab=25, diorite=51}
 pot | 0 | {as drawn=100}
-pot | 10 | {as drawn=90, potted_dead_bush=6, potted_fern=4}
-pot | 33 | {as drawn=69, potted_dead_bush=21, potted_fern=10}
-pot | 50 | {as drawn=55, potted_dead_bush=30, potted_fern=15}
-pot | 67 | {as drawn=39, potted_dead_bush=41, potted_fern=20}
+pot | 10 | {as drawn=90, potted_dead_bush=7, potted_fern=3}
+pot | 33 | {as drawn=67, potted_dead_bush=22, potted_fern=11}
+pot | 50 | {as drawn=50, potted_dead_bush=34, potted_fern=16}
+pot | 67 | {as drawn=33, potted_dead_bush=45, potted_fern=22}
 pot | 100 | {potted_dead_bush=69, potted_fern=31}
 site ground | 0 | {coarse_dirt=100}
-site ground | 10 | {coarse_dirt=88, grass_block=5, moss_block=7}
-site ground | 33 | {coarse_dirt=66, grass_block=11, moss_block=23}
-site ground | 50 | {coarse_dirt=48, grass_block=18, moss_block=34}
-site ground | 67 | {coarse_dirt=29, grass_block=23, moss_block=48}
+site ground | 10 | {coarse_dirt=90, grass_block=5, moss_block=5}
+site ground | 33 | {coarse_dirt=66, grass_block=12, moss_block=21}
+site ground | 50 | {coarse_dirt=49, grass_block=16, moss_block=34}
+site ground | 67 | {coarse_dirt=32, grass_block=23, moss_block=45}
 site ground | 100 | {grass_block=38, moss_block=62}
 site stones | 0 | {cobblestone_slab=100}
-site stones | 10 | {cobblestone_slab=89, mossy_cobblestone_slab=11}
-site stones | 33 | {cobblestone_slab=70, mossy_cobblestone_slab=30}
-site stones | 50 | {cobblestone_slab=53, mossy_cobblestone_slab=47}
-site stones | 67 | {cobblestone_slab=35, mossy_cobblestone_slab=65}
+site stones | 10 | {cobblestone_slab=90, mossy_cobblestone_slab=10}
+site stones | 33 | {cobblestone_slab=67, mossy_cobblestone_slab=33}
+site stones | 50 | {cobblestone_slab=50, mossy_cobblestone_slab=50}
+site stones | 67 | {cobblestone_slab=33, mossy_cobblestone_slab=67}
 site stones | 100 | {mossy_cobblestone_slab=100}
 site step | 0 | {cobblestone_stairs=100}
-site step | 10 | {cobblestone_stairs=89, mossy_cobblestone_stairs=11}
-site step | 33 | {cobblestone_stairs=70, mossy_cobblestone_stairs=30}
-site step | 50 | {cobblestone_stairs=53, mossy_cobblestone_stairs=47}
-site step | 67 | {cobblestone_stairs=35, mossy_cobblestone_stairs=65}
+site step | 10 | {cobblestone_stairs=90, mossy_cobblestone_stairs=10}
+site step | 33 | {cobblestone_stairs=67, mossy_cobblestone_stairs=33}
+site step | 50 | {cobblestone_stairs=50, mossy_cobblestone_stairs=50}
+site step | 67 | {cobblestone_stairs=33, mossy_cobblestone_stairs=67}
 site step | 100 | {mossy_cobblestone_stairs=100}
 site post | 0 | {spruce_log=100}
-site post | 10 | {dark_oak_log=11, spruce_log=89}
-site post | 33 | {dark_oak_log=30, spruce_log=70}
-site post | 50 | {dark_oak_log=47, spruce_log=53}
-site post | 67 | {dark_oak_log=65, spruce_log=35}
+site post | 10 | {dark_oak_log=10, spruce_log=90}
+site post | 33 | {dark_oak_log=33, spruce_log=67}
+site post | 50 | {dark_oak_log=50, spruce_log=50}
+site post | 67 | {dark_oak_log=67, spruce_log=33}
 site post | 100 | {dark_oak_log=100}
 site rope | 0 | {iron_chain=100}
 site rope | 10 | {iron_chain=100}
@@ -425,88 +425,88 @@ site rope | 50 | {iron_chain=100}
 site rope | 67 | {iron_chain=100}
 site rope | 100 | {iron_chain=100}
 site goods | 0 | {spruce_log=100}
-site goods | 10 | {dark_oak_log=11, spruce_log=89}
-site goods | 33 | {dark_oak_log=30, spruce_log=70}
-site goods | 50 | {dark_oak_log=47, spruce_log=53}
-site goods | 67 | {dark_oak_log=65, spruce_log=35}
+site goods | 10 | {dark_oak_log=10, spruce_log=90}
+site goods | 33 | {dark_oak_log=33, spruce_log=67}
+site goods | 50 | {dark_oak_log=50, spruce_log=50}
+site goods | 67 | {dark_oak_log=67, spruce_log=33}
 site goods | 100 | {dark_oak_log=100}
 street lamp | 0 | {lantern=100}
 street lamp | 10 | {lantern=90, soul_lantern=10}
-street lamp | 33 | {lantern=69, soul_lantern=31}
-street lamp | 50 | {lantern=55, soul_lantern=45}
-street lamp | 67 | {lantern=39, soul_lantern=61}
+street lamp | 33 | {lantern=67, soul_lantern=33}
+street lamp | 50 | {lantern=50, soul_lantern=50}
+street lamp | 67 | {lantern=33, soul_lantern=67}
 street lamp | 100 | {soul_lantern=100}
 door lamp | 0 | {lantern=100}
 door lamp | 10 | {lantern=90, soul_lantern=10}
-door lamp | 33 | {lantern=69, soul_lantern=31}
-door lamp | 50 | {lantern=55, soul_lantern=45}
-door lamp | 67 | {lantern=39, soul_lantern=61}
+door lamp | 33 | {lantern=67, soul_lantern=33}
+door lamp | 50 | {lantern=50, soul_lantern=50}
+door lamp | 67 | {lantern=33, soul_lantern=67}
 door lamp | 100 | {soul_lantern=100}
 curb | 0 | {cobblestone_slab=63, stone_brick_slab=37}
-curb | 10 | {cobblestone_slab=57, mossy_cobblestone_slab=11, stone_brick_slab=32}
-curb | 33 | {cobblestone_slab=45, mossy_cobblestone_slab=30, stone_brick_slab=25}
-curb | 50 | {air=7, cobblestone_slab=37, mossy_cobblestone_slab=39, stone_brick_slab=16}
-curb | 67 | {air=13, cobblestone_slab=24, mossy_cobblestone_slab=51, stone_brick_slab=11}
-curb | 100 | {air=22, mossy_cobblestone_slab=78}
+curb | 10 | {cobblestone_slab=57, mossy_cobblestone_slab=10, stone_brick_slab=33}
+curb | 33 | {cobblestone_slab=44, mossy_cobblestone_slab=33, stone_brick_slab=23}
+curb | 50 | {air=6, cobblestone_slab=35, mossy_cobblestone_slab=44, stone_brick_slab=15}
+curb | 67 | {air=13, cobblestone_slab=23, mossy_cobblestone_slab=54, stone_brick_slab=10}
+curb | 100 | {air=25, mossy_cobblestone_slab=75}
 gate stone | 0 | {andesite=13, cobblestone=11, stone_bricks=76}
-gate stone | 10 | {andesite=12, cobblestone=9, cracked_stone_bricks=4, mossy_cobblestone=2, mossy_stone_bricks=4, stone_bricks=68}
-gate stone | 33 | {andesite=9, cobblestone=7, cracked_stone_bricks=10, mossy_cobblestone=8, mossy_stone_bricks=13, stone_bricks=53}
-gate stone | 50 | {air=7, andesite=7, cobblestone=6, cracked_stone_bricks=13, mossy_cobblestone=10, mossy_stone_bricks=15, stone_bricks=42}
-gate stone | 67 | {air=12, andesite=5, cobblestone=4, cracked_stone_bricks=16, mossy_cobblestone=12, mossy_stone_bricks=20, stone_bricks=30}
-gate stone | 100 | {air=23, cracked_stone_bricks=24, mossy_cobblestone=18, mossy_stone_bricks=35}
+gate stone | 10 | {andesite=12, cobblestone=9, cracked_stone_bricks=3, mossy_cobblestone=3, mossy_stone_bricks=4, stone_bricks=69}
+gate stone | 33 | {andesite=9, cobblestone=6, cracked_stone_bricks=11, mossy_cobblestone=9, mossy_stone_bricks=13, stone_bricks=52}
+gate stone | 50 | {air=6, andesite=6, cobblestone=5, cracked_stone_bricks=14, mossy_cobblestone=11, mossy_stone_bricks=18, stone_bricks=39}
+gate stone | 67 | {air=13, andesite=4, cobblestone=3, cracked_stone_bricks=18, mossy_cobblestone=14, mossy_stone_bricks=22, stone_bricks=27}
+gate stone | 100 | {air=25, cracked_stone_bricks=24, mossy_cobblestone=17, mossy_stone_bricks=34}
 gate foot | 0 | {andesite=41, cobblestone=59}
-gate foot | 10 | {andesite=37, cobblestone=51, mossy_cobblestone=12}
-gate foot | 33 | {andesite=27, cobblestone=38, mossy_cobblestone=35}
-gate foot | 50 | {air=9, andesite=22, cobblestone=26, mossy_cobblestone=43}
-gate foot | 67 | {air=13, andesite=13, cobblestone=13, mossy_cobblestone=61}
-gate foot | 100 | {air=27, mossy_cobblestone=73}
+gate foot | 10 | {andesite=39, cobblestone=51, mossy_cobblestone=10}
+gate foot | 33 | {andesite=28, cobblestone=38, mossy_cobblestone=33}
+gate foot | 50 | {air=6, andesite=19, cobblestone=30, mossy_cobblestone=45}
+gate foot | 67 | {air=14, andesite=15, cobblestone=18, mossy_cobblestone=53}
+gate foot | 100 | {air=25, mossy_cobblestone=75}
 gate window | 0 | {as drawn=100}
 gate window | 10 | {as drawn=90, dark_oak_planks=10}
-gate window | 33 | {as drawn=69, dark_oak_planks=31}
-gate window | 50 | {as drawn=55, dark_oak_planks=45}
-gate window | 67 | {as drawn=39, dark_oak_planks=61}
+gate window | 33 | {as drawn=67, dark_oak_planks=33}
+gate window | 50 | {as drawn=50, dark_oak_planks=50}
+gate window | 67 | {as drawn=33, dark_oak_planks=67}
 gate window | 100 | {dark_oak_planks=100}
 bracket | 0 | {as drawn=100}
-bracket | 10 | {as drawn=88, dark_oak_planks=12}
-bracket | 33 | {as drawn=65, dark_oak_planks=35}
-bracket | 50 | {air=9, as drawn=47, dark_oak_planks=43}
-bracket | 67 | {air=13, as drawn=25, dark_oak_planks=61}
-bracket | 100 | {air=27, dark_oak_planks=73}
+bracket | 10 | {as drawn=90, dark_oak_planks=10}
+bracket | 33 | {as drawn=67, dark_oak_planks=33}
+bracket | 50 | {air=6, as drawn=49, dark_oak_planks=45}
+bracket | 67 | {air=14, as drawn=33, dark_oak_planks=53}
+bracket | 100 | {air=25, dark_oak_planks=75}
 crystal | 0 | {as drawn=100}
-crystal | 10 | {as drawn=88, tuff=12}
-crystal | 33 | {as drawn=65, tuff=35}
-crystal | 50 | {as drawn=47, tuff=53}
-crystal | 67 | {as drawn=25, tuff=75}
+crystal | 10 | {as drawn=90, tuff=10}
+crystal | 33 | {as drawn=67, tuff=33}
+crystal | 50 | {as drawn=49, tuff=51}
+crystal | 67 | {as drawn=33, tuff=67}
 crystal | 100 | {tuff=100}
 crystal tip | 0 | {as drawn=100}
-crystal tip | 10 | {as drawn=88, medium_amethyst_bud=12}
-crystal tip | 33 | {as drawn=65, medium_amethyst_bud=35}
-crystal tip | 50 | {as drawn=47, medium_amethyst_bud=53}
-crystal tip | 67 | {as drawn=25, medium_amethyst_bud=75}
+crystal tip | 10 | {as drawn=90, medium_amethyst_bud=10}
+crystal tip | 33 | {as drawn=67, medium_amethyst_bud=33}
+crystal tip | 50 | {as drawn=49, medium_amethyst_bud=51}
+crystal tip | 67 | {as drawn=33, medium_amethyst_bud=67}
 crystal tip | 100 | {medium_amethyst_bud=100}
 small crystals | 0 | {as drawn=100}
-small crystals | 10 | {as drawn=88, small_amethyst_bud=12}
-small crystals | 33 | {as drawn=65, small_amethyst_bud=35}
-small crystals | 50 | {as drawn=47, small_amethyst_bud=53}
-small crystals | 67 | {as drawn=25, small_amethyst_bud=75}
+small crystals | 10 | {as drawn=90, small_amethyst_bud=10}
+small crystals | 33 | {as drawn=67, small_amethyst_bud=33}
+small crystals | 50 | {as drawn=49, small_amethyst_bud=51}
+small crystals | 67 | {as drawn=33, small_amethyst_bud=67}
 small crystals | 100 | {small_amethyst_bud=100}
 hanging flower | 0 | {as drawn=100}
 hanging flower | 10 | {as drawn=100}
 hanging flower | 33 | {as drawn=100}
-hanging flower | 50 | {air=27, as drawn=73}
-hanging flower | 67 | {air=53, as drawn=47}
+hanging flower | 50 | {air=25, as drawn=75}
+hanging flower | 67 | {air=51, as drawn=49}
 hanging flower | 100 | {air=100}
 glow vines | 0 | {air=47, cave_vines_plant[berries=true]=53}
-glow vines | 10 | {air=47, cave_vines_plant[berries=true]=48, pale_hanging_moss=5}
-glow vines | 33 | {air=47, cave_vines_plant[berries=true]=37, pale_hanging_moss=16}
+glow vines | 10 | {air=47, cave_vines_plant[berries=true]=47, pale_hanging_moss=6}
+glow vines | 33 | {air=47, cave_vines_plant[berries=true]=34, pale_hanging_moss=19}
 glow vines | 50 | {air=47, cave_vines_plant[berries=true]=29, pale_hanging_moss=24}
-glow vines | 67 | {air=47, cave_vines_plant[berries=true]=19, pale_hanging_moss=34}
+glow vines | 67 | {air=47, cave_vines_plant[berries=true]=20, pale_hanging_moss=33}
 glow vines | 100 | {air=47, pale_hanging_moss=53}
 glow lichen | 0 | {air=62, glow_lichen=38}
 glow lichen | 10 | {air=66, glow_lichen=34}
-glow lichen | 33 | {air=73, glow_lichen=27}
-glow lichen | 50 | {air=78, glow_lichen=22}
-glow lichen | 67 | {air=85, glow_lichen=15}
+glow lichen | 33 | {air=75, glow_lichen=25}
+glow lichen | 50 | {air=80, glow_lichen=20}
+glow lichen | 67 | {air=86, glow_lichen=14}
 glow lichen | 100 | {air=100}
 mushrooms | 0 | {air=33, brown_mushroom=35, red_mushroom=31}
 mushrooms | 10 | {air=33, brown_mushroom=35, red_mushroom=31}
@@ -515,40 +515,40 @@ mushrooms | 50 | {air=33, brown_mushroom=35, red_mushroom=31}
 mushrooms | 67 | {air=33, brown_mushroom=35, red_mushroom=31}
 mushrooms | 100 | {air=33, brown_mushroom=35, red_mushroom=31}
 road inlay | 0 | {cobbled_deepslate=100}
-road inlay | 10 | {coarse_dirt=1, cobbled_deepslate=88, moss_block=7, tuff=5}
-road inlay | 33 | {coarse_dirt=4, cobbled_deepslate=66, moss_block=18, tuff=12}
-road inlay | 50 | {coarse_dirt=4, cobbled_deepslate=48, cobblestone_slab=9, moss_block=23, tuff=15}
-road inlay | 67 | {coarse_dirt=8, cobbled_deepslate=29, cobblestone_slab=14, moss_block=29, tuff=20}
-road inlay | 100 | {coarse_dirt=9, cobblestone_slab=25, moss_block=34, tuff=32}
+road inlay | 10 | {coarse_dirt=1, cobbled_deepslate=90, moss_block=3, tuff=5}
+road inlay | 33 | {coarse_dirt=5, cobbled_deepslate=66, moss_block=14, tuff=14}
+road inlay | 50 | {coarse_dirt=5, cobbled_deepslate=49, cobblestone_slab=6, moss_block=25, tuff=14}
+road inlay | 67 | {coarse_dirt=6, cobbled_deepslate=32, cobblestone_slab=13, moss_block=27, tuff=21}
+road inlay | 100 | {coarse_dirt=9, cobblestone_slab=25, moss_block=35, tuff=30}
 wayside plants | 0 | {air=23, flowering_azalea=10, medium_amethyst_bud[facing=up]=10, open_eyeblossom=21, pink_petals[flower_amount=3]=21, wildflowers[flower_amount=4]=15}
-wayside plants | 10 | {air=22, azalea=1, fern=5, flowering_azalea=9, leaf_litter=3, medium_amethyst_bud[facing=up]=9, open_eyeblossom=20, pink_petals[flower_amount=3]=18, wildflowers[flower_amount=4]=13}
-wayside plants | 33 | {air=20, azalea=5, fern=12, flowering_azalea=7, leaf_litter=9, medium_amethyst_bud[facing=up]=7, open_eyeblossom=15, pink_petals[flower_amount=3]=14, wildflowers[flower_amount=4]=10}
-wayside plants | 50 | {air=18, azalea=7, fern=19, flowering_azalea=6, leaf_litter=13, medium_amethyst_bud[facing=up]=6, open_eyeblossom=12, pink_petals[flower_amount=3]=11, wildflowers[flower_amount=4]=8}
-wayside plants | 67 | {air=17, azalea=9, fern=25, flowering_azalea=4, leaf_litter=18, medium_amethyst_bud[facing=up]=4, open_eyeblossom=9, pink_petals[flower_amount=3]=8, wildflowers[flower_amount=4]=6}
+wayside plants | 10 | {air=22, azalea=1, fern=4, flowering_azalea=9, leaf_litter=3, medium_amethyst_bud[facing=up]=9, open_eyeblossom=20, pink_petals[flower_amount=3]=19, wildflowers[flower_amount=4]=13}
+wayside plants | 33 | {air=19, azalea=5, fern=14, flowering_azalea=7, leaf_litter=9, medium_amethyst_bud[facing=up]=8, open_eyeblossom=15, pink_petals[flower_amount=3]=13, wildflowers[flower_amount=4]=10}
+wayside plants | 50 | {air=18, azalea=8, fern=20, flowering_azalea=5, leaf_litter=15, medium_amethyst_bud[facing=up]=6, open_eyeblossom=11, pink_petals[flower_amount=3]=10, wildflowers[flower_amount=4]=7}
+wayside plants | 67 | {air=16, azalea=10, fern=27, flowering_azalea=4, leaf_litter=20, medium_amethyst_bud[facing=up]=4, open_eyeblossom=8, pink_petals[flower_amount=3]=6, wildflowers[flower_amount=4]=5}
 wayside plants | 100 | {air=14, azalea=16, fern=41, leaf_litter=30}
 wild crystal | 0 | {amethyst_block=41, stone_bricks=59}
-wild crystal | 10 | {amethyst_block=37, mossy_stone_bricks=9, stone_bricks=52, tuff=3}
-wild crystal | 33 | {amethyst_block=29, mossy_stone_bricks=27, stone_bricks=37, tuff=7}
-wild crystal | 50 | {amethyst_block=22, mossy_stone_bricks=39, stone_bricks=26, tuff=13}
-wild crystal | 67 | {amethyst_block=16, mossy_stone_bricks=54, stone_bricks=13, tuff=17}
+wild crystal | 10 | {amethyst_block=36, mossy_stone_bricks=6, stone_bricks=54, tuff=3}
+wild crystal | 33 | {amethyst_block=28, mossy_stone_bricks=24, stone_bricks=39, tuff=9}
+wild crystal | 50 | {amethyst_block=24, mossy_stone_bricks=40, stone_bricks=26, tuff=11}
+wild crystal | 67 | {amethyst_block=15, mossy_stone_bricks=51, stone_bricks=17, tuff=16}
 wild crystal | 100 | {mossy_stone_bricks=74, tuff=26}
 wild crystal tip | 0 | {air=59, amethyst_cluster=41}
-wild crystal tip | 10 | {air=59, amethyst_cluster=37, medium_amethyst_bud=5}
-wild crystal tip | 33 | {air=59, amethyst_cluster=29, medium_amethyst_bud=12}
-wild crystal tip | 50 | {air=59, amethyst_cluster=22, medium_amethyst_bud=19}
-wild crystal tip | 67 | {air=59, amethyst_cluster=16, medium_amethyst_bud=26}
+wild crystal tip | 10 | {air=59, amethyst_cluster=36, medium_amethyst_bud=5}
+wild crystal tip | 33 | {air=59, amethyst_cluster=28, medium_amethyst_bud=14}
+wild crystal tip | 50 | {air=59, amethyst_cluster=24, medium_amethyst_bud=17}
+wild crystal tip | 67 | {air=59, amethyst_cluster=15, medium_amethyst_bud=26}
 wild crystal tip | 100 | {air=59, medium_amethyst_bud=41}
 wild small crystals | 0 | {air=59, medium_amethyst_bud=41}
-wild small crystals | 10 | {air=59, medium_amethyst_bud=37, small_amethyst_bud=5}
-wild small crystals | 33 | {air=59, medium_amethyst_bud=29, small_amethyst_bud=12}
-wild small crystals | 50 | {air=59, medium_amethyst_bud=22, small_amethyst_bud=19}
-wild small crystals | 67 | {air=59, medium_amethyst_bud=16, small_amethyst_bud=26}
+wild small crystals | 10 | {air=59, medium_amethyst_bud=36, small_amethyst_bud=5}
+wild small crystals | 33 | {air=59, medium_amethyst_bud=28, small_amethyst_bud=14}
+wild small crystals | 50 | {air=59, medium_amethyst_bud=24, small_amethyst_bud=17}
+wild small crystals | 67 | {air=59, medium_amethyst_bud=15, small_amethyst_bud=26}
 wild small crystals | 100 | {air=59, small_amethyst_bud=41}
 climbing leaves | 0 | {air=67, azalea_leaves[persistent=true]=33, flowering_azalea_leaves[persistent=true]=0}
-climbing leaves | 10 | {air=67, azalea_leaves[persistent=true]=30, flowering_azalea_leaves[persistent=true]=0, pale_oak_leaves[persistent=true]=4}
-climbing leaves | 33 | {air=67, azalea_leaves[persistent=true]=18, flowering_azalea_leaves[persistent=true]=0, pale_oak_leaves[persistent=true]=15}
-climbing leaves | 50 | {air=66, azalea_leaves[persistent=true]=12, flowering_azalea_leaves[persistent=true]=0, pale_oak_leaves[persistent=true]=21}
-climbing leaves | 67 | {air=66, azalea_leaves[persistent=true]=4, pale_oak_leaves[persistent=true]=30}
+climbing leaves | 10 | {air=67, azalea_leaves[persistent=true]=27, flowering_azalea_leaves[persistent=true]=0, pale_oak_leaves[persistent=true]=7}
+climbing leaves | 33 | {air=67, azalea_leaves[persistent=true]=21, flowering_azalea_leaves[persistent=true]=0, pale_oak_leaves[persistent=true]=12}
+climbing leaves | 50 | {air=67, azalea_leaves[persistent=true]=21, flowering_azalea_leaves[persistent=true]=0, pale_oak_leaves[persistent=true]=12}
+climbing leaves | 67 | {air=67, azalea_leaves[persistent=true]=16, flowering_azalea_leaves[persistent=true]=0, pale_oak_leaves[persistent=true]=18}
 climbing leaves | 100 | {air=64, pale_oak_leaves[persistent=true]=36}
 flower soil | 0 | {as drawn=100}
 flower soil | 10 | {as drawn=100}
@@ -557,10 +557,10 @@ flower soil | 50 | {as drawn=100}
 flower soil | 67 | {as drawn=100}
 flower soil | 100 | {as drawn=100}
 flowers | 0 | {allium=20, cornflower=23, open_eyeblossom=31, poppy=26}
-flowers | 10 | {allium=18, cornflower=21, fern=10, open_eyeblossom=28, poppy=23}
-flowers | 33 | {allium=14, cornflower=15, fern=31, open_eyeblossom=22, poppy=18}
-flowers | 50 | {allium=12, cornflower=12, fern=45, open_eyeblossom=18, poppy=13}
-flowers | 67 | {allium=8, cornflower=8, fern=61, open_eyeblossom=13, poppy=9}
+flowers | 10 | {allium=18, cornflower=20, fern=10, open_eyeblossom=28, poppy=23}
+flowers | 33 | {allium=14, cornflower=14, fern=33, open_eyeblossom=22, poppy=17}
+flowers | 50 | {allium=11, cornflower=10, fern=50, open_eyeblossom=16, poppy=13}
+flowers | 67 | {allium=8, cornflower=6, fern=67, open_eyeblossom=12, poppy=8}
 flowers | 100 | {fern=100}
 chain | 0 | {as drawn=100}
 chain | 10 | {as drawn=100}
@@ -571,168 +571,168 @@ chain | 100 | {as drawn=100}
 barrel | 0 | {as drawn=100}
 barrel | 10 | {as drawn=100}
 barrel | 33 | {as drawn=100}
-barrel | 50 | {air=7, as drawn=93}
-barrel | 67 | {air=12, as drawn=88}
-barrel | 100 | {air=23, as drawn=77}
+barrel | 50 | {air=6, as drawn=94}
+barrel | 67 | {air=13, as drawn=87}
+barrel | 100 | {air=25, as drawn=75}
 hay | 0 | {as drawn=100}
-hay | 10 | {as drawn=89, moss_block=11}
-hay | 33 | {as drawn=70, moss_block=30}
-hay | 50 | {air=7, as drawn=53, moss_block=39}
-hay | 67 | {air=13, as drawn=35, moss_block=51}
-hay | 100 | {air=22, moss_block=78}
+hay | 10 | {as drawn=90, moss_block=10}
+hay | 33 | {as drawn=67, moss_block=33}
+hay | 50 | {air=6, as drawn=50, moss_block=44}
+hay | 67 | {air=13, as drawn=33, moss_block=54}
+hay | 100 | {air=25, moss_block=75}
 picture | 0 | {white_wool=100}
 picture | 10 | {light_gray_wool=10, white_wool=90}
-picture | 33 | {light_gray_wool=31, white_wool=69}
-picture | 50 | {light_gray_wool=45, white_wool=55}
-picture | 67 | {light_gray_wool=61, white_wool=39}
+picture | 33 | {light_gray_wool=33, white_wool=67}
+picture | 50 | {light_gray_wool=50, white_wool=50}
+picture | 67 | {light_gray_wool=67, white_wool=33}
 picture | 100 | {light_gray_wool=100}
 board beam | 0 | {stripped_spruce_log=100}
-board beam | 10 | {dark_oak_log=6, spruce_log=6, stripped_spruce_log=88}
-board beam | 33 | {dark_oak_log=20, spruce_log=15, stripped_spruce_log=65}
-board beam | 50 | {dark_oak_log=30, spruce_log=22, stripped_spruce_log=47}
-board beam | 67 | {dark_oak_log=42, spruce_log=33, stripped_spruce_log=25}
+board beam | 10 | {dark_oak_log=6, spruce_log=4, stripped_spruce_log=90}
+board beam | 33 | {dark_oak_log=20, spruce_log=13, stripped_spruce_log=67}
+board beam | 50 | {dark_oak_log=32, spruce_log=19, stripped_spruce_log=49}
+board beam | 67 | {dark_oak_log=39, spruce_log=28, stripped_spruce_log=33}
 board beam | 100 | {dark_oak_log=57, spruce_log=43}
 board post | 0 | {spruce_log=100}
-board post | 10 | {dark_oak_log=12, spruce_log=88}
-board post | 33 | {dark_oak_log=35, spruce_log=65}
-board post | 50 | {dark_oak_log=53, spruce_log=47}
-board post | 67 | {dark_oak_log=75, spruce_log=25}
+board post | 10 | {dark_oak_log=10, spruce_log=90}
+board post | 33 | {dark_oak_log=33, spruce_log=67}
+board post | 50 | {dark_oak_log=51, spruce_log=49}
+board post | 67 | {dark_oak_log=67, spruce_log=33}
 board post | 100 | {dark_oak_log=100}
 board shelf | 0 | {spruce_planks=100}
-board shelf | 10 | {dark_oak_planks=12, spruce_planks=88}
-board shelf | 33 | {dark_oak_planks=35, spruce_planks=65}
-board shelf | 50 | {air=9, dark_oak_planks=43, spruce_planks=47}
-board shelf | 67 | {air=13, dark_oak_planks=61, spruce_planks=25}
-board shelf | 100 | {air=27, dark_oak_planks=73}
+board shelf | 10 | {dark_oak_planks=10, spruce_planks=90}
+board shelf | 33 | {dark_oak_planks=33, spruce_planks=67}
+board shelf | 50 | {air=6, dark_oak_planks=45, spruce_planks=49}
+board shelf | 67 | {air=14, dark_oak_planks=53, spruce_planks=33}
+board shelf | 100 | {air=25, dark_oak_planks=75}
 board lamp | 0 | {lantern=100}
 board lamp | 10 | {lantern=90, soul_lantern=10}
-board lamp | 33 | {lantern=69, soul_lantern=31}
-board lamp | 50 | {air=23, lantern=55, soul_lantern=22}
-board lamp | 67 | {air=46, lantern=39, soul_lantern=16}
+board lamp | 33 | {lantern=67, soul_lantern=33}
+board lamp | 50 | {air=25, lantern=50, soul_lantern=25}
+board lamp | 67 | {air=51, lantern=33, soul_lantern=16}
 board lamp | 100 | {air=100}
 window light | 0 | {pearlescent_froglight=100}
-window light | 10 | {gray_concrete=9, light_gray_concrete=4, pearlescent_froglight=87}
-window light | 33 | {gray_concrete=26, light_gray_concrete=13, pearlescent_froglight=62}
-window light | 50 | {black_concrete=29, gray_concrete=28, light_gray_concrete=5, pearlescent_froglight=37}
-window light | 67 | {black_concrete=63, gray_concrete=8, light_gray_concrete=9, pearlescent_froglight=20}
+window light | 10 | {gray_concrete=5, light_gray_concrete=5, pearlescent_froglight=90}
+window light | 33 | {gray_concrete=20, light_gray_concrete=12, pearlescent_froglight=68}
+window light | 50 | {black_concrete=24, gray_concrete=16, light_gray_concrete=10, pearlescent_froglight=50}
+window light | 67 | {black_concrete=52, gray_concrete=11, light_gray_concrete=4, pearlescent_froglight=33}
 window light | 100 | {black_concrete=100}
 cobweb | 0 | {air=100}
-cobweb | 10 | {air=88, cobweb=12}
+cobweb | 10 | {air=90, cobweb=10}
 cobweb | 33 | {air=66, cobweb=34}
-cobweb | 50 | {air=48, cobweb=52}
-cobweb | 67 | {air=29, cobweb=71}
+cobweb | 50 | {air=49, cobweb=51}
+cobweb | 67 | {air=32, cobweb=68}
 cobweb | 100 | {cobweb=100}
 creeping bush | 0 | {air=100}
-creeping bush | 10 | {air=88, azalea_leaves=8, spruce_leaves=3}
-creeping bush | 33 | {air=65, azalea_leaves=22, spruce_leaves=13}
-creeping bush | 50 | {air=47, azalea_leaves=35, spruce_leaves=18}
-creeping bush | 67 | {air=25, azalea_leaves=49, spruce_leaves=26}
+creeping bush | 10 | {air=90, azalea_leaves=9, spruce_leaves=1}
+creeping bush | 33 | {air=67, azalea_leaves=21, spruce_leaves=12}
+creeping bush | 50 | {air=49, azalea_leaves=33, spruce_leaves=18}
+creeping bush | 67 | {air=33, azalea_leaves=45, spruce_leaves=22}
 creeping bush | 100 | {azalea_leaves=67, spruce_leaves=33}
 old lamp | 0 | {lantern=100}
 old lamp | 10 | {lantern=90, soul_lantern=10}
-old lamp | 33 | {lantern=69, soul_lantern=31}
-old lamp | 50 | {air=23, lantern=55, soul_lantern=22}
-old lamp | 67 | {air=46, lantern=39, soul_lantern=16}
+old lamp | 33 | {lantern=67, soul_lantern=33}
+old lamp | 50 | {air=25, lantern=50, soul_lantern=25}
+old lamp | 67 | {air=51, lantern=33, soul_lantern=16}
 old lamp | 100 | {air=100}
 bush tips | 0 | {air=100}
-bush tips | 10 | {air=92, azalea_leaves=8, spruce_leaves=1}
-bush tips | 33 | {air=78, azalea_leaves=22, spruce_leaves=1}
-bush tips | 50 | {air=65, azalea_leaves=34, spruce_leaves=2}
-bush tips | 67 | {air=50, azalea_leaves=46, spruce_leaves=3}
+bush tips | 10 | {air=91, azalea_leaves=9}
+bush tips | 33 | {air=79, azalea_leaves=21, spruce_leaves=1}
+bush tips | 50 | {air=64, azalea_leaves=29, spruce_leaves=7}
+bush tips | 67 | {air=52, azalea_leaves=41, spruce_leaves=7}
 bush tips | 100 | {air=30, azalea_leaves=59, spruce_leaves=11}
 mossy frame | 0 | {spruce_log=100}
-mossy frame | 10 | {dark_oak_log=5, moss_block=6, spruce_log=88}
-mossy frame | 33 | {dark_oak_log=12, moss_block=23, spruce_log=65}
-mossy frame | 50 | {dark_oak_log=17, moss_block=35, spruce_log=47}
-mossy frame | 67 | {dark_oak_log=23, moss_block=52, spruce_log=25}
+mossy frame | 10 | {dark_oak_log=3, moss_block=7, spruce_log=90}
+mossy frame | 33 | {dark_oak_log=12, moss_block=22, spruce_log=67}
+mossy frame | 50 | {dark_oak_log=12, moss_block=40, spruce_log=49}
+mossy frame | 67 | {dark_oak_log=21, moss_block=46, spruce_log=33}
 mossy frame | 100 | {dark_oak_log=25, moss_block=74, stripped_dark_oak_log=1}
 mossy beams | 0 | {dark_oak_planks=100}
-mossy beams | 10 | {dark_oak_log=5, dark_oak_planks=88, moss_block=6}
-mossy beams | 33 | {dark_oak_log=12, dark_oak_planks=65, moss_block=23}
-mossy beams | 50 | {dark_oak_log=17, dark_oak_planks=47, moss_block=35}
-mossy beams | 67 | {dark_oak_log=23, dark_oak_planks=25, moss_block=52}
+mossy beams | 10 | {dark_oak_log=3, dark_oak_planks=90, moss_block=7}
+mossy beams | 33 | {dark_oak_log=12, dark_oak_planks=67, moss_block=22}
+mossy beams | 50 | {dark_oak_log=12, dark_oak_planks=49, moss_block=40}
+mossy beams | 67 | {dark_oak_log=21, dark_oak_planks=33, moss_block=46}
 mossy beams | 100 | {dark_oak_log=26, moss_block=74}
 mossy roof edge | 0 | {spruce_planks=100}
-mossy roof edge | 10 | {dark_oak_planks=5, moss_block=6, spruce_planks=88}
-mossy roof edge | 33 | {dark_oak_planks=12, moss_block=23, spruce_planks=65}
-mossy roof edge | 50 | {air=9, dark_oak_planks=12, moss_block=32, spruce_planks=47}
-mossy roof edge | 67 | {air=13, dark_oak_planks=16, moss_block=45, spruce_planks=25}
-mossy roof edge | 100 | {air=27, dark_oak_planks=15, moss_block=57}
+mossy roof edge | 10 | {dark_oak_planks=3, moss_block=7, spruce_planks=90}
+mossy roof edge | 33 | {dark_oak_planks=12, moss_block=22, spruce_planks=67}
+mossy roof edge | 50 | {air=6, dark_oak_planks=8, moss_block=37, spruce_planks=49}
+mossy roof edge | 67 | {air=14, dark_oak_planks=13, moss_block=40, spruce_planks=33}
+mossy roof edge | 100 | {air=25, dark_oak_planks=15, moss_block=60}
 mossy roof | 0 | {deepslate_tiles=100}
-mossy roof | 10 | {cobbled_deepslate=1, deepslate_bricks=4, deepslate_tiles=88, moss_block=6}
-mossy roof | 33 | {cobbled_deepslate=8, deepslate_bricks=5, deepslate_tiles=65, moss_block=23}
-mossy roof | 50 | {air=9, cobbled_deepslate=12, deepslate_bricks=0, deepslate_tiles=47, moss_block=32}
-mossy roof | 67 | {air=13, cobbled_deepslate=15, deepslate_bricks=1, deepslate_tiles=25, moss_block=45}
-mossy roof | 100 | {air=27, cobbled_deepslate=13, deepslate_bricks=3, moss_block=57}
+mossy roof | 10 | {cobbled_deepslate=3, deepslate_bricks=0, deepslate_tiles=90, moss_block=7}
+mossy roof | 33 | {cobbled_deepslate=7, deepslate_bricks=5, deepslate_tiles=67, moss_block=22}
+mossy roof | 50 | {air=6, cobbled_deepslate=4, deepslate_bricks=4, deepslate_tiles=49, moss_block=37}
+mossy roof | 67 | {air=14, cobbled_deepslate=7, deepslate_bricks=7, deepslate_tiles=33, moss_block=40}
+mossy roof | 100 | {air=25, cobbled_deepslate=12, deepslate_bricks=3, moss_block=60}
 mossy worn roof | 0 | {deepslate_tiles=100}
-mossy worn roof | 10 | {cobbled_deepslate=5, deepslate_tiles=88, moss_block=6}
-mossy worn roof | 33 | {cobbled_deepslate=12, deepslate_tiles=65, moss_block=23}
-mossy worn roof | 50 | {air=9, cobbled_deepslate=12, deepslate_tiles=47, moss_block=32}
-mossy worn roof | 67 | {air=13, cobbled_deepslate=16, deepslate_tiles=25, moss_block=45}
-mossy worn roof | 100 | {air=27, cobbled_deepslate=15, moss_block=57}
+mossy worn roof | 10 | {cobbled_deepslate=3, deepslate_tiles=90, moss_block=7}
+mossy worn roof | 33 | {cobbled_deepslate=12, deepslate_tiles=67, moss_block=22}
+mossy worn roof | 50 | {air=6, cobbled_deepslate=8, deepslate_tiles=49, moss_block=37}
+mossy worn roof | 67 | {air=14, cobbled_deepslate=13, deepslate_tiles=33, moss_block=40}
+mossy worn roof | 100 | {air=25, cobbled_deepslate=15, moss_block=60}
 mossy rafters | 0 | {deepslate_tiles=100}
-mossy rafters | 10 | {dark_oak_planks=5, deepslate_tiles=88, moss_block=6}
-mossy rafters | 33 | {dark_oak_planks=12, deepslate_tiles=65, moss_block=23}
-mossy rafters | 50 | {dark_oak_planks=17, deepslate_tiles=47, moss_block=35}
-mossy rafters | 67 | {dark_oak_planks=23, deepslate_tiles=25, moss_block=52}
+mossy rafters | 10 | {dark_oak_planks=3, deepslate_tiles=90, moss_block=7}
+mossy rafters | 33 | {dark_oak_planks=12, deepslate_tiles=67, moss_block=22}
+mossy rafters | 50 | {dark_oak_planks=12, deepslate_tiles=49, moss_block=40}
+mossy rafters | 67 | {dark_oak_planks=21, deepslate_tiles=33, moss_block=46}
 mossy rafters | 100 | {cobbled_deepslate=1, dark_oak_planks=25, moss_block=74}
 mossy carved stone | 0 | {chiseled_stone_bricks=100}
-mossy carved stone | 10 | {chiseled_stone_bricks=88, cracked_stone_bricks=4, mossy_stone_bricks=7}
-mossy carved stone | 33 | {chiseled_stone_bricks=65, cracked_stone_bricks=6, mossy_stone_bricks=29}
-mossy carved stone | 50 | {air=9, chiseled_stone_bricks=47, cracked_stone_bricks=4, mossy_stone_bricks=39}
-mossy carved stone | 67 | {air=13, chiseled_stone_bricks=25, cracked_stone_bricks=4, mossy_stone_bricks=57}
-mossy carved stone | 100 | {air=27, cracked_stone_bricks=6, mossy_stone_bricks=67}
+mossy carved stone | 10 | {chiseled_stone_bricks=90, cracked_stone_bricks=0, mossy_stone_bricks=10}
+mossy carved stone | 33 | {chiseled_stone_bricks=67, cracked_stone_bricks=8, mossy_stone_bricks=25}
+mossy carved stone | 50 | {air=6, chiseled_stone_bricks=49, cracked_stone_bricks=8, mossy_stone_bricks=37}
+mossy carved stone | 67 | {air=14, chiseled_stone_bricks=33, cracked_stone_bricks=7, mossy_stone_bricks=46}
+mossy carved stone | 100 | {air=25, cracked_stone_bricks=3, mossy_stone_bricks=72}
 mossy roof valley | 0 | {deepslate_tiles=100}
-mossy roof valley | 10 | {cobbled_deepslate=1, deepslate_bricks=4, deepslate_tiles=88, moss_block=6}
-mossy roof valley | 33 | {cobbled_deepslate=8, deepslate_bricks=5, deepslate_tiles=65, moss_block=23}
-mossy roof valley | 50 | {cobbled_deepslate=13, deepslate_bricks=5, deepslate_tiles=47, moss_block=35}
-mossy roof valley | 67 | {cobbled_deepslate=17, deepslate_bricks=5, deepslate_tiles=25, moss_block=52}
+mossy roof valley | 10 | {cobbled_deepslate=3, deepslate_bricks=0, deepslate_tiles=90, moss_block=7}
+mossy roof valley | 33 | {cobbled_deepslate=7, deepslate_bricks=5, deepslate_tiles=67, moss_block=22}
+mossy roof valley | 50 | {cobbled_deepslate=7, deepslate_bricks=5, deepslate_tiles=49, moss_block=40}
+mossy roof valley | 67 | {cobbled_deepslate=14, deepslate_bricks=7, deepslate_tiles=33, moss_block=46}
 mossy roof valley | 100 | {cobbled_deepslate=19, deepslate_bricks=7, moss_block=74}
 mossy stone foot | 0 | {stone_bricks=100}
-mossy stone foot | 10 | {cracked_stone_bricks=4, mossy_cobblestone=0, mossy_stone_bricks=7, stone_bricks=88}
-mossy stone foot | 33 | {cracked_stone_bricks=5, mossy_cobblestone=3, mossy_stone_bricks=27, stone_bricks=65}
-mossy stone foot | 50 | {cracked_stone_bricks=5, mossy_cobblestone=5, mossy_stone_bricks=43, stone_bricks=47}
-mossy stone foot | 67 | {cracked_stone_bricks=5, mossy_cobblestone=8, mossy_stone_bricks=62, stone_bricks=25}
+mossy stone foot | 10 | {cracked_stone_bricks=0, mossy_cobblestone=0, mossy_stone_bricks=9, stone_bricks=90}
+mossy stone foot | 33 | {cracked_stone_bricks=5, mossy_cobblestone=0, mossy_stone_bricks=28, stone_bricks=67}
+mossy stone foot | 50 | {cracked_stone_bricks=5, mossy_cobblestone=1, mossy_stone_bricks=46, stone_bricks=49}
+mossy stone foot | 67 | {cracked_stone_bricks=7, mossy_cobblestone=4, mossy_stone_bricks=56, stone_bricks=33}
 mossy stone foot | 100 | {cracked_stone_bricks=7, mossy_cobblestone=9, mossy_stone_bricks=84}
 mossy damp stone | 0 | {stone_bricks=100}
-mossy damp stone | 10 | {cracked_stone_bricks=4, mossy_stone_bricks=7, stone_bricks=88}
-mossy damp stone | 33 | {cracked_stone_bricks=5, mossy_stone_bricks=30, stone_bricks=65}
-mossy damp stone | 50 | {cracked_stone_bricks=5, mossy_stone_bricks=48, stone_bricks=47}
-mossy damp stone | 67 | {cracked_stone_bricks=5, mossy_stone_bricks=69, stone_bricks=25}
+mossy damp stone | 10 | {cracked_stone_bricks=0, mossy_stone_bricks=10, stone_bricks=90}
+mossy damp stone | 33 | {cracked_stone_bricks=5, mossy_stone_bricks=29, stone_bricks=67}
+mossy damp stone | 50 | {cracked_stone_bricks=5, mossy_stone_bricks=47, stone_bricks=49}
+mossy damp stone | 67 | {cracked_stone_bricks=7, mossy_stone_bricks=60, stone_bricks=33}
 mossy damp stone | 100 | {cracked_stone_bricks=7, mossy_stone_bricks=93}
 mossy stone | 0 | {stone_bricks=100}
-mossy stone | 10 | {cracked_stone_bricks=4, mossy_stone_bricks=7, stone_bricks=88}
-mossy stone | 33 | {cracked_stone_bricks=6, mossy_stone_bricks=29, stone_bricks=65}
-mossy stone | 50 | {cracked_stone_bricks=9, mossy_stone_bricks=44, stone_bricks=47}
-mossy stone | 67 | {cracked_stone_bricks=9, mossy_stone_bricks=65, stone_bricks=25}
+mossy stone | 10 | {cracked_stone_bricks=0, mossy_stone_bricks=10, stone_bricks=90}
+mossy stone | 33 | {cracked_stone_bricks=8, mossy_stone_bricks=25, stone_bricks=67}
+mossy stone | 50 | {cracked_stone_bricks=8, mossy_stone_bricks=43, stone_bricks=49}
+mossy stone | 67 | {cracked_stone_bricks=11, mossy_stone_bricks=56, stone_bricks=33}
 mossy stone | 100 | {cracked_stone_bricks=11, mossy_stone_bricks=89}
 mossy damp rubble | 0 | {cobblestone=100}
-mossy damp rubble | 10 | {cobblestone=88, mossy_cobblestone=12}
-mossy damp rubble | 33 | {cobblestone=65, mossy_cobblestone=35}
-mossy damp rubble | 50 | {cobblestone=47, mossy_cobblestone=53}
-mossy damp rubble | 67 | {cobblestone=25, mossy_cobblestone=75}
+mossy damp rubble | 10 | {cobblestone=90, mossy_cobblestone=10}
+mossy damp rubble | 33 | {cobblestone=67, mossy_cobblestone=33}
+mossy damp rubble | 50 | {cobblestone=49, mossy_cobblestone=51}
+mossy damp rubble | 67 | {cobblestone=33, mossy_cobblestone=67}
 mossy damp rubble | 100 | {mossy_cobblestone=100}
 mossy rubble | 0 | {cobblestone=100}
-mossy rubble | 10 | {cobblestone=88, mossy_cobblestone=12}
-mossy rubble | 33 | {cobblestone=65, mossy_cobblestone=35}
-mossy rubble | 50 | {cobblestone=47, mossy_cobblestone=53}
-mossy rubble | 67 | {cobblestone=25, mossy_cobblestone=75}
+mossy rubble | 10 | {cobblestone=90, mossy_cobblestone=10}
+mossy rubble | 33 | {cobblestone=67, mossy_cobblestone=33}
+mossy rubble | 50 | {cobblestone=49, mossy_cobblestone=51}
+mossy rubble | 67 | {cobblestone=33, mossy_cobblestone=67}
 mossy rubble | 100 | {mossy_cobblestone=100}
 mossy wall | 0 | {minecraft:red_concrete=100}
-mossy wall | 10 | {minecraft:red_concrete=88, moss_block=4, mossy_cobblestone=1, mossy_stone_bricks=0, red_terracotta=6}
-mossy wall | 33 | {minecraft:red_concrete=65, moss_block=15, mossy_cobblestone=3, mossy_stone_bricks=1, red_terracotta=16}
-mossy wall | 50 | {air=9, minecraft:red_concrete=47, moss_block=19, mossy_cobblestone=4, mossy_stone_bricks=1, red_terracotta=19}
-mossy wall | 67 | {air=13, minecraft:red_concrete=25, moss_block=28, mossy_cobblestone=3, mossy_stone_bricks=1, red_terracotta=29}
-mossy wall | 100 | {air=27, moss_block=34, mossy_cobblestone=1, mossy_stone_bricks=1, red_terracotta=37}
+mossy wall | 10 | {minecraft:red_concrete=90, moss_block=3, mossy_cobblestone=2, mossy_stone_bricks=0, red_terracotta=4}
+mossy wall | 33 | {minecraft:red_concrete=67, moss_block=14, mossy_cobblestone=2, mossy_stone_bricks=0, red_terracotta=16}
+mossy wall | 50 | {air=6, minecraft:red_concrete=49, moss_block=24, mossy_cobblestone=2, mossy_stone_bricks=1, red_terracotta=18}
+mossy wall | 67 | {air=14, minecraft:red_concrete=33, moss_block=25, mossy_cobblestone=2, mossy_stone_bricks=1, red_terracotta=25}
+mossy wall | 100 | {air=25, moss_block=35, mossy_cobblestone=2, mossy_stone_bricks=1, red_terracotta=36}
 wall color | 0 | {minecraft:red_concrete=100}
-wall color | 10 | {minecraft:red_concrete=88, red_terracotta=12}
-wall color | 33 | {minecraft:red_concrete=65, red_terracotta=35}
-wall color | 50 | {air=9, minecraft:red_concrete=47, red_terracotta=43}
-wall color | 67 | {air=13, minecraft:red_concrete=25, red_terracotta=61}
-wall color | 100 | {air=27, red_terracotta=73}
+wall color | 10 | {minecraft:red_concrete=90, red_terracotta=10}
+wall color | 33 | {minecraft:red_concrete=67, red_terracotta=33}
+wall color | 50 | {air=6, minecraft:red_concrete=49, red_terracotta=45}
+wall color | 67 | {air=14, minecraft:red_concrete=33, red_terracotta=53}
+wall color | 100 | {air=25, red_terracotta=75}
 window | 0 | {red_stained_glass=100}
 window | 10 | {red_stained_glass=100}
 window | 33 | {red_stained_glass=100}
-window | 50 | {air=9, red_stained_glass=91}
-window | 67 | {air=13, red_stained_glass=87}
-window | 100 | {air=27, red_stained_glass=73}
+window | 50 | {air=6, red_stained_glass=94}
+window | 67 | {air=14, red_stained_glass=86}
+window | 100 | {air=25, red_stained_glass=75}

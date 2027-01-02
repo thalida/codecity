@@ -55,11 +55,10 @@ class WearSheet {
       for (boolean exposed : new boolean[] {false, true}) {
         Map<String, Integer> blocks = new TreeMap<>();
         int side = age == 100 && !exposed ? RUIN_SIDE : SIDE;
-        for (int i = 0; i < side * side * side; i++)
-          blocks.merge(
-              now.block(label, 7, i % side, i / side % side, i / side / side, exposed)
-                  .orElse("as drawn"),
-              1, Integer::sum);
+        Cube cube = new Cube(side, exposed ? side : 0);
+        Map<Integer, String> made = cube.of(now, label);
+        for (int i = 0; i < cube.size(); i++)
+          blocks.merge(made.getOrDefault(i, "as drawn"), 1, Integer::sum);
         out.add(name + " | " + age + (exposed ? " damp" : " dry") + " | " + blocks);
       }
     }

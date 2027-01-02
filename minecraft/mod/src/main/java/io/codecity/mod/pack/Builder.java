@@ -5,7 +5,6 @@ import io.codecity.core.pack.Shape.Grown;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,8 +13,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
-import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
@@ -86,52 +83,25 @@ public final class Builder {
             p -> isOpen(b, spots, p),
             p -> spots.containsKey(p) && b.label(spots.get(p)).equals(Palette.WINDOW),
             b.ground());
-    Map<BlockPos, Palette.Turn> turns = turns(b, spots, lamps, palette, exposed, file);
+    Map<BlockPos, Palette.Spot> labels = new HashMap<>();
     spots.forEach(
         (to, from) -> {
+          String label = b.label(from);
           BlockState placed = b.blocks().get(from);
-          String label = b.label(from);
-          BlockPos spot = lamps.getOrDefault(to, foot(to, placed));
-          out.put(
-              to,
-              label.isEmpty()
-                  ? placed
-                  : palette
-                      .block(
-                          label, file, spot.getX(), spot.getY(), spot.getZ(), turns.get(to))
-                      .flatMap(
-                          name -> named(name).map(wanted -> with(like(placed, wanted), name)))
-                      .orElse(placed));
-        });
-    dropLoose(b, spots, palette, out);
-    return out;
-  }
-
-  /**
-   * When each spot changes. Windows go dim one after another, each as long after the last, so how
-   * worn a building is says how many did.
-   */
-  private static Map<BlockPos, Palette.Turn> turns(
-      Building b, Map<BlockPos, BlockPos> spots, Map<BlockPos, BlockPos> lamps, Palette palette,
-      Exposed exposed, long file) {
-    Map<BlockPos, Palette.Turn> out = new HashMap<>();
-    TreeSet<Palette.Turn> lights = new TreeSet<>();
-    spots.forEach(
-        (to, from) -> {
-          String label = b.label(from);
+          out.put(to, placed);
           if (label.isEmpty()) return;
-          BlockPos p = lamps.getOrDefault(to, foot(to, b.blocks().get(from)));
-          Palette.Turn turn =
-              palette.turn(label, file, p.getX(), p.getY(), p.getZ(), exposed.at(p));
-          out.put(to, turn);
-          if (label.equals(Palette.LIGHT)) lights.add(turn);
+          BlockPos p = lamps.getOrDefault(to, foot(to, placed));
+          labels.put(
+              to, new Palette.Spot(label, p.getX(), p.getY(), p.getZ(), exposed.at(p)));
         });
-    Map<Palette.Turn, Palette.Turn> places = new HashMap<>();
-    for (Palette.Turn turn : lights)
-      places.put(turn, new Palette.Turn((double) places.size() / lights.size(), turn.pace()));
-    out.replaceAll(
-        (p, turn) ->
-            b.label(spots.get(p)).equals(Palette.LIGHT) ? places.getOrDefault(turn, turn) : turn);
+    palette
+        .paint(labels, file)
+        .forEach(
+            (to, name) ->
+                named(name)
+                    .ifPresent(
+                        wanted -> out.put(to, with(like(out.get(to), wanted), name))));
+    dropLoose(b, spots, palette, out);
     return out;
   }
 
@@ -211,8 +181,8 @@ public final class Builder {
   }
 
   /**
-   * One spot for each lamp: glowing blocks that touch and share a label go out together. With a
-   * patch size of its own that is only for what is about as small as a patch, such as one window.
+   * One spot for each lamp or window: glowing blocks that touch and share a label change together,
+   * as long as they are no bigger than a patch. Of a whole wall of light, a patch at a time does.
    */
   private static Map<BlockPos, BlockPos> lamps(
       Building b, Map<BlockPos, BlockPos> grown, Palette palette) {
@@ -232,10 +202,9 @@ public final class Builder {
           BlockPos to = lamp.get(i).relative(d);
           if (glows.get(first).equals(glows.get(to)) && seen.add(to)) lamp.add(to);
         }
-      int most = palette.ownPatch(glows.get(first)).map(p -> p == 1 ? 1 : 2 * p).orElse(0);
       BoundingBox all = BoundingBox.encapsulatingPositions(lamp).orElseThrow();
       int size = Math.max(all.getXSpan(), Math.max(all.getYSpan(), all.getZSpan()));
-      if (most == 0 || size <= most) lamp.forEach(p -> out.put(p, first));
+      if (size <= palette.patch(glows.get(first))) lamp.forEach(p -> out.put(p, first));
     }
     return out;
   }

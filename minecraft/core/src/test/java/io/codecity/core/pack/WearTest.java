@@ -12,7 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,8 +23,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 class WearTest {
   private static final Path PACKS = Path.of("../mod/src/main/resources/data/codecity/codecity/pack");
   private static final int SIDE = 16;
-  private static final int SPOTS = 100;
-  private static final Optional<String> NEW = Optional.of("red_concrete");
+  /** Half of it in the rain. */
+  private static final Cube CUBE = new Cube(SIDE, SIDE / 2);
+  private static final Cube SPOTS = new Cube(6, 2);
 
   static List<Path> packs() throws IOException {
     try (Stream<Path> all = Files.list(PACKS)) {
@@ -31,13 +33,8 @@ class WearTest {
     }
   }
 
-  /** Where it is damp, as that goes first. */
   private static double gone(Palette now, String label) {
-    int gone = 0;
-    for (int i = 0; i < SIDE * SIDE * SIDE; i++)
-      if (now.block(label, 7, i % SIDE, i / SIDE % SIDE, i / SIDE / SIDE, true).equals(Optional.of("air")))
-        gone++;
-    return (double) gone / (SIDE * SIDE * SIDE);
+    return CUBE.share(now, label, "air");
   }
 
   @ParameterizedTest
@@ -71,14 +68,11 @@ class WearTest {
     for (String name : pack.palettes())
       for (String color : PackDraft.FILE_COLORS) {
         Palette half = new Palette(pack, name, color, 0.5);
-        int fresh = 0;
-        for (int i = 0; i < SIDE * SIDE * SIDE; i++) {
-          String now =
-              half.block(Palette.WALL, i, 0, 0, 0, i % 2 == 0)
-                  .orElseThrow();
-          if (now.endsWith("_concrete") || now.endsWith("_wool")) fresh++;
-        }
-        assertEquals(0.5, (double) fresh / (SIDE * SIDE * SIDE), 0.05, name + " " + color);
+        long fresh =
+            CUBE.of(half, Palette.WALL).values().stream()
+                .filter(b -> b.endsWith("_concrete") || b.endsWith("_wool"))
+                .count();
+        assertEquals(0.5, (double) fresh / CUBE.size(), 0.01, name + " " + color);
       }
   }
 
@@ -116,11 +110,11 @@ class WearTest {
       double dry = worn(pack, name, wear, false);
       double damp = worn(pack, name, wear, true);
       assertTrue(damp >= dry, wear + ": dry " + dry + ", damp " + damp);
-      assertTrue((dry + damp) / 2 > before + 0.1, wear + " looks like the one before");
-      before = (dry + damp) / 2;
+      assertEquals(wear, (dry + damp) / 2, 0.02, "rain makes it more");
+      assertTrue(wear > before + 0.05, wear + " looks like the one before");
+      before = wear;
     }
     assertTrue(worn(pack, name, WearWords.LIGHT.from(), false) < 0.05, "Dry walls look worn at once");
-    assertTrue(before > 0.99);
   }
 
   /** Whatever got worn stays worn, and a hole never fills in again. */
@@ -133,16 +127,18 @@ class WearTest {
       List<String> labels = new ArrayList<>(pack.rows(name, PackDraft.Rows.LABELS));
       labels.add(Palette.WALL);
       for (String label : labels) {
-        boolean[] worn = new boolean[SPOTS];
-        boolean[] gone = new boolean[SPOTS];
+        boolean[] worn = new boolean[SPOTS.size()];
+        boolean[] gone = new boolean[SPOTS.size()];
+        Map<Integer, String> fresh = SPOTS.of(brandNew, label);
         for (int age = 1; age <= 100; age += 9) {
           Palette now = new Palette(pack, name, "red", age / 100.0);
+          Map<Integer, String> blocks = SPOTS.of(now, label);
           for (int i = 0; i < worn.length; i++) {
-            Optional<String> is = block(now, label, i);
+            String is = blocks.get(i);
             String where = name + " " + label + " at " + age;
-            boolean isNew = is.equals(block(brandNew, label, i));
+            boolean isNew = Objects.equals(is, fresh.get(i));
             assertFalse(worn[i] && isNew && !brandNew.comesWithAge(label), where + " is new again");
-            boolean isGone = is.equals(Optional.of("air")) && !brandNew.comesWithAge(label);
+            boolean isGone = "air".equals(is) && !brandNew.comesWithAge(label);
             assertTrue(isGone || !gone[i], where + " filled in");
             worn[i] |= !isNew;
             gone[i] |= isGone;
@@ -152,20 +148,12 @@ class WearTest {
     }
   }
 
-  private static Optional<String> block(Palette palette, String label, int i) {
-    return palette.block(label, i, i, 3, 5, i % 2 == 0).map(WearTest::plain);
-  }
-
-  private static String plain(String block) {
-    return block.replace("minecraft:", "");
-  }
-
-  private static double worn(PackDraft pack, String name, double wear, boolean exposed) {
-    Palette now = new Palette(pack, name, "red", wear);
-    int worn = 0;
-    // One in each of many files, as spots beside each other change together.
-    for (int i = 0; i < SIDE * SIDE * SIDE; i++)
-      if (!now.block(Palette.WALL, i, 0, 0, 0, exposed).map(WearTest::plain).equals(NEW)) worn++;
-    return (double) worn / (SIDE * SIDE * SIDE);
+  /** How worn the half in the rain is, or the other one. */
+  private static double worn(PackDraft pack, String name, double wear, boolean damp) {
+    Map<Integer, String> now = CUBE.of(new Palette(pack, name, "red", wear), Palette.WALL);
+    return now.entrySet().stream()
+            .filter(e -> CUBE.isDamp(e.getKey()) == damp && !e.getValue().endsWith("red_concrete"))
+            .count()
+        / (CUBE.size() / 2.0);
   }
 }

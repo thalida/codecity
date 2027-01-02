@@ -166,7 +166,7 @@ public final class SettingsLoader {
     return number(world, "WEAR", "KEEPS");
   }
 
-  /** How much earlier wear comes to what is exposed than to the rest, from 0 to 1. */
+  /** How far ahead damp places are, from 0, as all others, to 1, before any dry one. */
   public static double wearLead() {
     return number(world, "WEAR", "LEAD");
   }

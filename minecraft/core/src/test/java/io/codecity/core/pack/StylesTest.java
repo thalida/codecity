@@ -18,9 +18,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** What every part of every style is made of from new to a ruin, written down in percent. */
 class StylesTest {
   private static final List<Integer> WEAR = List.of(0, 10, 33, 50, 67, 100);
-  private static final int SIDE = 12;
-  /** One spot in this many is where rain gets to. */
-  private static final int DAMP = 3;
+  /** A third of it in the rain. */
+  private static final Cube CUBE = new Cube(12, 4);
 
   @ParameterizedTest
   @MethodSource("io.codecity.core.pack.WearTest#packs")
@@ -46,16 +45,13 @@ class StylesTest {
   }
 
   private static Map<String, Long> made(PackDraft pack, String palette, String label, int wear) {
-    Palette now = new Palette(pack, palette, "red", wear / 100.0);
+    Map<Integer, String> now =
+        CUBE.of(new Palette(pack, palette, "red", wear / 100.0), label);
     Map<String, Integer> spots = new TreeMap<>();
-    for (int x = 0; x < SIDE; x++)
-      for (int y = 0; y < SIDE; y++)
-        for (int z = 0; z < SIDE; z++)
-          spots.merge(
-              now.block(label, 7, x, y, z, (x + y + z) % DAMP == 0).orElse("as drawn"), 1,
-              Integer::sum);
+    for (int i = 0; i < CUBE.size(); i++)
+      spots.merge(now.getOrDefault(i, "as drawn"), 1, Integer::sum);
     Map<String, Long> out = new TreeMap<>();
-    spots.forEach((b, n) -> out.put(b, Math.round(100.0 * n / (SIDE * SIDE * SIDE))));
+    spots.forEach((b, n) -> out.put(b, Math.round(100.0 * n / CUBE.size())));
     return out;
   }
 }

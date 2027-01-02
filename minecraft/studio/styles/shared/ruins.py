@@ -4,8 +4,8 @@ import re
 
 from streets import lanterns
 
-DIMS={# What glows white right behind the glass is gray and then black, one window after another.
-    'window light':{'patch':3,'all':True,'new':['pearlescent_froglight'],'worn':[('light_gray_concrete',30),('gray_concrete',70)],'gone':['black_concrete']},
+DIMS={# What glows white right behind the glass is gray and then black, one window after another. A patch is as big as most windows.
+    'window light':{'patch':4,'all':True,'new':['pearlescent_froglight'],'worn':[('light_gray_concrete',30),('gray_concrete',70)],'gone':['black_concrete']},
     'cobweb':{'patch':3,'new':['air'],'worn':['cobweb']},
     'creeping bush':{'new':['air'],'worn':[('azalea_leaves',80),('spruce_leaves',20)]},
     # A lamp nobody said anything else about.
