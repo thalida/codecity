@@ -79,6 +79,8 @@ Each step ends with the tests green, a look in the game, and the old code gone.
       there in the same step, and the folder goes with the last one
 - [x] **Facts**, and cards, landmarks and maps read them
 - [ ] **Amount**: one bend, from a date or a count all the way to what you see
+- [ ] **The packs' files and folders get the names the game shows**: `medieval`, `victorian`, `art_deco`, `modern`, `aetherpunk`
+      (Thalida, 2027-01-02). Right after Amount, as both change the same files
 - [ ] **Show**: where you are, what you look at, what appears, fades and wins
 - [ ] **Place**: lakes, benches, plants, lamps, crystals, groves, the island
 - [ ] **Look**: what is still in the code goes to a style or a setting
