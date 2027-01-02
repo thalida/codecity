@@ -600,7 +600,7 @@ export interface components {
             edits: number;
             /**
              * Worked On
-             * @description Days (since 1970-01-01, UTC) the file was worked on, newest first: one per edit, then the day it was added. Follows moves like `edits`, and keeps the latest 50. Empty until the history stage lands, and for a file git doesn't have
+             * @description Days (since 1970-01-01, UTC) the file was worked on, newest first, each once, back to the day it was added. Follows moves like `edits`. Empty until the history stage lands, and for a file git doesn't have
              */
             worked_on: number[];
             /**

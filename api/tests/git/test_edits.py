@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from api.git.edits import WORKED_ON_LIMIT, EditCounter, FileChange
+from api.git.edits import EditCounter, FileChange
 from api.git.meta import collect_git_history
 from api.utils.dates import epoch_day
 
@@ -162,12 +162,15 @@ def test_a_file_that_takes_over_an_old_name_starts_its_days_over(repo: Repo) -> 
     assert repo.worked_on("lib/b.py") == [0]
 
 
-def test_only_the_latest_work_days_are_kept() -> None:
+def test_every_day_of_work_is_there_once_however_many_edits_it_had() -> None:
     counter = EditCounter()
     for day in range(200, 0, -1):
-        counter.add_commit([FileChange("M", "log.md", str(day), str(day + 1))], day)
-    assert counter.edits["log.md"] == 200
-    assert counter.worked_on["log.md"] == list(range(200, 200 - WORKED_ON_LIMIT, -1))
+        for edit in range(3):
+            counter.add_commit(
+                [FileChange("M", "log.md", f"{day}{edit}", f"{day}{edit}x")], day
+            )
+    assert counter.edits["log.md"] == 600
+    assert counter.worked_on["log.md"] == list(range(200, 0, -1))
 
 
 def test_the_count_survives_the_cache(repo: Repo, redirect_cache_root: Path) -> None:
