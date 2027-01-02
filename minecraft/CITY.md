@@ -179,7 +179,7 @@ These are yours from before this page, but for what is marked as mine.
 - **Everything built stands for something in the code.** Only lights and small things beside a street are free, as long as the
   street can be walked. No trees on plots or in streets, as a tree is a commit.
 - **Aetherpunk is magic, not computers.** A building like a server rack makes no sense in it, or in a magical world (Yours,
-  2027-01-02. To build: `towers`, `towers_slim`, `blade` and `vine_wall` are redrawn for it, but not in the game yet). Its streets and gates match
+  2027-01-02. `towers`, `towers_slim`, `blade` and `vine_wall` were redrawn for it and approved as they are). Its streets and gates match
   the redrawn buildings, and it keeps its dark look (Yours, 2027-01-02. To build).
 - **Only Minecraft's own blocks.**
 - **The file's color** is on the walls of every building in one of 11 colors, and on its glass, easy to see new and worn.
