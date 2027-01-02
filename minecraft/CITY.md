@@ -197,7 +197,8 @@ These are yours, from before this page or from 2027-01-02, but for what is marke
 - **Every street has** a curb, lamps that dim and can go missing, a gate, and a wall at its far end.
 - **Every street can be walked,** through its gate and up to every door, however worn and overgrown. No trees in it or on plots.
 - **A gate's outline alone shows its era.** An arch is a proper round one at any height, never angular.
-- **A gate gets as high as its street is busy,** step by step up to a great one. The great ones have the same heft in every style.
+- **A gate gets as high as its street is busy,** step by step up to a great one, and is grander on a wide street. The great ones
+  have the same heft in every style.
 
 **Ruins**
 
