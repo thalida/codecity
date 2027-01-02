@@ -6,7 +6,6 @@ import io.codecity.core.pack.Air;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.AirNames;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -138,9 +137,10 @@ public final class CityLife {
   }
 
   private static Optional<Breath> breath(Vec3 at) {
+    var on = CityIcons.Street.nearest(near.stream().map(b -> b.street.street).toList(), at);
     return near.stream()
-        .max(Comparator.comparingDouble(b -> b.street.street.near(at)))
-        .filter(b -> b.street.street.near(at) > 0);
+        .filter(b -> b.street.street.equals(on.orElse(null)) && b.street.street.near(at) > 0)
+        .findFirst();
   }
 
   private static void tick(Minecraft mc) {

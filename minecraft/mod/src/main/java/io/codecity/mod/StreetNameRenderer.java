@@ -136,9 +136,7 @@ public final class StreetNameRenderer {
 
   /** Whether someone is down on the street itself, on their way out when they see its entrance. */
   private static boolean isOn(CityIcons.Street s, Vec3 eye) {
-    return s.road().contains((int) Math.floor(eye.x), (int) Math.floor(eye.z))
-        && s.isIn(eye)
-        && !s.isOver(eye);
+    return s.isOn(eye) && s.isIn(eye) && !s.isOver(eye);
   }
 
   /** The name of the street this one comes out on, with an arrow to each side it goes on to. */

@@ -67,7 +67,11 @@ public final class GroundNameRenderer {
   private static void draw(LevelSubmitContext frame) {
     CameraRenderState camera = frame.levelState().cameraRenderState;
     GroundName look = SettingsLoader.groundName();
-    CityIcons.Street now = look.size() == 0 ? null : under(camera.pos, look.off());
+    CityIcons.Street now =
+        CityIcons.Street.nearest(IconRenderer.streets(), camera.pos)
+            .filter(s -> look.size() > 0)
+            .filter(s -> s.grounds().away(camera.pos.x, camera.pos.z) <= look.off())
+            .orElse(null);
     boolean high = now != null && now.isOver(camera.pos);
     double time = Util.getMillis() / 1000.0;
     if (now != on) since = time;
@@ -80,20 +84,6 @@ public final class GroundNameRenderer {
     above = high;
     reads = false;
     if (on != null) lay(frame, look, camera, time);
-  }
-
-  /** The street someone is on or over, or else the nearest that is near enough. */
-  private static CityIcons.Street under(Vec3 eye, double off) {
-    if (on != null && IconRenderer.streets().contains(on) && on.grounds().isOn(eye.x, eye.z)) return on;
-    CityIcons.Street best = null;
-    double nearest = off;
-    for (CityIcons.Street s : IconRenderer.streets()) {
-      double away = s.grounds().away(eye.x, eye.z);
-      if (away > nearest || best != null && away == nearest && s.width() >= best.width()) continue;
-      best = s;
-      nearest = away;
-    }
-    return best;
   }
 
   private static void lay(

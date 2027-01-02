@@ -22,6 +22,7 @@ import io.codecity.core.render.Grounds;
 import io.codecity.core.settings.SettingsLoader;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -230,6 +231,19 @@ public record CityIcons(
     /** The one on its card and in front of its name. */
     String icon() {
       return isMain() ? FileIcons.GEM : FileIcons.FOLDER;
+    }
+
+    /** The one someone is on or closest to, at any height. Where two meet it is the smaller one. */
+    static Optional<Street> nearest(List<Street> all, Vec3 at) {
+      return all.stream()
+          .min(
+              Comparator.comparingDouble((Street s) -> s.grounds.away(at.x, at.z))
+                  .thenComparingLong(s -> s.road().area()));
+    }
+
+    /** Whether someone is on its ground, at any height. */
+    boolean isOn(Vec3 at) {
+      return grounds.isOn(at.x, at.z);
     }
 
     /** How many blocks it is to the closest bit of its ground, up and down too. */

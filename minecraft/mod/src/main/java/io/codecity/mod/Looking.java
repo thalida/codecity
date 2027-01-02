@@ -117,9 +117,9 @@ final class Looking {
 
   /** The street whose ground someone points at, or null. Where two meet, it's the smaller one. */
   private static CityIcons.Street road(BlockPos at) {
-    return IconRenderer.streets().stream()
-        .filter(s -> s.grounds().isOn(at.getX(), at.getZ()))
-        .min(Comparator.comparingLong(s -> s.road().area()))
+    Vec3 there = Vec3.atBottomCenterOf(at);
+    return CityIcons.Street.nearest(IconRenderer.streets(), there)
+        .filter(s -> s.isOn(there))
         .orElse(null);
   }
 

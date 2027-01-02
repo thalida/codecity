@@ -216,7 +216,7 @@ public final class Landmarks {
     if (by == null || city == null || eye == null) return;
     boolean moved = face(city, eye);
     Set<String> on = new HashSet<>();
-    for (CityIcons.Street s : city.streets()) if (isOn(s, eye)) on.add(s.path());
+    for (CityIcons.Street s : city.streets()) if (s.isOn(eye.position())) on.add(s.path());
     moved |= !on.equals(under);
     under = on;
     if (!SettingsLoader.landmarks() || CityWorlds.isLobby(mc.level)) wanted = Set.of();
@@ -258,12 +258,12 @@ public final class Landmarks {
     CityIcons.Street seen = Looking.street();
     boolean flying = eye instanceof Player p && isAloft(p);
     double yaw = eye.getViewYRot(1);
-    if (flying && seen != null && seen.isOver(eye.getEyePosition(1)) && !isOn(seen, eye)
+    if (flying && seen != null && seen.isOver(eye.getEyePosition(1)) && !seen.isOn(eye.position())
         && seen.grounds().ahead(eye.getX(), eye.getZ(), yaw).isPresent()) return seen;
     CityIcons.Street first = null;
     double least = Double.POSITIVE_INFINITY;
     for (CityIcons.Street s : city.streets()) {
-      if (isOn(s, eye)) continue;
+      if (s.isOn(eye.position())) continue;
       double away =
           s.grounds().ahead(eye.getX(), eye.getZ(), yaw).orElse(Double.POSITIVE_INFINITY);
       if (away >= least) continue;
@@ -271,10 +271,6 @@ public final class Landmarks {
       least = away;
     }
     return first;
-  }
-
-  private static boolean isOn(CityIcons.Street s, Entity eye) {
-    return s.grounds().isOn(eye.getX(), eye.getZ());
   }
 
   /**
@@ -287,7 +283,7 @@ public final class Landmarks {
     Set<String> now = new HashSet<>();
     Optional<CityIcons.Street> main =
         city.streets().stream().filter(CityIcons.Street::isMain).findFirst();
-    if (main.isPresent() && isOn(main.get(), eye)) portal(by, city, main.get()).ifPresent(now::add);
+    if (main.isPresent() && main.get().isOn(eye.position())) portal(by, city, main.get()).ifPresent(now::add);
     else
       main.ifPresent(
           s -> {
@@ -300,7 +296,7 @@ public final class Landmarks {
     double reach = reach(city);
     BlockPos here = eye.blockPosition();
     city.streets().stream()
-        .filter(s -> !s.isMain() && !isOn(s, eye))
+        .filter(s -> !s.isMain() && !s.isOn(eye.position()))
         .sorted(
             Comparator.comparingDouble(
                 s ->
@@ -355,9 +351,8 @@ public final class Landmarks {
    * main street has the portal for that.
    */
   private static Optional<String> start(ClientPacketListener by, CityIcons city, Entity eye) {
-    return city.streets().stream()
-        .filter(s -> !s.isMain() && isOn(s, eye))
-        .min(Comparator.comparingLong(s -> s.road().area()))
+    return CityIcons.Street.nearest(city.streets(), eye.position())
+        .filter(s -> !s.isMain() && s.isOn(eye.position()))
         .map(
             s -> {
               String key = START + s.path();

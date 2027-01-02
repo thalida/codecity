@@ -96,18 +96,14 @@ Also: `SHOWN` for street names also turns off the lobby's name (`PlaceName.java:
 
 ### 9. Which street is this, and who wins
 
-| Where                             | Which street it says                                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `M:GroundNameRenderer.java:85`    | the one you are on, kept while you are on it, else the nearest, the narrower in a tie. The plaza counts |
-| `M:Landmarks.java:346` and `:281` | all you are on, the smallest first. The plaza counts                                                    |
-| `M:FileCard.java:178`             | the one pointed at, the smallest first. The plaza counts                                                |
-| `M:StreetNameRenderer.java:141`   | on its road, past the gate and not over it. The plaza does not count                                    |
-| `M:WildPlants.java:84`            | nearest to its untrimmed rectangle                                                                      |
-| `M:MapTravel.java:146-149`        | the first whose road holds the spot                                                                     |
+| Where                      | Which street it says                |
+| -------------------------- | ----------------------------------- |
+| `M:WildPlants.java:84`     | nearest to its untrimmed rectangle  |
+| `M:MapTravel.java:146-149` | the first whose road holds the spot |
 
-Apart from that, two places each decide who wins when several things are under the mouse: `M:FileCard.java:122-146` (a creature, the gem, then a tree, a building or a name) and `M:MapScreen.java:292-348` (a pin, then the nearest of building, tree and road).
+Apart from that, two places each decide who wins when several things are under the mouse: `M:Looking.java` (a creature, the gem, then a tree, a building or a name) and `M:MapScreen.java:292-348` (a pin, then the nearest of building, tree and road).
 
-**One piece.** `CityIcons.streetAt(x, z)` and `CityIcons.nearestStreet(x, y, z)` on the city you are in, used by all of them, with one answer to whether the plaza belongs to the main street. And one `Target` order (creature, gem, tree, name, building, road) in one place for the card and the map.
+**One piece.** One `Target` order (creature, gem, tree, name, building, road) in one place for the card and the map. Everyone in the game asks `CityIcons.Street.nearest` which street it is; the two above work on a plan, before there are any.
 
 ### 10. Ten ways for the editor to add its own city
 
