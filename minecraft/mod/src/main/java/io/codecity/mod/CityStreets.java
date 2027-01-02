@@ -233,10 +233,10 @@ final class CityStreets {
   }
 
   private void add(Piece p) {
-    BlockRect r = p.at.at();
-    for (int cx = r.minX() >> 4; cx <= (r.maxX() - 1) >> 4; cx++)
-      for (int cz = r.minZ() >> 4; cz <= (r.maxZ() - 1) >> 4; cz++)
-        chunks.computeIfAbsent(ChunkPos.pack(cx, cz), k -> new ArrayList<>()).add(p);
+    p.at.at()
+        .chunks(
+            (cx, cz) ->
+                chunks.computeIfAbsent(ChunkPos.pack(cx, cz), k -> new ArrayList<>()).add(p));
   }
 
   private Piece piece(StreetPlan p, Use use, Turned at, Packs packs) {

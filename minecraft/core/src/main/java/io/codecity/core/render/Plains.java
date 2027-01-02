@@ -75,17 +75,10 @@ public final class Plains {
    * @param built what the ground has to be level with
    */
   int height(int x, int z, double natural, Collection<BlockRect> built) {
-    double most = Math.max(0, away(x, z, built) - land.level) * land.slope;
+    double most = Math.max(0, BlockRect.away(built, x, z) - land.level) * land.slope;
     double own = Math.abs(natural);
     // It starts as steep as it may be and evens out, so it meets its own height without an edge.
     if (most >= 2 * own) return (int) Math.round(natural);
     return (int) Math.round(Math.signum(natural) * (most - most * most / (4 * own)));
-  }
-
-  /** How many blocks it is to the closest of these. */
-  double away(int x, int z, Collection<BlockRect> built) {
-    double near = Double.POSITIVE_INFINITY;
-    for (BlockRect r : built) near = Math.min(near, r.distance(x, z));
-    return near;
   }
 }

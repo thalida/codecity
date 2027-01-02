@@ -249,7 +249,7 @@ Drawing far things nearer so that the game shows them: `M:GemRenderer.java:104-1
 
 ### 33. Chunks under some ground
 
-`C:render/CityRenderer.java:224,199`, `C:render/Trees.java:43`, `M:CityStreets.java:252`, `M:CityPictures.java:58,72` all loop over the chunks of a rectangle. `BlockRect.chunks(use)`. The size of a chunk is a constant of its own in `CityRenderer:64`, `CityLand:28`, `WildPlants:50`, `Nearest:24`, and 20 ticks a second in `GemRenderer:48`, `StreetSounds:28`, `Allays:94`, where the game has `TICKS_PER_SECOND`.
+The size of a chunk is a constant of its own in `CityRenderer:64`, `CityLand:28`, `WildPlants:50`, `Nearest:24`, and 20 ticks a second in `GemRenderer:48`, `StreetSounds:28`, `Allays:94`, where the game has `TICKS_PER_SECOND`.
 
 ### 35. In the editor
 

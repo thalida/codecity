@@ -262,7 +262,7 @@ public final class Waters {
 
   private boolean isDry(int x, int z) {
     return island.out(x, z) >= look.away
-        && kept.stream().allMatch(r -> r.distance(x, z) >= look.away);
+        && BlockRect.away(kept, x, z) >= look.away;
   }
 
   /** Puts water in, unless the land here is too steep or taken, and says how much. */

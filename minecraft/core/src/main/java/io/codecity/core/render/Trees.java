@@ -39,10 +39,11 @@ public final class Trees {
   public Trees(List<CityTree> trees, TreeLook look) {
     this.look = look;
     for (CityTree t : trees) {
-      int out = reach(t, look);
-      for (int cx = (t.x() - out) >> 4; cx <= (t.x() + out) >> 4; cx++)
-        for (int cz = (t.z() - out) >> 4; cz <= (t.z() + out) >> 4; cz++)
-          chunks.computeIfAbsent(CityRenderer.key(cx, cz), k -> new ArrayList<>()).add(t);
+      new BlockRect(t.x(), t.z(), t.x() + 1, t.z() + 1)
+          .grow(reach(t, look))
+          .chunks(
+              (cx, cz) ->
+                  chunks.computeIfAbsent(CityRenderer.key(cx, cz), k -> new ArrayList<>()).add(t));
     }
   }
 

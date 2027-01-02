@@ -61,6 +61,24 @@ public record BlockRect(int minX, int minZ, int maxX, int maxZ) {
     return Math.sqrt(dx * dx + dz * dz);
   }
 
+  /** How many blocks it is to the closest of these, or endless without any. */
+  public static double away(Collection<BlockRect> all, int x, int z) {
+    double near = Double.POSITIVE_INFINITY;
+    for (BlockRect r : all) near = Math.min(near, r.distance(x, z));
+    return near;
+  }
+
+  /** What takes the two numbers of a chunk. */
+  public interface Chunks {
+    void at(int chunkX, int chunkZ);
+  }
+
+  /** Every chunk that some of it lies in, from west to east. */
+  public void chunks(Chunks use) {
+    for (int cx = minX >> 4; cx <= (maxX - 1) >> 4; cx++)
+      for (int cz = minZ >> 4; cz <= (maxZ - 1) >> 4; cz++) use.at(cx, cz);
+  }
+
   /**
    * What is left of a strip that something crosses, or that runs into it: the longer side.
    *

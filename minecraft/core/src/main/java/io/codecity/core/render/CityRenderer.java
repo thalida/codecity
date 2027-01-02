@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.IntBinaryOperator;
-import java.util.function.LongConsumer;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
@@ -101,10 +100,10 @@ public final class CityRenderer {
     this.island = land.island().shown() ? new Island(standing(look), land.island(), shape) : null;
 
     for (CityBuilding b : city.buildings()) {
-      forEachChunk(b.base().grow(halo), key -> contents(key).buildings.add(b));
+      b.base().grow(halo).chunks((cx, cz) -> contents(key(cx, cz)).buildings.add(b));
     }
     for (CityStreet s : city.streets()) {
-      forEachChunk(s.base().grow(halo), key -> contents(key).streets.add(s));
+      s.base().grow(halo).chunks((cx, cz) -> contents(key(cx, cz)).streets.add(s));
     }
   }
 
@@ -200,12 +199,12 @@ public final class CityRenderer {
   private Set<BlockRect> built(BlockRect chunk, int reach) {
     BlockRect around = chunk.grow(reach);
     Set<BlockRect> out = new HashSet<>(List.of(city.plaza()));
-    for (int cx = around.minX() >> 4; cx <= around.maxX() >> 4; cx++)
-      for (int cz = around.minZ() >> 4; cz <= around.maxZ() >> 4; cz++) {
-        Contents c = chunks.getOrDefault(key(cx, cz), NOTHING);
-        for (CityBuilding b : c.buildings) out.add(b.base().grow(halo));
-        for (CityStreet s : c.streets) out.add(s.base().grow(halo));
-      }
+    around.chunks(
+        (cx, cz) -> {
+          Contents c = chunks.getOrDefault(key(cx, cz), NOTHING);
+          for (CityBuilding b : c.buildings) out.add(b.base().grow(halo));
+          for (CityStreet s : c.streets) out.add(s.base().grow(halo));
+        });
     out.addAll(plains.land().kept());
     out.removeIf(r -> !r.overlaps(around));
     return out;
@@ -226,12 +225,6 @@ public final class CityRenderer {
 
   private Contents contents(long key) {
     return chunks.computeIfAbsent(key, k -> new Contents(new ArrayList<>(), new ArrayList<>()));
-  }
-
-  private static void forEachChunk(BlockRect r, LongConsumer use) {
-    for (int cx = r.minX() >> 4; cx <= (r.maxX() - 1) >> 4; cx++) {
-      for (int cz = r.minZ() >> 4; cz <= (r.maxZ() - 1) >> 4; cz++) use.accept(key(cx, cz));
-    }
   }
 
   static long key(int chunkX, int chunkZ) {
@@ -374,7 +367,7 @@ public final class CityRenderer {
       int z = chunk.minZ() + i / CHUNK;
       if (!Cover.MARSH.equals(top[i]) || wet.waters.pond(x, z) < cover.near()) continue;
       if (plains.shape().wave(PUDDLES, cover.clump(), x, z) < 0) continue;
-      if (plains.away(x, z, built) < offAll()) continue;
+      if (BlockRect.away(built, x, z) < offAll()) continue;
       if (island != null && island.inland(x, z) < offAll()) continue;
       if (wet.benches.stream().anyMatch(b -> b.seat().distance(x, z) <= Benches.NEAR))
         continue;

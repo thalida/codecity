@@ -73,9 +73,7 @@ record WildPlants(
       int z = corner.getZ() + random.nextInt(CHUNK);
       double chance = random.nextDouble();
       if (pond >= 0 && city.pond(x, z) > pond) continue;
-      double away = Double.POSITIVE_INFINITY;
-      for (BlockRect r : built) away = Math.min(away, r.distance(x, z));
-      if (away < edge) continue;
+      if (BlockRect.away(built, x, z) < edge) continue;
       double here = Drifts.at(kind, drift * look.drifts(), share, x, z);
       if (chance < here * fits(streets, look, x, z)) out.accept(new BlockPos(x, corner.getY(), z));
     }

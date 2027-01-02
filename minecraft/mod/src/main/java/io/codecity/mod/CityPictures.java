@@ -56,27 +56,25 @@ public final class CityPictures {
 
   /** Hangs these on what stands there now, in place of any others in those chunks. */
   public static void show(ServerLevel world, BlockRect on, List<Of> pictures) {
-    for (int x = chunk(on.minX()); x <= chunk(on.maxX() - 1); x++)
-      for (int z = chunk(on.minZ()); z <= chunk(on.maxZ() - 1); z++) {
-        int cx = x;
-        int cz = z;
-        var here =
-            pictures.stream()
-                .filter(p -> chunk(p.place.at().getX()) == cx && chunk(p.place.at().getZ()) == cz)
-                .toList();
-        world.getChunk(x, z).setAttached(TYPE, here.isEmpty() ? null : here);
-      }
+    on.chunks(
+        (cx, cz) -> {
+          var here =
+              pictures.stream()
+                  .filter(p -> chunk(p.place.at().getX()) == cx && chunk(p.place.at().getZ()) == cz)
+                  .toList();
+          world.getChunk(cx, cz).setAttached(TYPE, here.isEmpty() ? null : here);
+        });
   }
 
   /** What hangs on a file's building, as far as the player's game has it. */
   static List<Hung> of(Level level, BlockRect base, String path) {
     List<Hung> out = new ArrayList<>();
-    for (int x = chunk(base.minX()); x <= chunk(base.maxX() - 1); x++)
-      for (int z = chunk(base.minZ()); z <= chunk(base.maxZ() - 1); z++) {
-        if (!level.getChunkSource().hasChunk(x, z)) continue;
-        for (Of p : level.getChunk(x, z).getAttachedOrElse(TYPE, List.of()))
-          if (p.path.equals(path)) out.add(p.place);
-      }
+    base.chunks(
+        (cx, cz) -> {
+          if (!level.getChunkSource().hasChunk(cx, cz)) return;
+          for (Of p : level.getChunk(cx, cz).getAttachedOrElse(TYPE, List.of()))
+            if (p.path.equals(path)) out.add(p.place);
+        });
     return out;
   }
 

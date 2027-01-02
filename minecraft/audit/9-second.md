@@ -18,8 +18,7 @@ No findings: only how the layout looks up what is in the way, and rounding (EPS)
 11. **Contradicts CITY.md** `core/render/Plains.java:80-82` The land starts at the full slope and then evens out with a bend of its own, so it takes twice as far to reach its own height. CITY.md on that branch: 'rises or falls one block in four until it is at its own height'. You see one in four only at the start, one in eight on average. (The CITY.md of the main tree only says 'one gentle slope'.) -> one wording
 12. **Scenery or behavior rule** `core/render/Plains.java:78-82` That easing is a curve beside the one formula (Scale). -> Amount, or call it scenery
 13. **Decided twice** `core/render/Plains.java:26, 81` How far the slope reaches is worked out twice, as 2 x height / slope in reach() and as most >= 2 x own in height(). Change one and there is a step in the land at the edge of a chunk. -> one function
-14. **Decided twice** `core/render/Plains.java:86-90` The distance to the nearest thing built is the same loop as in WildPlants.java:75-76. -> Place: one 'how far from anything built'
-15. **Scenery or behavior rule** `core/render/Plains.java:12, 78` A level border of LEVEL blocks (2, in the lobby 1) lies around everything built before the slope starts. CITY.md says only 'level by streets and buildings', not that it goes past them. -> say so on CITY.md
+14. **Scenery or behavior rule** `core/render/Plains.java:12, 78` A level border of LEVEL blocks (2, in the lobby 1) lies around everything built before the slope starts. CITY.md says only 'level by streets and buildings', not that it goes past them. -> say so on CITY.md
 
 ## core/render/Shortened.java
 
