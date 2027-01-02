@@ -101,9 +101,7 @@ Also: `SHOWN` for street names also turns off the lobby's name (`PlaceName.java:
 | `M:WildPlants.java:84`     | nearest to its untrimmed rectangle  |
 | `M:MapTravel.java:146-149` | the first whose road holds the spot |
 
-Apart from that, two places each decide who wins when several things are under the mouse: `M:Looking.java` (a creature, the gem, then a tree, a building or a name) and `M:MapScreen.java:292-348` (a pin, then the nearest of building, tree and road).
-
-**One piece.** One `Target` order (creature, gem, tree, name, building, road) in one place for the card and the map. Everyone in the game asks `CityIcons.Street.nearest` which street it is; the two above work on a plan, before there are any.
+Everyone in the game asks `CityIcons.Street.nearest`; the two above work on a plan, before there are any. What you point at is found in `M:Looking.java` and under the mouse in `M:MapScreen.java`, in the same order.
 
 ### 10. Ten ways for the editor to add its own city
 
