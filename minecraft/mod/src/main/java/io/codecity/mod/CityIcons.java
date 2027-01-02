@@ -33,6 +33,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
@@ -246,9 +247,10 @@ public record CityIcons(
       return grounds.isOn(at.x, at.z);
     }
 
-    /** How many blocks it is to the closest bit of its ground, up and down too. */
+    /** How many blocks it is to someone standing on the closest bit of it, up and down too. */
     double away(Vec3 from) {
-      return Math.hypot(grounds.away(from.x, from.z), from.y - ground);
+      double off = Math.abs(from.y - ground) - Player.DEFAULT_EYE_HEIGHT;
+      return Math.hypot(grounds.away(from.x, from.z), Math.max(0, off));
     }
 
     /** How much someone here is on it, from 0 as far off as its air reaches to 1. */

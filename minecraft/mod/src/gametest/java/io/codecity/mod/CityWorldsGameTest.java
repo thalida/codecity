@@ -45,6 +45,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -435,10 +436,14 @@ public class CityWorldsGameTest {
       helper.assertTrue(
           sent.streets().stream().anyMatch(o -> o.name().equals(s.out())),
           "Doesn't come out on a street: " + s);
+      // Everything of it for whoever stands there, not for their feet alone.
       for (BlockRect r : s.grounds().parts())
-        helper.assertValueEqual(
-            s.near(new Vec3((r.minX() + r.maxX()) / 2.0, s.ground(), (r.minZ() + r.maxZ()) / 2.0)),
-            1.0, "how much its middle is on " + s);
+        for (double up : new double[] {0, Player.DEFAULT_EYE_HEIGHT})
+          helper.assertValueEqual(
+              s.near(
+                  new Vec3(
+                      (r.minX() + r.maxX()) / 2.0, s.ground() + up, (r.minZ() + r.maxZ()) / 2.0)),
+              1.0, "how much someone in its middle is on " + s);
     }
     ByteBuf wire = Unpooled.buffer();
     CityIcons.CODEC.encode(wire, sent);
