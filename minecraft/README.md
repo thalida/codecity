@@ -24,7 +24,7 @@ just mc-look owner/repo roads # only a new and an old street of every width
 just mc-look owner/repo small # every small building of every era side by side
 just mc-look owner/repo houses # the same for bigger ones
 just mc-look owner/repo text # only the card, a door's name and the name on the road, on a real screen's size
-just mc-look owner/repo gates-0 # only the first era's gates by day, four of each width at three ages
+just mc-look owner/repo gates-0 # only the first era's gates by day, four of each width, new, worn and old
 just mc-look owner/repo life # only the air of a street in every style, and fog on worn ones
 just mc-look owner/repo speed # only how long a picture takes; speed-parts also without each part
 just mc-look owner/repo drag # only how long a picture takes while the big map is dragged
@@ -107,10 +107,11 @@ They are in `mod/src/main/resources/data/codecity`: a pack's labels and palettes
 in `codecity/pack/<pack>.json`, its buildings in `structure/<pack>/`. Change them
 with `just mc-editor`, which opens a world where every building stands as real
 blocks. Save writes the changed ones back; anything unsaved is kept for next
-time. [BUILD-SYSTEM.md](BUILD-SYSTEM.md) says how a pack works, and
+time. [studio/README.md](studio/README.md) says how a pack works,
+[CITY.md](CITY.md) what the city shows, and
 [MINECRAFT-FEATURES.md](MINECRAFT-FEATURES.md) what the game offers that the mod could still use.
-[SYSTEM.md](SYSTEM.md) is the plan for making it all one system.
-[AUDIT.md](AUDIT.md) lists every fixed number and rule there is. Add new ones to it, or better, make them a setting.
+[SYSTEM.md](SYSTEM.md) says how it is all one system.
+[audit/](audit/) lists what the code still decides outside that system.
 
 The packs were drawn by the scripts in [studio/](studio/README.md),
 which also check every size and take pictures in the real game.
@@ -130,12 +131,11 @@ joins in by having a place, and one without isn't used. A file only ever gets mo
 building never goes back a style. CodeCity counts them, and keeps the count when a file
 is moved.
 
-**How worn a building is** goes by how long nobody touched its file. There is no number it waits for:
-any wear at all shows, also a fraction of a percent, though the card says Fresh until **A little worn from** (10%, about 11 weeks). At first that is one dim window or a small faded patch. It grows slowly at first (**Wear starts slowly**), so
-most of it comes late. Each block goes from new to worn to gone, and **How ruined a full ruin is** says how much falls in all. Damp places are first (`Exposed`): under windows and ledges, along the ground and along the edges of roads. The percent itself goes fast at first and ever slower (`Aging`): half
-after the half-life of 2 years, and all the way after **Years to a full ruin**. An edit repairs part of that,
-the first the most, until **Edits to fix a ruin** in a row make even a ruin new. The edit that takes a file to a new era builds it anew, and it wears from
-that day on. `Wear` works it out from the last day of work in each of those weeks.
+**How worn a building is** goes by how long nobody touched its file, as much every year, until it is a full ruin after **Years to a
+full ruin** (`Aging`). Everything that wears reads that one number. Each block goes from new to worn to gone. Nothing falls before something
+counts as **Worn**, and **How ruined a full ruin is** says how much does by the end. Roofs and damp places are first (`Exposed`).
+An edit repairs part of it, the first the most, until **Edits to fix a ruin** in a row make even a ruin new. The edit that takes a file
+to a new era builds it anew, and it wears from that day on. `Wear` works it out from the last day of work in each of those weeks.
 
 **Eras blend at their ends.** Each palette has a **Part of the era**, from 100 (files that
 just got there) to 0 (files about to get to the next). The packs here have an Early and a

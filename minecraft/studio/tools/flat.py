@@ -159,7 +159,7 @@ def load(name):
     blocks = {tuple(b["pos"]): names[b["state"]] for b in d["blocks"]}
     for e in d["entities"]:
         label = e["nbt"]["data"]["codecity"].get("label")
-        new = rows.get(label, {}).get("0")
+        new = rows.get(label, {}).get("new")
         if new:
             most = max(new, key=lambda c: c["percent"])["block"].split("[")[0]
             blocks[tuple(e["blockPos"])] = "air" if most.endswith("_sign") else most.replace("wall color", "cyan_concrete")

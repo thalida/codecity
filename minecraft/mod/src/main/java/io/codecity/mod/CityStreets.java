@@ -405,6 +405,7 @@ final class CityStreets {
                 })
             .sorted(Comparator.comparingInt(Stands::near))
             .toList();
+    List<Stands> lamps = new ArrayList<>();
     for (Stands s : all) {
       // The arch stays whatever is beside it, but the curb still opens for a door.
       boolean edge = s.blocks.stream().allMatch(b -> curb(laid.blocks().get(b)));
@@ -424,12 +425,21 @@ final class CityStreets {
       boolean lies = s.blocks.size() == 1;
       // Things across the road from each other are as far along it, and stay a pair.
       boolean close =
-          isRoad(p.use) && !lies && s.near != last && s.near - last < look.lampRoom();
+          isRoad(p.use) && !lies && s.near != last && s.near - last < look.apart();
       if (close || isRoad(p.use) && narrows(p, laid.blocks(), s.blocks) || s.blocks.stream()
               .anyMatch(b -> stops(laid.blocks().get(b)) && inTheWay(p, p.at.place(b)))) {
         gone.addAll(s.blocks);
-      } else if (!lies) last = s.near;
+      } else if (!lies) {
+        last = s.near;
+        lamps.add(s);
+      }
     }
+    int busy = (int) Math.round(look.busy() * (p.ground.deep() - entrance));
+    // On a calmer street than it is drawn for, every so many of them are left out.
+    if (isRoad(p.use))
+      for (int i = 0; i < lamps.size() && lamps.size() > busy; i++)
+        if ((i + 1) * busy / lamps.size() == i * busy / lamps.size())
+          gone.addAll(lamps.get(i).blocks);
     Map<BlockPos, BlockState> blocks = laid.blocks();
     if (isRoad(p.use)) {
       mend(blocks, gone, p);
@@ -451,7 +461,7 @@ final class CityStreets {
           if (state.isAir() && to.getY() < CityBuildings.STREET) return;
           put(up ? out.stands : out.ground, to, state.rotate(p.at.turn()));
         });
-    if (isRoad(p.use)) things(p, blocks, entrance, out.stands);
+    if (isRoad(p.use)) things(p, blocks, entrance, busy - lamps.size(), out.stands);
     return out;
   }
 
@@ -513,49 +523,59 @@ final class CityStreets {
     return s != null && stops(s) && BuildingPack.low(s);
   }
 
-  /** Stands things along both sides, clear of doors, lamps and other streets, with room to walk. */
+  /** Something may start here, this far along a street and on one of its sides. */
+  private record Start(int along, boolean left, long seed) {}
+
+  /**
+   * Stands things along both sides until the street is as busy as asked, clear of doors, lamps and
+   * other streets, with room to walk. Every spot gets its turn, in an order that never changes.
+   */
   private void things(
-      Piece p, Map<BlockPos, BlockState> road, int entrance, Map<Long, List<Spot>> out) {
-    int room = look.thingsRoom();
-    int beside = look.thingsBeside();
+      Piece p, Map<BlockPos, BlockState> road, int entrance, int many, Map<Long, List<Spot>> out) {
     int inner = p.ground.wide() - 2;
-    int length = p.ground.deep() - Math.max(entrance, look.entranceRoom());
-    if (room <= 0) return;
+    int apart = look.apart();
+    int length = p.ground.deep() - entrance - apart;
+    if (many <= 0 || length <= 0) return;
     Set<BlockPos> taken = new HashSet<>();
     road.forEach(
         (at, s) -> {
           if (at.getY() >= 0 && stops(s) && !curb(s)) taken.add(at.atY(0));
         });
-    for (int slot = 0; slot < length / room; slot++)
-      for (int go = 0; go < look.thingsTries(); go++) {
-        long seed = CityBuildings.number(path(p.street) + "/" + slot + "/" + go);
-        String name = p.pack().thing(look.thingDeep(inner), seed).orElse(null);
-        if (name == null) return;
-        Vec3i size = p.pack().buildings().get(name).size();
-        boolean left = Palette.part(seed, 2) < 0.5;
-        int x = left ? 1 : 1 + inner - size.getZ();
-        int z = slot * room + (int) (Palette.part(seed, 3) * room);
-        if (z + size.getX() > length) continue;
-        Predicate<BlockPos> full =
-            at -> taken.contains(at) || road.containsKey(at.below()) && inTheWay(p, p.at.place(at));
-        if (BlockPos.betweenClosedStream(
-                x - 1, 0, z - beside, x + size.getZ(), 0, z + size.getX() - 1 + beside)
-            .anyMatch(full)) continue;
-        Turned at = p.at.part(x, z, size.getZ(), size.getX()).from(left);
-        Ground ground = new Ground(size.getX(), size.getZ(), p.ground.age(), seed);
-        p.pack()
-            .lay(name, ground, p.drawing.palette, builder)
-            .blocks()
-            .forEach(
-                (from, state) -> {
-                  BlockPos to = at.place(from).above(CityBuildings.STREET);
-                  if (!state.isAir()) put(out, to, state.rotate(at.turn()));
-                });
-        level(p, road, x, z, size, out);
-        BlockPos.betweenClosed(x, 0, z, x + size.getZ() - 1, 0, z + size.getX() - 1)
-            .forEach(b -> taken.add(b.immutable()));
-        break;
-      }
+    Predicate<BlockPos> full =
+        at -> taken.contains(at) || road.containsKey(at.below()) && inTheWay(p, p.at.place(at));
+    List<Start> starts = new ArrayList<>();
+    for (int z = 0; z < length; z++)
+      for (boolean left : new boolean[] {true, false})
+        starts.add(
+            new Start(z, left, CityBuildings.number(path(p.street) + "/" + z + "/" + left)));
+    starts.sort(Comparator.comparingDouble(s -> Palette.part(s.seed, 2)));
+    int stands = 0;
+    for (Start s : starts) {
+      if (stands == many) return;
+      String name = p.pack().thing(look.thingDeep(inner), s.seed).orElse(null);
+      if (name == null) return;
+      Vec3i size = p.pack().buildings().get(name).size();
+      int x = s.left ? 1 : 1 + inner - size.getZ();
+      int z = s.along;
+      if (z + size.getX() > length) continue;
+      if (BlockPos.betweenClosedStream(
+              x - 1, 0, z - apart, x + size.getZ(), 0, z + size.getX() - 1 + apart)
+          .anyMatch(full)) continue;
+      Turned at = p.at.part(x, z, size.getZ(), size.getX()).from(s.left);
+      Ground ground = new Ground(size.getX(), size.getZ(), p.ground.age(), s.seed);
+      p.pack()
+          .lay(name, ground, p.drawing.palette, builder)
+          .blocks()
+          .forEach(
+              (from, state) -> {
+                BlockPos to = at.place(from).above(CityBuildings.STREET);
+                if (!state.isAir()) put(out, to, state.rotate(at.turn()));
+              });
+      level(p, road, x, z, size, out);
+      BlockPos.betweenClosed(x, 0, z, x + size.getZ() - 1, 0, z + size.getX() - 1)
+          .forEach(b -> taken.add(b.immutable()));
+      stands++;
+    }
   }
 
   /** Fills the holes in the paving under something that stands there. */

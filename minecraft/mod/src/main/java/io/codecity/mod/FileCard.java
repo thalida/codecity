@@ -526,7 +526,7 @@ public final class FileCard {
     if (look.isSnowy(tree)) kind = "Snowy " + kind.toLowerCase(Locale.ENGLISH);
     String month =
         Month.of((int) tree.when() % 12 + 1).getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-    int canopy = (int) (look.share(tree.grown(), tree.width()) * (CANOPY.size() - 0.01));
+    int canopy = (int) (look.share(tree.width()) * (CANOPY.size() - 0.01));
     int at = (int) (tree.grown() * (GROWTH.size() - 1));
     int first = SettingsLoader.fileCardYoung();
     int last = SettingsLoader.fileCardGrown();

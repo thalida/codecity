@@ -13,7 +13,6 @@ import java.util.List;
  * @param aging how buildings wear, which trees grow along with
  * @param narrow how wide the leaves of a small commit get
  * @param wide how wide those of the biggest one get
- * @param youngWidth how much of that width one from today has, from 0 to 1
  * @param clear how far leaves stay off anything built, as a share of the city's longer side
  * @param hug how much trees would rather be along any street than right by their own
  * @param apart room between trees of different folders, where 1 is leaves that touch
@@ -31,7 +30,7 @@ import java.util.List;
  */
 public record TreeLook(
     boolean shown, double low, double high, Aging aging,
-    double narrow, double wide, double youngWidth, double clear, double hug, double apart, double together,
+    double narrow, double wide, double clear, double hug, double apart, double together,
     double blend, List<List<String>> woods, List<String> months, TreeForm young, List<TreeForm> old,
     double vary, int oldGrove,
     List<String> litters, double litterAmount, double litterReach) {
@@ -46,14 +45,13 @@ public record TreeLook(
   }
 
   /** @param share how big its commit is, from 0 to 1 */
-  public double width(double grown, double share) {
-    return (narrow + (wide - narrow) * share) * (youngWidth + (1 - youngWidth) * grown);
+  public double width(double share) {
+    return narrow + (wide - narrow) * share;
   }
 
   /** How big the commit of a tree this wide is, from 0 to 1. */
-  public double share(double grown, double width) {
-    double full = width / (youngWidth + (1 - youngWidth) * grown);
-    return wide == narrow ? 0.5 : Math.clamp((full - narrow) / (wide - narrow), 0, 1);
+  public double share(double width) {
+    return wide == narrow ? 0.5 : Math.clamp((width - narrow) / (wide - narrow), 0, 1);
   }
 
   /** The shape of one tree, which is like its season's in its own way. */

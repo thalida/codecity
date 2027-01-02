@@ -7,10 +7,12 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockGrid;
+import io.codecity.core.render.CityMap;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.StreetLook;
+import io.codecity.core.settings.WorldSettings;
 import io.codecity.mod.pack.AirNames;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
@@ -48,6 +50,33 @@ public class CityBuildingsGameTest {
   private static final int TALLEST = 32;
   /** Deeper than what closes a street. */
   private static final int END = 6;
+
+  /** Two files as old as each other, three as long, and three commits as big. */
+  private static final String TIES =
+      """
+      {"tree": {"name": "root", "type": "directory", "path": "root", "children_count": 4,
+        "descendants_count": 4, "children": [%s, %s, %s, %s]},
+       "commits": [%s, %s, %s]}
+      """
+          .formatted(
+              file("a-new", 1, 2020, 2023), file("b-old", 9, 2020, 2021),
+              file("d-new", 9, 2022, 2023), file("c-new", 9, 2022, 2023),
+              commit("a", 2021), commit("c", 2023), commit("b", 2023));
+
+  private static String file(String name, int lines, int created, int edited) {
+    return """
+        {"name": "%1$s.txt", "type": "file", "path": "root/%1$s.txt", "extension": ".txt",
+         "size": %2$d, "lines": %2$d, "created": "%3$d-01-01T00:00:00Z",
+         "modified": "%4$d-01-01T00:00:00Z"}"""
+        .formatted(name, lines, created, edited);
+  }
+
+  private static String commit(String subject, int year) {
+    return """
+        {"sha": "%1$s", "date": "%2$d-01-01T00:00:00Z", "files": 3, "subject": "%1$s",
+         "authors": ["Someone"]}"""
+        .formatted(subject, year);
+  }
 
   private static Packs packs(GameTestHelper t) {
     return Packs.read(
@@ -374,6 +403,79 @@ public class CityBuildingsGameTest {
       }
     }
     t.assertTrue(rows > 0, "no streets");
+    t.succeed();
+  }
+
+  /** Bushes grow in the road and posts mark each door, however busy a street is. */
+  @GameTest
+  public void aStreetIsAsBusyAsAsked(GameTestHelper t) {
+    City city = TestCities.build("whole", "weighted-200");
+    Packs packs = packs(t);
+    var gates = CityStreets.gates(city, packs);
+    int last = 0;
+    for (int busy : new int[] {0, 5, 18, 50}) {
+      var laid = streets(t, city, packs, busy);
+      int stands = 0;
+      for (StreetPlan p : StreetPlan.of(city)) {
+        Turned road = new Turned(p.road(), p.entrance());
+        int gate = new Turned(gates.get(p.street().path()), p.entrance()).deep();
+        for (int z = END; z < road.deep() - gate; z++)
+          for (int x = 0; x < road.wide(); x++) {
+            var state = laid.get(road.place(new BlockPos(x, CityBuildings.STREET, z)));
+            if (!CityStreets.stops(state) || BuildingPack.low(state)) continue;
+            stands++;
+            boolean curb = x == 0 || x == road.wide() - 1;
+            t.assertTrue(
+                busy > 0 || curb || state.is(Blocks.AZALEA), state + " on an empty street");
+          }
+      }
+      t.assertTrue(stands > last, "Nothing more at " + busy + ": " + stands + " after " + last);
+      last = stands;
+    }
+    t.succeed();
+  }
+
+  /** What is on the streets of a city when its settings ask for them to be this busy. */
+  private static Map<BlockPos, BlockState> streets(
+      GameTestHelper t, City city, Packs packs, int busy) {
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    WorldSettings settings = WorldSettings.shipped();
+    settings.set(new WorldSettings.Field("STREET_LOOK", "BUSY"), busy);
+    Map<BlockPos, BlockState> laid = new HashMap<>();
+    try {
+      settings.use();
+      CityDrawing.of(city, packs, new Builder(blocks), t.getLevel().registryAccess())
+          .streets().all().forEach(s -> laid.put(s.at(), s.state()));
+    } finally {
+      WorldSettings.shipped().use();
+    }
+    return laid;
+  }
+
+  /** The old go to what was left alone the longest, all others to what was edited last. */
+  @GameTest
+  public void whoeverWasLeftAloneOrEditedLastWinsATie(GameTestHelper t) {
+    City city = TestCities.read("ties", TIES);
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    var drawing =
+        CityDrawing.of(city, packs(t), new Builder(blocks), t.getLevel().registryAccess());
+    Map<CityIcons.Kind, String> found = new TreeMap<>();
+    for (CityIcons.Find f : Discoveries.of(drawing)) {
+      city.buildings().stream()
+          .filter(b -> b.base().equals(f.at())).forEach(b -> found.put(f.kind(), b.path()));
+      city.trees().stream()
+          .filter(c -> CityMap.Tree.crown(c).equals(f.at()))
+          .forEach(c -> found.put(f.kind(), c.commit().subject()));
+    }
+    var wanted =
+        Map.of(
+            CityIcons.Kind.OLDEST, "root/b-old.txt", CityIcons.Kind.LONGEST, "root/c-new.txt",
+            CityIcons.Kind.BIGGEST_FILE, "root/c-new.txt",
+            CityIcons.Kind.LATEST, "root/a-new.txt", CityIcons.Kind.FIRST_COMMIT, "a",
+            CityIcons.Kind.LAST_COMMIT, "b", CityIcons.Kind.BIGGEST_COMMIT, "b");
+    wanted.forEach(
+        (kind, name) ->
+            t.assertTrue(name.equals(found.get(kind)), kind + " went to " + found.get(kind)));
     t.succeed();
   }
 

@@ -198,15 +198,11 @@ class ForestTest {
   void oldCommitsAreTallAndBigOnesWide() {
     Manifest m = repo(200, 4, List.of(""));
     List<CityTree> trees = Forest.plant(CityFactoryTest.city("weighted-200"), m, LOOK);
-    CityTree oldest = trees.getFirst();
-    CityTree newest = trees.getLast();
-    assertTrue(oldest.height() > 1.5 * newest.height());
-    List<CityTree> day =
-        trees.stream().sorted((a, b) -> a.commit().files() - b.commit().files()).toList();
-    for (CityTree a : day)
-      for (CityTree b : day)
-        if (a.grown() == b.grown() && a.commit().files() > b.commit().files())
-          assertTrue(a.width() > b.width());
+    for (CityTree a : trees)
+      for (CityTree b : trees) {
+        if (a.grown() > b.grown()) assertTrue(a.height() > b.height());
+        if (a.commit().files() > b.commit().files()) assertTrue(a.width() > b.width());
+      }
   }
 
   @Test

@@ -70,10 +70,7 @@ class WearTest {
     PackDraft pack = PackDraft.read(Files.readString(file));
     for (String name : pack.palettes())
       for (String color : PackDraft.FILE_COLORS) {
-        // Half of all it ever shows, which comes later than half its age.
-        double at = 50;
-        while (WearWords.shows(at) < 50) at++;
-        Palette half = new Palette(pack, name, color, at);
+        Palette half = new Palette(pack, name, color, 50);
         int fresh = 0;
         for (int i = 0; i < SIDE * SIDE * SIDE; i++) {
           String now =
@@ -107,19 +104,22 @@ class WearTest {
     }
   }
 
-  /** Each word looks clearly different from the one before, and hardly anything shows early on. */
+  /** Each word looks clearly different from the one before, and it starts where it is damp. */
   @ParameterizedTest
   @MethodSource("packs")
-  void wearStartsSlowlyAndWhereItIsDamp(Path file) throws IOException {
+  void wearStartsWhereItIsDamp(Path file) throws IOException {
     PackDraft pack = PackDraft.read(Files.readString(file));
     String name = pack.palettes().getFirst();
-    double little = WearWords.WORN.from() - 1;
-    assertTrue(worn(pack, name, 5, true) < 0.03);
-    assertTrue(worn(pack, name, little, false) < 0.03, "Dry walls already look worn");
-    assertTrue(worn(pack, name, little, true) > 0.2, "Damp walls don't look worn yet");
-    double worn = worn(pack, name, WearWords.OLD.from() - 1, false);
-    assertTrue(worn > 0.2 && worn < 0.5, "Worn: " + worn);
-    assertTrue(worn(pack, name, 100, false) > 0.85);
+    double before = 0;
+    for (double age : List.of(WearWords.LIGHT.from(), WearWords.WORN.from(), WearWords.OLD.from(), 100.0)) {
+      double dry = worn(pack, name, age, false);
+      double damp = worn(pack, name, age, true);
+      assertTrue(damp >= dry, age + ": dry " + dry + ", damp " + damp);
+      assertTrue((dry + damp) / 2 > before + 0.1, age + " looks like the one before");
+      before = (dry + damp) / 2;
+    }
+    assertTrue(worn(pack, name, WearWords.LIGHT.from(), false) < 0.05, "Dry walls look worn at once");
+    assertTrue(before > 0.99);
   }
 
   /** Whatever got worn stays worn, and a hole never fills in again. */

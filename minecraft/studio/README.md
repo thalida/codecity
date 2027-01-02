@@ -1,8 +1,8 @@
 # The pack studio
 
 Tools for drawing building packs, checking them, and looking at them in the real
-game. None of it ships with the mod. [BUILD-SYSTEM.md](../BUILD-SYSTEM.md) says
-what a good pack needs; this says how to run things.
+game. None of it ships with the mod. [CITY.md](../CITY.md) says what
+every style keeps to; this says how to draw one and how to run things.
 
 You need JDK 25, Python 3 and ffmpeg. Everything the tools write goes in
 `studio/build`, which git ignores.
@@ -24,6 +24,41 @@ The check looks for blocks that touch nothing, a building
 with no door, and sizes that no building fits. It can't say whether a building
 looks good. Check one pack at a time: two at once trip over each other.
 
+## How a pack works
+
+- **A building** is drawn in real blocks, as one piece. Marks say which columns, rows and floors may repeat, or be left out.
+  Marked parts right next to each other are versions of one another and get mixed. Parts marked apart grow together.
+- **To pick one**, the mod takes the buildings that can have the file's floors and fill its plot, by their `frequency`. 0 is
+  never. Every size a file can have needs at least one.
+- **A label** says a block may change. **A palette** says what it is made of when `new`, when `worn`, and what is left when it is
+  `gone`. Without worn blocks it never looks worn, and without gone ones it never falls, as with what holds a building up.
+  `all` is for lights: none of it is left on a ruin. What comes with age is air when new. **The mod says when**, never the pack.
+- A block keeps its form: stairs stay stairs. Give stairs, slabs and walls a label of their own if a mix has blocks without them.
+- `patch` says how many blocks change together: 1 is each alone, 0 is the whole building.
+- `wall color` and `window` are filled in by the file's color, so every building needs some of both.
+- **Streets** are drawn the same way, with the front to the south. Their front is the gate, and only what is before it
+  repeats. `r.up` marks the rows of a gate's legs it can go without.
+- **A billboard** is drawn standing up. The picture goes on the blocks labeled `picture`, which need a column and a row that
+  repeat alone.
+
+## Drawing a good one
+
+For every building in every style. Ask it about the building's own era, next to real builds of it, on full-size pictures of
+all sides, new, worn and ruined, in every palette and a few file colors.
+
+- [ ] **Shape:** one that era would build at this size, good without color or detail. Compare rough shapes first. No other
+      building has the same one, and it isn't a barn or a silo by accident.
+- [ ] **Roof:** that era's kind, with a character of its own and finished edges.
+- [ ] **Windows:** that era's, lined up, with some wall left plain.
+- [ ] **Depth and base:** walls step in and out, what sticks out is held up, and it meets the ground like that era did.
+- [ ] **Door and stairs:** you find the door at once. Every stair leads somewhere, and every rail guards somewhere to stand.
+- [ ] **Colors:** big trim and roofs stay neutral, or they clash with some walls. Strong color is for small accents. A worn
+      block stays close to the new one's color, and a wall only wears into its own hue.
+- [ ] **Repeats:** repeat a whole bay with its pier. Every roof step and canopy is wholly inside or outside what repeats.
+- [ ] **An everyday building:** stand four side by side. A city repeats them all.
+- [ ] **Real blocks,** placed as the game allows, and every name one the game has.
+- [ ] **A mast, post or chain** has a core that never falls, or all above it goes with one gap.
+
 ## Windows
 
 `tools/write.py` makes all glass the file's color, puts a white glowing
@@ -31,18 +66,18 @@ block right behind it, and fills everything else inside with black, the same way
 style. That block turns gray and then black as the file ages. It also adds
 cobwebs, moss and creeping bushes for old age. Its labels are
 `window light`, `cobweb`,
-`creeping bush`, `bush tips`, and a `mossy` twin of each label that moss grows on. Each palette says which blocks are behind the glass and how many
-cobwebs there are at each age, and the editor can change them. A label can have its own patch size there too: 1
+`creeping bush`, `bush tips`, and a `mossy` twin of each label that moss grows on. Each palette says which blocks those are, and the editor can change them. How much
+overgrowth a building gets is in `styles/shared/ruins.py`, the same for every style. A label can have its own patch size there too: 1
 lets every light fade on its own.
 
 Which light is brightest depends on the glass in front of it, so each file color has its own row
-under `lights` in a palette, and `LIT` in `tools/write.py` says which froglight goes with which. A color
+under `lights` in a palette, and `LIT` in `styles/shared/ruins.py` says which froglight goes with which. A color
 without a row uses the `window light` label's blocks.
 
 ## New streets
 
 A street that was just worked on has whole paving with nothing lying on it. `swept` in
-`tools/write.py` takes mud, gravel, moss and leaves out of every road label at age 0, so they only
+`tools/write.py` takes mud, gravel, moss and leaves out of what every road is made of when new, so they only
 come with wear, and a new street never looks older than its card says.
 
 ## Sparkles
@@ -83,7 +118,7 @@ Each style's `boards.py` draws the frames pictures hang in, with `billboard` fro
 ```sh
 just mc-pack-flat build/flat.png neon/plant victorian/avenue
 just mc-pack-corner build/corner.png neon/pod neon/blade
-just mc-pack-roads build/roads.png deco neon:Early # every road from above, new to very worn, and how busy it is
+just mc-pack-roads build/roads.png deco neon:Early # every road from above, new and all worn, and how busy it is
 ```
 
 This draws shipped drawings as flat pictures in seconds: all four sides of a building,

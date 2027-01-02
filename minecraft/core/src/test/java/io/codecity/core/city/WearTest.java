@@ -35,7 +35,7 @@ class WearTest {
   }
 
   private PaletteSettings settings(double fixes) {
-    return new PaletteSettings(new Aging(2 * YEAR, 10 * YEAR, fixes), Map.of(), Map.of());
+    return new PaletteSettings(new Aging(10 * YEAR, fixes), Map.of(), Map.of());
   }
 
   @Test
@@ -49,7 +49,6 @@ class WearTest {
   void wearStartsWhileTheWordIsStillFresh() {
     double soon = wear(4, 1);
     assertTrue(0 < soon && soon < 1, "After a day: " + soon);
-    assertTrue(WearWords.shows(soon) > 0);
     assertEquals(WearWords.FRESH, WearWords.of(soon));
     assertEquals(WearWords.LIGHT, WearWords.of(WearWords.LIGHT.from()));
   }
@@ -68,7 +67,7 @@ class WearTest {
   @Test
   void aNewBuildingIsCleanAndWearsWhileNobodyTouchesIt() {
     assertEquals(0, wear(4, 0));
-    assertEquals(50, wear(4, 2 * YEAR), 1e-9);
+    assertEquals(20, wear(4, 2 * YEAR), 1e-9);
     assertTrue(wear(4, 9 * YEAR) > wear(4, 3 * YEAR));
     assertEquals(100, wear(4, 10 * YEAR), 1e-9);
     assertEquals(100, wear(4, 30 * YEAR));
@@ -76,12 +75,12 @@ class WearTest {
 
   @Test
   void anEditRepairsPartOfTheWearAndTheNextOneMore() {
-    double left = wear(4, 3 * YEAR);
-    double once = wear(4, 3 * YEAR, 0);
-    double twice = wear(4, 3 * YEAR, 0, 0);
+    double left = wear(4, 8 * YEAR);
+    double once = wear(4, 8 * YEAR, 0);
+    double twice = wear(4, 8 * YEAR, 0, 0);
     assertTrue(0 < twice && twice < once && once < left);
-    assertTrue(wear(2, 3 * YEAR, 0) < once);
-    assertEquals(0, wear(1, 3 * YEAR, 0));
+    assertTrue(wear(2, 8 * YEAR, 0) < once);
+    assertEquals(0, wear(1, 8 * YEAR, 0));
   }
 
   @Test
@@ -89,8 +88,8 @@ class WearTest {
     double fixed = wear(4, 12 * YEAR, 0);
     double later = wear(4, 12 * YEAR + 200, 200);
     assertTrue(fixed < later && later < wear(4, 12 * YEAR + 400, 400));
-    // Slower than a new one, as it is further along.
-    assertTrue(later - fixed < wear(4, 200));
+    // Just as fast as a new one.
+    assertEquals(wear(4, 200), later - wear(4, 12 * YEAR, 0), 1e-9);
   }
 
   @Test
@@ -105,13 +104,13 @@ class WearTest {
   @Test
   void aLongHistoryOnlyKnowsItsLatestDays() {
     assertEquals(0, wear(4, 900, List.of(TODAY, TODAY), null));
-    assertTrue(wear(4, 900, List.of(TODAY, TODAY - YEAR), null) > 0);
+    assertTrue(wear(4, 900, List.of(TODAY, TODAY - 8 * YEAR), null) > 0);
   }
 
   @Test
   void withoutAHistoryItGoesByTheFilesDate() {
     assertEquals(0, wear(4, 0, List.of(), NOW.toString()));
-    assertEquals(50, wear(4, 0, List.of(), NOW.minus(730, ChronoUnit.DAYS).toString()), 1e-9);
+    assertEquals(20, wear(4, 0, List.of(), NOW.minus(730, ChronoUnit.DAYS).toString()), 1e-9);
     assertEquals(SettingsLoader.wornWithoutDate(), wear(4, 0, List.of(), null));
   }
 }

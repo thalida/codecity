@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import io.codecity.core.pack.PackDraft.Stage;
@@ -54,7 +54,7 @@ class PaletteTest {
   }
 
   /** When a good part of everything has worn, and a good part has not. */
-  private static final double MIXED = 80;
+  private static final double MIXED = 70;
 
   /** How many blocks have the same block beside them. */
   private static double together(PackDraft pack, double age) {
@@ -129,7 +129,7 @@ class PaletteTest {
   void aBlockIsNewThenWornThenGone() {
     PackDraft pack = pack();
     pack.setBlocks("One", Rows.LABELS, "frame", Stage.GONE, List.of(new Choice("air", 100)));
-    double first = 100 * (1 - SettingsLoader.ruined());
+    double first = WearWords.WORN.from();
     assertEquals(0, share(pack, first, "frame", "air"));
     double before = 0;
     for (double age = first; age <= 100; age += 5) {
@@ -170,8 +170,8 @@ class PaletteTest {
         IllegalArgumentException.class, () -> pack.setPatch("One", "frame", Optional.of(-1)));
     PackDraft read = PackDraft.read(pack.write());
     assertEquals(1, share(read, 0, "frame", "a"));
-    assertEquals(1, share(read, 65, "frame", "b"));
-    assertEquals(1, share(read, 80, "frame", "light"));
+    assertEquals(1, share(read, 45, "frame", "b"));
+    assertEquals(1, share(read, 70, "frame", "light"));
     assertEquals(1, share(read, 100, "frame", "dark"));
   }
 

@@ -59,7 +59,7 @@ public final class CityLife {
   record Living(CityIcons.Street street) {
     /** How worn it is, from 0 to 1. */
     double worn() {
-      return WearWords.shows(street.looks().wear()) / 100;
+      return street.looks().wear() / 100;
     }
 
     /** How much of its light and sound it still has, from 1 on a fresh one. */
@@ -101,8 +101,6 @@ public final class CityLife {
   }
 
   private static void shine(Vec3 eye, double reach) {
-    double keeps = SettingsLoader.ruinKeeps();
-    AgeFade fade = new AgeFade(keeps, keeps, 1);
     Vector3f sum = new Vector3f();
     double all = 0;
     for (Breath b : near) {
@@ -113,7 +111,7 @@ public final class CityLife {
       if (here > 0)
         sum.add(
             ARGB.vector3fFromRGB24(
-                    fade.of(
+                    AgeFade.of(
                         Integer.parseInt(color.substring(1), 16), b.street.street.looks().wear()))
                 .mul((float) here));
     }

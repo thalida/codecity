@@ -388,7 +388,7 @@ public record CityIcons(
   }
 
   private static List<Find> finds(ServerLevel level, CityDrawing drawing) {
-    List<Find> out = new ArrayList<>(Discoveries.of(drawing).finds());
+    List<Find> out = new ArrayList<>(Discoveries.of(drawing));
     if (CityWorlds.isCity(level.dimension()))
       out.add(new Find(Kind.PORTAL, MapRoom.wayBack(level.getServer(), drawing.city().plaza())));
     return out;

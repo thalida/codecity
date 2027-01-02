@@ -46,7 +46,7 @@ All of this is **yours, 2027-01-02**. How strong the bend is comes from the repo
 
 | What we know                     | What you see                                                                | How                                                                                                           | Who decided                 |
 | -------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Its type                         | the building's color and the icon over it                                   | 11 colors, 96 icons                                                                                           | Yours and the website       |
+| Its type                         | the building's color and the icon over it                                   | 11 colors, about 90 icons                                                                                     | Yours and the website       |
 | Its bytes                        | how wide it is                                                              | the formula                                                                                                   | Yours, 2027-01-02           |
 | Its lines                        | how many floors                                                             | the formula                                                                                                   | Yours, 2027-01-02           |
 | A picture's shape                | how tall its building is for its width                                      | as the picture, within limits                                                                                 | Website                     |
@@ -58,7 +58,7 @@ All of this is **yours, 2027-01-02**. How strong the bend is comes from the repo
 | An SVG                           | the picture too                                                             | the server draws it                                                                                           | Yours, 2027-01-02. To build |
 | Weeks it was worked on           | the style                                                                   | from 1, 2, 3, 6 and 12 weeks                                                                                  | Yours                       |
 |                                  | an early, usual or late look of the style                                   | by how close the next style is                                                                                | Mine                        |
-| When it was worked on            | how worn it is, in percent                                                  | the formula: fast at first, half at 2 years, all at 10                                                        | Yours                       |
+| When it was worked on            | how worn it is, in percent                                                  | as much every year, a full ruin at 10                                                                         | Yours                       |
 |                                  | how much an edit repairs                                                    | 4 in a row undo a ruin, the first the most                                                                    | Yours                       |
 |                                  | it is new again when it reaches a new style                                 |                                                                                                               | Mine                        |
 | No date                          | 25% worn                                                                    |                                                                                                               | Yours, 2027-01-02           |
@@ -69,7 +69,7 @@ All of this is **yours, 2027-01-02**. How strong the bend is comes from the repo
 Every block goes **new, then worn, then gone**. How worn the thing is says how far along its blocks are.
 
 - **Rain and damp go first**, by the shape of the building. So roofs and edges lose more than sheltered walls. How much sooner is one number in the settings file, with no control in the editor (Mine).
-- **A block looks worn before it falls.** So nothing is missing while something is only "A little worn".
+- **A block looks worn before it falls.** So nothing falls until something counts as "Worn", and then bit by bit up to the full ruin.
 - **Nothing floats.** What holds something up stays.
 - **One setting** says how much is gone from a full ruin. Another says how much light, color and sound it keeps: 35%.
 - **A style says** which blocks are new, which are worn and what is left when one is gone.
@@ -125,33 +125,55 @@ Trees have no light of their own at night (Yours, 2027-01-02).
 
 ## The repo as a whole
 
-| What we know                         | What you see                                                   | How                                                                                                             | Who decided                 |
-| ------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Its name                             | the letters over the gem, the main street's name               |                                                                                                                 | Yours                       |
-| Everything in it                     | how big the island is                                          | 5% wider than the city                                                                                          | Yours                       |
-| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                                                                                                 | Yours                       |
-|                                      | which one it is in a tie                                       | the old ones: what was left alone the longest. All others: what was edited last. Still a tie: the first by name | Yours, 2027-01-02. To build |
+| What we know                         | What you see                                                   | How                                                                                                             | Who decided       |
+| ------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Its name                             | the letters over the gem, the main street's name               |                                                                                                                 | Yours             |
+| Everything in it                     | how big the island is                                          | 5% wider than the city                                                                                          | Yours             |
+| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                                                                                                 | Yours             |
+|                                      | which one it is in a tie                                       | the old ones: what was left alone the longest. All others: what was edited last. Still a tie: the first by name | Yours, 2027-01-02 |
 
 ## Decoration
 
 It means nothing about the code. It is the same each time for the same repo. There is as much as there is land for, with one
 amount for each kind.
 
-| What                                 | How                                                                                                                       | Who decided                                 |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Land                                 | Minecraft's own plains, level by streets and buildings, and then one gentle slope back to its own height                  | Yours, 2027-01-02. To build, pictures first |
-| Ground                               | grass, moss under trees, violet on hills, teal in dips and by water, marshes in the deepest dips                          | Yours                                       |
-| Plants, boulders, logs               | the same everywhere but on streets and plots                                                                              | Yours, 2027-01-02. To build                 |
-|                                      | some plants only grow near streets of some styles                                                                         | Mine                                        |
-| Lakes and waterfalls                 | one setting for how much of the land is water, in different sizes, outside the city. They spill where they reach the edge | Yours, 2027-01-02. To build                 |
-| Benches                              | wherever there is a good view, apart from each other                                                                      | Yours, 2027-01-02. To build                 |
-| The island's underside               | earth over stone, gardens at the rim, ores deep down, crystals deepest                                                    | Yours                                       |
-| Lamps, carts and barrels             | one setting for how busy streets are                                                                                      | Yours, 2027-01-02. To build                 |
-| Sky                                  | night, violet dawn, day, pink sunset, in 20 minutes                                                                       | Yours, its numbers mine                     |
-| Rain, the sun and the moon           | Minecraft's own                                                                                                           | Yours                                       |
-| Light of lamps, music, arrival sound | the style says which, the street's wear how much                                                                          | Yours, 2027-01-02                           |
-| Chimes                               | crystals ring when you walk by, at most 3 at once                                                                         | Mine                                        |
-| The lobby                            | the observatory, its room, garden and portal                                                                              | Yours                                       |
+| What                                 | How                                                                                                                                                              | Who decided                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Land                                 | Minecraft's own plains, level by streets and buildings, and then one gentle slope back to its own height                                                         | Yours, 2027-01-02. To build, pictures first |
+| Ground                               | grass, moss under trees, violet on hills, teal in dips and by water, marshes in the deepest dips                                                                 | Yours                                       |
+| Plants, boulders, logs               | the same everywhere but on streets and plots                                                                                                                     | Yours, 2027-01-02. To build                 |
+|                                      | some plants only grow near streets of some styles                                                                                                                | Mine                                        |
+| Lakes and waterfalls                 | one setting for how much of the land is water, in different sizes, outside the city. They spill where they reach the edge                                        | Yours, 2027-01-02. To build                 |
+| Benches                              | wherever there is a good view, apart from each other                                                                                                             | Yours, 2027-01-02. To build                 |
+| The island's underside               | earth over stone, gardens at the rim, ores deep down, crystals deepest                                                                                           | Yours                                       |
+| Lamps, carts and barrels             | one setting for how busy streets are: so many on every 100 blocks. The spots are tried in an order that never changes, until there are enough or no room is left | Yours, 2027-01-02, the way it fills is mine |
+| Sky                                  | night, violet dawn, day, pink sunset, in 20 minutes                                                                                                              | Yours, its numbers mine                     |
+| Rain, the sun and the moon           | Minecraft's own                                                                                                                                                  | Yours                                       |
+| Light of lamps, music, arrival sound | the style says which, the street's wear how much                                                                                                                 | Yours, 2027-01-02                           |
+| Chimes                               | crystals ring when you walk by, at most 3 at once                                                                                                                | Mine                                        |
+| The lobby                            | the observatory, its room, garden and portal                                                                                                                     | Yours                                       |
+
+## What every style keeps to
+
+These are yours from before this page, but for the two marked Mine.
+
+- **The city has one story:** it began magical and medieval, and grew into a glowing future. Every style has some of that magic
+  in its own form.
+- **Everything built stands for something in the code.** Only lights and small things beside a street are free, one block of
+  ground and at most two high. No trees on plots or in streets, as a tree is a commit.
+- **No code symbols** anywhere: no editor windows, brackets, server racks or loading bars. The whole city already is the code.
+- **Only Minecraft's own blocks.**
+- **The file's color** is on the walls of every building in one of 11 colors, and on its glass, easy to see new and worn.
+- **You never see inside.** Behind the glass is light and then black, and windows are never boarded up.
+- **A chimney** shows its smoke and never its fire (Mine).
+- **You can tell the front:** the back is plain, and the sides are a little plainer than the front (Mine).
+- **You can tell the style** from a street alone, next to the other four. Streets have no file or folder color.
+- **No yards and no sidewalks,** and nothing marks where a plot ends. Buildings stand right at the street with plain grass
+  around them.
+- **Every street** has a curb, lamps that dim but never go missing, a gate small on a lane and grand on a wide street, and a wall at its far
+  end. No two gates are alike.
+- **Every street can be walked,** through its gate and up to every door, however worn and overgrown.
+- **Even a ruin stands:** it has gaps and holes, nothing floats, and it still shows its file's color.
 
 ## Finding your way
 
@@ -182,5 +204,6 @@ amount for each kind.
 ## What the city leaves out
 
 - **So the game stays fast**, only so many icons, names, pictures, trees with sparkles and bats show at once. One setting says how
-  many. The nearest come first, and what is behind you doesn't count (Yours, 2027-01-02. To build).
+  many of each, now 100. The nearest come first, and what is behind you doesn't count (Yours, 2027-01-02, the 100 is mine).
+- **Streets stay walkable**: 3 blocks of their width stay free, or all of it on narrower ones (Mine).
 - **A very busy file** is only known by the last 50 days someone worked on it, so its wear goes by those (Website).

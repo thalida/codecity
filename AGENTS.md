@@ -141,7 +141,7 @@ leaving those containers pointing at a gone network (`just dev` then fails with
   tests hold the port to the web app's own output, so a layout or settings change
   there needs `just mc-export` and a matching change here. Read its README first.
   - A building pack is whole buildings with marks for what may repeat, plus labels
-    and palettes (`minecraft/BUILD-SYSTEM.md`). The code only picks one that fits,
+    and palettes (`minecraft/studio/README.md`). The code only picks one that fits,
     repeats marked parts and swaps labeled blocks. It never names a style or a
     style's blocks. Numbers count too: a size, chance or cutoff that shapes how a
     building looks is read from the pack, never written in code.

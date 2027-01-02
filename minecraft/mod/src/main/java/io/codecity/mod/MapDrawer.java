@@ -202,7 +202,7 @@ public final class MapDrawer {
                             () ->
                                 d.what.accept(
                                     new MapPage(at, to, city, view, now,
-                                        SettingsLoader.mapColors(), SettingsLoader.mapAging(),
+                                        SettingsLoader.mapColors(),
                                         labels.quiet()))));
     int order = 1;
     for (Consumer<MapPage> part : MapPage.GROUND)
@@ -279,7 +279,7 @@ public final class MapDrawer {
     out.submitCustomGeometry(
         pose, RenderTypes.text(PAGE),
         (at, to) ->
-            new MapPage(at, to, null, null, 0, null, null, 0)
+            new MapPage(at, to, null, null, 0, null, 0)
                 .picture(
                     part, whole / 2.0, whole / 2.0, half, MapPage.step(), tint, 0));
   }

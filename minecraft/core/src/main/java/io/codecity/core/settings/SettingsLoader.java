@@ -137,11 +137,6 @@ public final class SettingsLoader {
     return number(world, "START_GEM", "SHADED");
   }
 
-  /** How slowly wear starts to show. 1 is evenly, and higher leaves more of it for the end. */
-  public static double wearCurve() {
-    return number(world, "WEAR", "CURVE");
-  }
-
   /** From how worn on something is called a little worn. Its wear shows before that. */
   public static double littleWornFrom() {
     return number(world, "WEAR", "LIGHT");
@@ -212,9 +207,9 @@ public final class SettingsLoader {
     return number(world, "FILE_ICONS", "HEIGHT");
   }
 
-  /** How many icons show over roofs at once, the nearest first. */
-  public static int mostIcons() {
-    return (int) number(world, "FILE_ICONS", "MOST");
+  /** How many of each kind of thing show at once, the nearest first. */
+  public static int mostShown() {
+    return (int) number(world, "NEAREST", "MOST");
   }
 
   /** The icons and names where the way to each front door meets the street. */
@@ -223,8 +218,7 @@ public final class SettingsLoader {
     return new FileLabels(
         number(world, "DOOR_LABELS", "HEIGHT"),
         shown ? number(world, "DOOR_LABELS", "ICON_SIZE") : 0,
-        shown ? number(world, "DOOR_LABELS", "NAME_SIZE") : 0,
-        (int) number(world, "DOOR_LABELS", "MOST"));
+        shown ? number(world, "DOOR_LABELS", "NAME_SIZE") : 0);
   }
 
   /** How the names by doors get fainter from afar. */
@@ -727,9 +721,8 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "LIGHT");
   }
 
-  /** How many bats there are around one player at most. */
-  public static int mostBats() {
-    return (int) number(world, "BATS", "MOST");
+  public static boolean showsBats() {
+    return value(world, "BATS", "SHOWN").getAsBoolean();
   }
 
   /** How many blocks from a player to its building one shows up. */
@@ -806,7 +799,6 @@ public final class SettingsLoader {
         number(world, own, "NEAREST"),
         number(world, own, "FARTHEST"),
         number(world, own, "LEAST"),
-        value(world, own, "MOST").getAsInt(),
         number(world, own, "FAR"),
         number(world, own, "SEEN"),
         number(world, own, "SEEN_ABOVE"),
@@ -840,7 +832,6 @@ public final class SettingsLoader {
         aging(world),
         number(world, web, "MIN_WIDTH") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "MAX_WIDTH") / BlockGrid.UNITS_PER_BLOCK,
-        number(world, web, "WIDTH_AGE_FLOOR"),
         number(world, web, "CITY_CLEARANCE_PERCENT") / 100,
         number(world, web, "DENSITY_FALLOFF"),
         number(world, own, "APART"),
@@ -907,10 +898,8 @@ public final class SettingsLoader {
     return Integer.parseInt(color.getAsString().substring(1), 16);
   }
 
-  /** How many street names show at once, the nearest first. */
-  public static int mostStreetNames() {
-    boolean shown = value(world, "STREET_NAMES", "SHOWN").getAsBoolean();
-    return shown ? (int) number(world, "STREET_NAMES", "MOST") : 0;
+  public static boolean showsStreetNames() {
+    return value(world, "STREET_NAMES", "SHOWN").getAsBoolean();
   }
 
   /** How high a street's name hangs, as a share of how tall its entrance is. */
@@ -931,12 +920,8 @@ public final class SettingsLoader {
   public static StreetLook streetLook() {
     String group = "STREET_LOOK";
     return new StreetLook(
-        (int) number(world, group, "LAMP_ROOM"),
-        (int) number(world, group, "THINGS_ROOM"),
-        (int) number(world, group, "THINGS_BESIDE"),
+        number(world, group, "BUSY") / 100,
         (int) number(world, group, "CLEAR_WAY"),
-        (int) number(world, group, "THINGS_TRIES"),
-        (int) number(world, group, "ENTRANCE_ROOM"),
         (int) number(world, group, "DOOR_ROOM"),
         value(world, group, "DOORWAYS").getAsBoolean(),
         value(world, group, "PLOTS").getAsBoolean(),
@@ -1041,7 +1026,6 @@ public final class SettingsLoader {
         rgb(value(world, web, "DATA_COLOR")),
         Math.min(1, number(world, web, "MEDIA_EMISSION")),
         Math.min(1, number(world, web, "DATA_EMISSION")),
-        (int) number(world, own, "MOST"),
         Integer.parseInt(value(world, own, "PIXELS").getAsString()),
         number(world, own, "UNEVEN"));
   }
@@ -1096,7 +1080,6 @@ public final class SettingsLoader {
         night ? number(world, map, "STREET_ERAS") : 0,
         night ? number(world, map, "TREES") : 0,
         night ? number(world, map, "TREES_FAR") : 0,
-        night ? number(world, map, "STREET_FADE") : 0,
         night ? number(world, map, "GLOW_REACH") : 0,
         night ? number(world, map, "PATCHES") : 0,
         new MapColors.Faint(
@@ -1107,15 +1090,6 @@ public final class SettingsLoader {
             solidRgb(map, "BENCH"), number(world, "CITY_MAP", "GATES"),
             number(world, "CITY_MAP", "SMALL_FROM")),
         night ? solidRgb(map, "TINT") : 0xFFFFFFFF);
-  }
-
-  /** How buildings on the map show their age, which ends at the web app's own dullest color. */
-  public static AgeFade mapAging() {
-    String b = "BUILDINGS";
-    return new AgeFade(
-        number(world, b, "SATURATION_MIN") / Math.max(1, number(world, b, "SATURATION_MAX")),
-        number(world, b, "LIGHTNESS_MIN") / Math.max(1, number(world, b, "LIGHTNESS_MAX")),
-        number(world, "CITY_MAP", "AGE_FADE"));
   }
 
   private static int solidRgb(String group, String key) {
@@ -1398,8 +1372,7 @@ public final class SettingsLoader {
 
   private static Aging aging(JsonObject all) {
     return new Aging(
-        number(all, "BUILDINGS", "HALF_LIFE_DAYS"), number(all, "WEAR", "RUIN") * DAYS_PER_YEAR,
-        number(all, "WEAR", "FIXES"));
+        number(all, "WEAR", "RUIN") * DAYS_PER_YEAR, number(all, "WEAR", "FIXES"));
   }
 
   /** In how many edit weeks a file gets to the last era. */

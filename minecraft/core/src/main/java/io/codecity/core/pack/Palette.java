@@ -36,10 +36,9 @@ public final class Palette {
   private final Map<String, Integer> patches = new HashMap<>();
   /** How worn it is, from 0 to 1. */
   private final double worn;
-  private final double curve = SettingsLoader.wearCurve();
   private final double lead = SettingsLoader.wearLead();
-  /** How much longer a block holds once it looks worn, as a share of all the time there is. */
-  private final double holds = 1 - SettingsLoader.ruined();
+  /** How far along falling is: it starts where something counts as worn, and ends at a full ruin. */
+  private final double falling;
   private final int patch;
 
   /**
@@ -55,6 +54,8 @@ public final class Palette {
 
   private Palette(double age, int patch) {
     this.worn = Math.clamp(age / 100, 0, 1);
+    double from = WearWords.WORN.from();
+    this.falling = Math.clamp((age - from) / (100 - from), 0, 1);
     this.patch = patch;
   }
 
@@ -112,7 +113,7 @@ public final class Palette {
 
   /** Whether it is worn enough for anything to have fallen out. */
   public boolean falls() {
-    return worn > holds;
+    return falling > 0;
   }
 
   /** Whether a new building can go without it, because it gathers there with age. */
@@ -141,9 +142,9 @@ public final class Palette {
     Look look = rows.get(label);
     if (look == null) return Optional.empty();
     int size = patches.getOrDefault(label, patch);
-    Patch in = patchAt(size == PackDraft.WHOLE ? 1 : size, file, x, y, z);
+    long spot = patchAt(size == PackDraft.WHOLE ? 1 : size, file, x, y, z);
     Optional<String> now =
-        size == PackDraft.WHOLE ? inTurn(look) : pick(stage(look, turn, in.out), part(in.spot, 2));
+        size == PackDraft.WHOLE ? inTurn(look) : pick(stage(look, turn), part(spot, 2));
     return now.flatMap(
         b ->
             b.equals(WALL) && !label.equals(WALL)
@@ -151,22 +152,10 @@ public final class Palette {
                 : Optional.of(b));
   }
 
-  private List<Choice> stage(Look look, Turn turn, double out) {
-    // What is worn from the start, as one that is only ever drawn, has nothing to wait for.
-    double turned = turn.worn(curve);
-    if (worn == 0 || worn <= turned || look.worn.isEmpty() && look.gone.isEmpty()) return look.fresh;
-    boolean falls = !look.gone.isEmpty() && worn > falls(look, turned, out);
-    return falls ? look.gone : look.worn.isEmpty() ? look.fresh : look.worn;
-  }
-
-  /**
-   * How worn everything is when a block falls that has looked worn since {@code turned}. Patches
-   * fall from their middle out, and a light goes dark halfway from then to the end.
-   */
-  private double falls(Look look, double turned, double out) {
-    if (look.all) return (turned + 1) / 2;
-    double first = turned + holds;
-    return first >= 1 ? 1 : first + Math.min(out, 1 - 1e-9) * (1 - first);
+  private List<Choice> stage(Look look, Turn turn) {
+    double much = look.all ? 1 : SettingsLoader.ruined();
+    if (!look.gone.isEmpty() && turn.hasCome(much * falling)) return look.gone;
+    return turn.hasCome(worn) && !look.worn.isEmpty() ? look.worn : look.fresh;
   }
 
   /** All of a building alike: one look after another, each for as long as the others. */
@@ -175,7 +164,7 @@ public final class Palette {
     if (look.all) looks.add(look.gone);
     looks.removeIf(List::isEmpty);
     if (looks.isEmpty()) return Optional.empty();
-    double at = looks.size() * Math.pow(worn, curve);
+    double at = looks.size() * worn;
     int in = Math.min(looks.size() - 1, (int) at);
     List<Choice> now = looks.get(in);
     return pick(now, at - in).or(() -> Optional.of(now.getLast().block()));
@@ -184,7 +173,7 @@ public final class Palette {
   /** When a spot changes, together with its patch. */
   public Turn turn(String label, long file, int x, int y, int z, boolean exposed) {
     int size = patches.getOrDefault(label, patch);
-    double own = size == PackDraft.WHOLE ? 0 : part(patchAt(size, file, x, y, z).spot, 1);
+    double own = size == PackDraft.WHOLE ? 0 : part(patchAt(size, file, x, y, z), 1);
     // Every window goes by how worn the building is, and none sooner for being damp.
     return new Turn(own, label.equals(LIGHT) ? 1 : exposed ? 1 / (1 + lead) : 1 + lead);
   }
@@ -197,9 +186,9 @@ public final class Palette {
    *     that is behind
    */
   public record Turn(double at, double pace) implements Comparable<Turn> {
-    /** How worn everything is by then, from 0 to 1. */
-    private double worn(double curve) {
-      return Math.pow(at, 1 / (curve * pace));
+    /** @param share of all spots whose turn is to have come, from 0 to 1 */
+    private boolean hasCome(double share) {
+      return at < Math.pow(share, pace);
     }
 
     @Override
@@ -218,18 +207,12 @@ public final class Palette {
     return Optional.empty();
   }
 
-  /** @param out how far from its middle a spot is, where 1 is as far as a patch is wide */
-  private record Patch(long spot, double out) {}
-
   /**
    * The patch a spot is in. Every cube of the patch size has one middle, somewhere inside it, and a
    * spot joins the nearest one, so patches come out uneven but never overlap.
    */
-  private static Patch patchAt(int patch, long file, int x, int y, int z) {
-    if (patch == 1) {
-      long own = spot(file, x, y, z);
-      return new Patch(own, part(own, 7));
-    }
+  private static long patchAt(int patch, long file, int x, int y, int z) {
+    if (patch == 1) return spot(file, x, y, z);
     long nearest = 0;
     double least = Double.MAX_VALUE;
     for (int i = -1; i <= 1; i++)
@@ -247,7 +230,7 @@ public final class Palette {
           least = far;
           nearest = cube;
         }
-    return new Patch(nearest, Math.sqrt(least) / patch);
+    return nearest;
   }
 
   private static long spot(long file, int x, int y, int z) {

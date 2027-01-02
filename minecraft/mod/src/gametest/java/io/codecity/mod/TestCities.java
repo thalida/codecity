@@ -24,10 +24,14 @@ final class TestCities {
   private TestCities() {}
 
   static City build(String repo, String parityCase) {
+    return read(repo, manifest(parityCase));
+  }
+
+  static City read(String repo, String manifest) {
     try {
       return CityFactory.build(
           RepoAddress.parse("test/" + repo, null),
-          ManifestParser.parse(new StringReader(manifest(parityCase))),
+          ManifestParser.parse(new StringReader(manifest)),
           SettingsLoader.worldLayout(),
           SettingsLoader.worldPlaza(),
           SettingsLoader.paletteDefaults(), SettingsLoader.trees(),

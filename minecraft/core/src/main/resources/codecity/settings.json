@@ -1,5 +1,8 @@
 {
   "values": {
+    "NEAREST": {
+      "MOST": 100
+    },
     "BUILDING_DIMENSIONS": {
       "MAX_FLOORS": 32,
       "MAX_WIDTH": 160,
@@ -67,8 +70,7 @@
       ]
     },
     "TREES": {
-      "CITY_CLEARANCE_PERCENT": 0,
-      "WIDTH_AGE_FLOOR": 0.25
+      "CITY_CLEARANCE_PERCENT": 0
     },
     "CITY_MAP": {
       "SHOWN": true,
@@ -101,7 +103,6 @@
       "NAME_SIZE": 5,
       "MARKER_COLOR": "#fff6c9",
       "TALLNESS": 0.7,
-      "AGE_FADE": 0.6,
       "ICON_FROM": 6,
       "FAR_HEIGHT": 60,
       "FAR_QUIET": 0.45,
@@ -126,7 +127,6 @@
       "PAGE": "#140e33",
       "PAPER": "#4b4b5a",
       "STREET_ERAS": 0.9,
-      "STREET_FADE": 0.5,
       "TREES": 0.55,
       "TREES_FAR": 0.7,
       "INK": "#e2dbff",
@@ -199,7 +199,6 @@
       "HEIGHT": 3,
       "BADGE": 0.8,
       "COLOR": 1,
-      "MOST": 40,
       "FADE_TO": 160,
       "FAINT": 0.35
     },
@@ -337,11 +336,9 @@
       "LIGHT": 0.8
     },
     "STREET_LOOK": {
+      "BUSY": 18,
       "OUTLIERS": 25,
-      "THINGS_ROOM": 9,
-      "THINGS_BESIDE": 2,
       "CLEAR_WAY": 3,
-      "THINGS_TRIES": 4,
       "DOOR_ROOM": 1,
       "DOORWAYS": true,
       "PLOTS": true,
@@ -495,7 +492,7 @@
       "BRIGHT": 0.4
     },
     "BATS": {
-      "MOST": 6,
+      "SHOWN": true,
       "NEAR": 40,
       "ROAM": 6
     },
@@ -506,13 +503,12 @@
     "WEAR": {
       "RUIN": 10,
       "FIXES": 4,
-      "CURVE": 2,
       "LEAD": 0.6,
       "LIGHT": 10,
       "WORN": 33,
       "OLD": 67,
       "UNDATED": 25,
-      "RUINED": 0.45,
+      "RUINED": 0.25,
       "KEEPS": 0.35
     },
     "FOREST": {
@@ -721,6 +717,7 @@
           "Travel by map": "CITY_MAP.TRAVEL",
           "Trees": "TREES.ENABLED",
           "Allays": "FIREFLIES.ENABLED",
+          "Bats": "BATS.SHOWN",
           "Beam of the gem": "START_GEM.BEAM",
           "Street music": "STREET_LIFE.MUSIC",
           "Day and night": "DAY.CHANGES",
@@ -732,17 +729,11 @@
       },
       {
         "title": "Shown at once",
-        "tip": "How many file icons show at once, the nearest first. Names, pictures, and trees with sparkles go up and down with it. Lower it if the game is slow.",
-        "of": "FILE_ICONS.MOST",
-        "min": 5,
+        "tip": "How many of each kind of thing show at once, the nearest in front of you first: file icons, names, pictures, trees with sparkles, and bats. Lower it if the game is slow.",
+        "of": "NEAREST.MOST",
+        "min": 10,
         "max": 500,
-        "step": 5,
-        "with": {
-          "DOOR_LABELS.MOST": 1.5,
-          "STREET_NAMES.MOST": 12.5,
-          "PICTURES.MOST": 0.6,
-          "ALLAYS.MOST": 7.5
-        }
+        "step": 10
       },
       {
         "title": "Seen from",
@@ -841,14 +832,11 @@
     "Wear and styles": [
       {
         "title": "Years to a full ruin",
-        "tip": "After how many years without an edit a building or street is worn all the way. It wears fast at first and slower later.",
+        "tip": "After how many years without an edit a building or street is worn all the way. It wears as much every year.",
         "of": "WEAR.RUIN",
         "min": 4,
         "max": 50,
-        "step": 1,
-        "with": {
-          "BUILDINGS.HALF_LIFE_DAYS": 73
-        }
+        "step": 1
       },
       {
         "title": "Edits to fix a ruin",
@@ -859,16 +847,8 @@
         "step": 1
       },
       {
-        "title": "Wear starts slowly",
-        "tip": "How long everything stays nearly new before its wear shows: buildings, streets, gates, pictures, bats, fog, light, sounds and the map. At 1 it shows evenly, and higher leaves more of it for very old ones.",
-        "of": "WEAR.CURVE",
-        "min": 1,
-        "max": 4,
-        "step": 0.1
-      },
-      {
         "title": "How ruined a full ruin is",
-        "tip": "How much has fallen from a building, street or gate that is worn all the way. At 0 nothing ever falls, and at 1 all of it has but what holds the rest up.",
+        "tip": "What share of a building, street or gate has fallen once it is worn all the way. Nothing falls before it counts as worn. What is out in the rain loses more and the rest less, and what holds something up stays.",
         "of": "WEAR.RUINED",
         "min": 0,
         "max": 1,
@@ -876,7 +856,7 @@
       },
       {
         "title": "What a full ruin keeps",
-        "tip": "How much of its light, color and sound is left on what is worn all the way: pictures, lamp light, music and the notes at a gate. It gets less bit by bit. At 1 none of it ever fades.",
+        "tip": "How much of its light, color and sound is left on what is worn all the way: pictures, lamp light, music, the notes at a gate and the map. It gets less bit by bit. At 1 none of it ever fades.",
         "of": "WEAR.KEEPS",
         "min": 0,
         "max": 1,
@@ -884,7 +864,7 @@
       },
       {
         "title": "Words for wear",
-        "tip": "From what percent on each word is used, and the block cards show beside it.",
+        "tip": "From what percent on each word is used, and the block cards show beside it. Nothing falls from a building, street or gate before it counts as worn.",
         "holds": {
           "Fresh icon": "WEAR_ICONS.FRESH",
           "A little worn from": {
@@ -926,16 +906,12 @@
         "of": "STREET_TIERS.TIERS"
       },
       {
-        "title": "Room between lamps and things",
-        "tip": "About how many blocks from one cart or barrel beside a street to the next. Lamps follow it. Lower it for busier streets.",
-        "of": "STREET_LOOK.THINGS_ROOM",
-        "min": 1,
-        "max": 64,
-        "step": 1,
-        "with": {
-          "STREET_LOOK.LAMP_ROOM": 0.8888889,
-          "STREET_LOOK.ENTRANCE_ROOM": 0.8888889
-        }
+        "title": "Busy streets",
+        "tip": "About how many lamps, carts and barrels stand along every 100 blocks of street. Higher is busier, and at 0 there are none.",
+        "of": "STREET_LOOK.BUSY",
+        "min": 0,
+        "max": 50,
+        "step": 1
       },
       {
         "title": "Sparks and leaves in the air",
@@ -1756,14 +1732,6 @@
           "ALLAYS.SPARKLES": 0.08333333,
           "ALLAYS.SPARKLES_SMALL": 0.04166667
         }
-      },
-      {
-        "title": "Bats",
-        "tip": "How many bats fly around you at most, one at each of the closest buildings that have one. The more worn a building is, the likelier it has one, and a ruin always does. At 0 there are none.",
-        "of": "BATS.MOST",
-        "min": 0,
-        "max": 20,
-        "step": 1
       }
     ]
   }

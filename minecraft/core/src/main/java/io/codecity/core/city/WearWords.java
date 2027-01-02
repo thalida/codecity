@@ -41,16 +41,8 @@ public enum WearWords {
     return out;
   }
 
-  /**
-   * How much of all its wear something shows by now, from 0 to 100. Slow at first and then faster
-   * and faster, or what is only a little worn would already look like a ruin.
-   */
-  public static double shows(double age) {
-    return 100 * Math.pow(Math.clamp(age / 100, 0, 1), SettingsLoader.wearCurve());
-  }
-
   /** How much something is still what it was when new, from 1 down to what a full ruin keeps. */
   public static double left(double age) {
-    return 1 - (1 - SettingsLoader.ruinKeeps()) * shows(age) / 100;
+    return 1 - (1 - SettingsLoader.ruinKeeps()) * Math.clamp(age / 100, 0, 1);
   }
 }

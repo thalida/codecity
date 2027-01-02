@@ -1536,7 +1536,7 @@ public final class LookAround implements FabricClientGameTest {
       List<CityTree> ages = new ArrayList<>();
       double x = 0;
       for (int n = 0; n < grown.length; n++) {
-        double wide = look.width(grown[n], share[n]);
+        double wide = look.width(share[n]);
         ages.add(tree(look, (int) (x + wide / 2), 0, grown[n], share[n], when[i]));
         x += wide + 6;
       }
@@ -1558,7 +1558,7 @@ public final class LookAround implements FabricClientGameTest {
       TreeLook look, int x, int z, double grown, double share, double when) {
     Commit commit = new Commit("tree " + x + when, "2026-01-01", 1, "", List.of(), "");
     return new CityTree(
-        x, z, look.height(grown), look.width(grown, share), grown, when, commit);
+        x, z, look.height(grown), look.width(share), grown, when, commit);
   }
 
   private static void stand(TestSingleplayerContext world, TreeLook look, List<CityTree> trees) {

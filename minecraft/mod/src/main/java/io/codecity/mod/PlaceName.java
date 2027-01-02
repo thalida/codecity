@@ -57,7 +57,7 @@ final class PlaceName {
 
   private static void draw(LevelSubmitContext frame) {
     CityIcons city = IconRenderer.here();
-    if (city == null || SettingsLoader.mostStreetNames() == 0) return;
+    if (city == null || !SettingsLoader.showsStreetNames()) return;
     CityIcons.Sign sign = city.sign();
     double asked = sign.wide() * SettingsLoader.streetNameSize();
     double height =

@@ -159,7 +159,7 @@ public final class Forest {
     for (Dated d : dated) {
       double grown = look.grown(Math.max(0, now.toEpochDay() - d.day.toEpochDay()));
       double height = look.height(grown);
-      double width = look.width(grown, files.share(d.commit.files()));
+      double width = look.width(files.share(d.commit.files()));
       String folder = d.commit.folder();
       BlockRect street = street(folder, streets);
       Home home;

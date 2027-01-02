@@ -30,6 +30,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -110,7 +111,10 @@ public final class IconRenderer {
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     double up = SettingsLoader.iconHeight() + size / 2;
     Function<CityIcons.Icon, Vec3> place = i -> new Vec3(i.x(), i.y() + up, i.z());
-    var near = Nearest.of(all, place, i -> true, eye, SettingsLoader.mostIcons());
+    var near =
+        Nearest.of(
+            all, i -> AABB.ofSize(place.apply(i), size, size, size), eye,
+            frame.levelState().cameraRenderState.cullFrustum);
     var shown = Hover.with(near, CityIcons.Icon.class, place, eye);
     if (!shown.isEmpty()) icons(frame, shown, (float) size / 2, eye.y);
   }
@@ -121,11 +125,20 @@ public final class IconRenderer {
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     double up = as.height() + as.nameSize() / 2;
     Function<CityIcons.Icon, Vec3> place = i -> new Vec3(i.doorX(), i.doorY() + up, i.doorZ());
-    var near = Nearest.of(all, place, i -> true, eye, as.most());
+    var near =
+        Nearest.of(
+            all, i -> label(i, place.apply(i), as), eye,
+            frame.levelState().cameraRenderState.cullFrustum);
     for (Nearest<CityIcons.Icon> n : Hover.with(near, CityIcons.Icon.class, place, eye)) {
       CityIcons.Icon i = n.what();
       named(i, as.iconSize(), as.nameSize(), n.at().length()).draw(frame, n.at(), clear(n));
     }
+  }
+
+  /** Room for the widest its name gets, whichever way it faces. */
+  private static AABB label(CityIcons.Icon i, Vec3 middle, FileLabels as) {
+    double wide = Math.max(i.base().maxX() - i.base().minX(), i.base().maxZ() - i.base().minZ());
+    return AABB.ofSize(middle, wide, as.iconSize() + as.nameSize(), wide);
   }
 
   private static double clear(Nearest<CityIcons.Icon> n) {

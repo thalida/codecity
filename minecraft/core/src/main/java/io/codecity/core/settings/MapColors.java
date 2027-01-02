@@ -12,7 +12,6 @@ package io.codecity.core.settings;
  * @param eras how much of its era's color a street has, from 0 to 1
  * @param trees how much of their own color trees have, from 0, only the ground's, to 1
  * @param treesFar how much of that is gone on a map for finding your way, from 0 to 1
- * @param streetFade how much streets fade as they wear next to buildings, from 0 to 1
  * @param glowReach how far their light goes, as a share of how wide they are
  * @param patches how much of its hills' usual height land needs to look high or low
  * @param faint how much of something else is in what matters less
@@ -22,7 +21,7 @@ package io.codecity.core.settings;
 public record MapColors(
     int paper, int ink, int grass, int earth, int page, boolean night, double glow,
     double hills,
-    int detail, double eras, double trees, double treesFar, double streetFade,
+    int detail, double eras, double trees, double treesFar,
     double glowReach, double patches, Faint faint, Things things, int tint) {
 
   /**

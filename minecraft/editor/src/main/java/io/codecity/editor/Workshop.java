@@ -422,12 +422,12 @@ public final class Workshop {
     double x0 = 0;
     int many = year ? 12 : AGES * ALIKE;
     int row = year ? 4 : AGES;
-    double deep = look.width(1, 0.5) + gap;
+    double deep = look.width(0.5) + gap;
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     List<CityTree> trees = new ArrayList<>();
     for (int n = 0; n < many; n++) {
       double grown = year ? YOUNG : (double) (n % row) / (row - 1);
-      double wide = look.width(grown, 0.5);
+      double wide = look.width(0.5);
       if (n % row == 0) x0 = 0;
       // The same tree at every age, as one commit's would grow.
       Commit commit = new Commit("tree" + (year ? n : n / row), "", 0, "", NAMES, "");

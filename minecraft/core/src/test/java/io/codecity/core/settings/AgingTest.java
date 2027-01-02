@@ -8,29 +8,24 @@ import org.junit.jupiter.api.Test;
 
 class AgingTest {
   private static final double YEAR = 365;
-  private static final Aging AGING = new Aging(2 * YEAR, 10 * YEAR, 4);
+  private static final Aging AGING = new Aging(10 * YEAR, 4);
 
-  /** Also one that wears evenly. */
   private static final List<Aging> ALL =
-      List.of(AGING, new Aging(100, 200, 1), new Aging(100, 1500, 9));
+      List.of(AGING, new Aging(200, 1), new Aging(1500, 9));
 
   @Test
   void itGoesFromNewOverHalfToAFullRuin() {
     for (Aging a : ALL) {
       assertEquals(0, a.worn(0), 1e-9);
-      assertEquals(0.5, a.worn(a.half()), 1e-9);
+      assertEquals(0.5, a.worn(a.ruin() / 2), 1e-9);
       assertEquals(1, a.worn(a.ruin()), 1e-9);
       assertEquals(1, a.worn(3 * a.ruin()));
     }
   }
 
   @Test
-  void itAlwaysWearsOnAndLessEveryYear() {
-    for (int year = 1; year < 10; year++) {
-      double now = AGING.worn(year * YEAR) - AGING.worn((year - 1) * YEAR);
-      double next = AGING.worn((year + 1) * YEAR) - AGING.worn(year * YEAR);
-      assertTrue(0 < next && next < now, "year " + year);
-    }
+  void itWearsAsMuchEveryYear() {
+    for (int year = 0; year <= 10; year++) assertEquals(year / 10.0, AGING.worn(year * YEAR), 1e-9);
   }
 
   @Test
