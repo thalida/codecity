@@ -8,6 +8,7 @@ import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityFactoryTest;
+import io.codecity.core.settings.AgeFade;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,9 @@ class MapViewTest {
       if (city.file(b).isEmpty()) continue;
       int x = (int) view.x((b.base().minX() + b.base().maxX()) / 2.0);
       int y = (int) view.y((b.base().minZ() + b.base().maxZ()) / 2.0);
-      assertEquals(BuildingColors.ofIcon(city.file(b).color()), dots[y * 512 + x], b.path());
+      int color = BuildingColors.ofIcon(city.file(b).color());
+      assertEquals(
+          AgeFade.of(color, city.file(b).work().wear()), dots[y * 512 + x], b.path());
     }
   }
 

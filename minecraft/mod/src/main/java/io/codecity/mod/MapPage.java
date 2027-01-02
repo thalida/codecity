@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.city.WearWords;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.CityMap.Kind;
@@ -14,6 +15,7 @@ import io.codecity.core.settings.MapLabels;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
@@ -62,8 +64,8 @@ record MapPage(
   private void edges() {
     for (CityMap.Street s : city.streets())
       view.of(s.at())
-          .ifPresent(on -> edge(on, color(s), s.along()));
-    view.of(city.plaza()).ifPresent(b -> edge(b, plaza(), true));
+          .ifPresent(on -> edge(on, s, s.along()));
+    main().ifPresent(s -> view.of(city.plaza()).ifPresent(b -> edge(b, s, true)));
   }
 
   private void roads() {
@@ -74,11 +76,11 @@ record MapPage(
 
   /** It is part of the street that starts there. */
   private int plaza() {
-    return city.streets().stream()
-        .filter(CityMap.Street::main)
-        .findFirst()
-        .map(this::color)
-        .orElse(colors.paper());
+    return main().map(this::color).orElse(colors.paper());
+  }
+
+  private Optional<CityMap.Street> main() {
+    return city.streets().stream().filter(CityMap.Street::main).findFirst();
   }
 
   /** Commits' trees from above: round leaves, and over them the side with light on it. */
@@ -112,10 +114,11 @@ record MapPage(
     return AgeFade.of(ARGB.opaque(color), s.wear());
   }
 
-  /** A street's light on the ground around it. */
-  private void edge(MapView.Box on, int road, boolean along) {
+  /** A street's light on the ground around it. Wear takes some of it, and leaves its color. */
+  private void edge(MapView.Box on, CityMap.Street s, boolean along) {
     double reach = Math.min(on.right() - on.left(), on.bottom() - on.top());
-    int light = ARGB.color((int) (255 * colors.glow() / RINGS), road);
+    double shines = colors.glow() * WearWords.left(s.wear());
+    int light = ARGB.color((int) (255 * shines / RINGS), colors.road(s.era()));
     // A street and the one it leaves run different ways, so where they meet neither light flickers.
     // All of them stay over the water, at 2.3, and under the roads, at 4.
     float low = along ? 2 : 2.2f;
