@@ -495,6 +495,7 @@
       "OLD": 67,
       "UNDATED": 25,
       "RUINED": 0.25,
+      "GROWN": 0.9,
       "KEEPS": 0.35
     },
     "FOREST": {
@@ -835,6 +836,14 @@
         "title": "How ruined a full ruin is",
         "tip": "What share of a building, street or gate has fallen once it is worn all the way. Nothing falls before it counts as worn. What is out in the rain loses more and the rest less, and what holds something up stays.",
         "of": "WEAR.RUINED",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
+      {
+        "title": "Moss and cobwebs at a ruin",
+        "tip": "How much of the places where moss, leaves and cobwebs can gather has some on a full ruin. They come bit by bit, and nothing new has any. Worn stone and roads that have moss in them keep it at 0 too.",
+        "of": "WEAR.GROWN",
         "min": 0,
         "max": 1,
         "step": 0.05

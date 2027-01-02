@@ -30,7 +30,7 @@ def dice(*at):
 def pick(row, stage, x, z, patch, drawn):
     """What a label's row says is here, clumped about as the game does."""
     patch = row.get("patch", patch)
-    now = row.get(stage) or row.get("new")
+    now = row.get(stage) or stage == "worn" and row.get("grown") or row.get("new")
     if not now:
         return drawn
     if patch > 1:

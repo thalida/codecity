@@ -24,6 +24,8 @@ public final class PackDraft {
   public enum Stage {
     NEW,
     WORN,
+    /** What it is once something grew over it. How much of it is, the mod says. */
+    GROWN,
     /** What is left where it was. */
     GONE;
 

@@ -46,17 +46,18 @@ class Road:
                     self.put(x, 0, z, *spot)
 
     def cover(self, edge=1):
-        """What gathers on it wherever nothing stands: leaves on some spots, moss on the others. Within
-        `edge` of a side it gets thicker."""
+        """Where something can gather on it, which is wherever nothing stands: leaves on most spots, moss on the
+        others. Past `edge` of a side people walk, so there is room for less."""
         for x, y, z in list(self.blocks):
             lawn = self.blocks[x, y, z] == "minecraft:" + GRASS[0] and (x, y, z) not in self.marks
             if y or lawn or (x, z) in self.swept or (x, 1, z) in self.blocks or self.marks.get((x, y, z)) in GEM_FLOOR:
                 continue
-            side = "edge" if min(x, self.wide - 1 - x) < edge else "road"
-            if (x * 7 + z * 13 + x * z * 5) % 11 < 6:
-                self.put(x, 1, z, "leaf_litter", side + " leaves")
+            if min(x, self.wide - 1 - x) >= edge and (x * 3 + z * 5 + x * z * 7) % 5 == 0:
+                continue
+            if (x * 7 + z * 13 + x * z * 5) % 13 < 7:
+                self.put(x, 1, z, "leaf_litter", "road leaves")
             else:
-                self.put(x, 1, z, "moss_carpet", side + " moss")
+                self.put(x, 1, z, "moss_carpet", "road moss")
 
     def flipped(self):
         """The same road seen in a mirror, for a gate whose sides differ."""
@@ -499,20 +500,15 @@ def pieces(*drawings):
 
 
 def overgrown():
-    """What gathers on a street as it wears, the same in every style."""
+    """What gathers on a street as it wears, the same in every style. How much of it does, the mod says."""
 
-    def over(share, *what):
-        return {"patch": 3, "new": ["air"], "worn": [("air", 100 - share), *what]}
-
-    def leaves(share):
-        return over(share, (LEAF + "2]", share // 3), (LEAF + "4]", share - share // 3))
+    def grows(*what):
+        return {"patch": 3, "new": ["air"], "worn": list(what)}
 
     return {
-        "road moss": over(50, ("moss_carpet", 50)),
-        "edge moss": over(70, ("moss_carpet", 70)),
-        "road leaves": leaves(75),
-        "edge leaves": leaves(92),
-        "plot ground": over(60, ("coarse_dirt", 20), ("moss_block", 40)),
+        "road moss": grows("moss_carpet"),
+        "road leaves": grows((LEAF + "2]", 33), (LEAF + "4]", 67)),
+        "plot ground": grows(("coarse_dirt", 33), ("moss_block", 67)),
     }
 
 

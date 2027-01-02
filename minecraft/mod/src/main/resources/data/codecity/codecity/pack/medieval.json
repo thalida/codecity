@@ -119,9 +119,7 @@
     "road edge",
     "road middle",
     "road moss",
-    "edge moss",
     "road leaves",
-    "edge leaves",
     "plot ground",
     "post foot",
     "post",
@@ -517,7 +515,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 15
@@ -539,7 +537,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 15
@@ -561,7 +559,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "cobbled_deepslate",
               "percent": 50
@@ -593,7 +591,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "moss_carpet",
               "percent": 100
@@ -858,33 +856,10 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 50
-            },
+          "grown": [
             {
               "block": "moss_carpet",
-              "percent": 50
-            }
-          ]
-        },
-        "edge moss": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
               "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 30
-            },
-            {
-              "block": "moss_carpet",
-              "percent": 70
             }
           ]
         },
@@ -896,41 +871,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 25
-            },
+          "grown": [
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 25
+              "percent": 33
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 50
-            }
-          ]
-        },
-        "edge leaves": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 8
-            },
-            {
-              "block": "leaf_litter[segment_amount=2]",
-              "percent": 30
-            },
-            {
-              "block": "leaf_litter[segment_amount=4]",
-              "percent": 62
+              "percent": 67
             }
           ]
         },
@@ -942,18 +890,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 40
-            },
+          "grown": [
             {
               "block": "coarse_dirt",
-              "percent": 20
+              "percent": 33
             },
             {
               "block": "moss_block",
-              "percent": 40
+              "percent": 67
             }
           ]
         },
@@ -2069,7 +2013,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "cobweb",
               "percent": 100
@@ -2083,7 +2027,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 80
@@ -2123,7 +2067,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 70
@@ -2148,6 +2092,16 @@
           "worn": [
             {
               "block": "dark_oak_log",
+              "percent": 81
+            },
+            {
+              "block": "stripped_dark_oak_log",
+              "percent": 19
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_log",
               "percent": 20
             },
             {
@@ -2170,6 +2124,12 @@
           "worn": [
             {
               "block": "dark_oak_log",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_log",
               "percent": 25
             },
             {
@@ -2186,6 +2146,12 @@
             }
           ],
           "worn": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "grown": [
             {
               "block": "dark_oak_planks",
               "percent": 25
@@ -2210,6 +2176,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "deepslate_bricks",
+              "percent": 31
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 69
+            }
+          ],
+          "grown": [
             {
               "block": "deepslate_bricks",
               "percent": 8
@@ -2240,6 +2216,12 @@
           "worn": [
             {
               "block": "cobbled_deepslate",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "cobbled_deepslate",
               "percent": 25
             },
             {
@@ -2264,6 +2246,16 @@
           "worn": [
             {
               "block": "dark_oak_planks",
+              "percent": 75
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 25
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_planks",
               "percent": 19
             },
             {
@@ -2284,6 +2276,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 56
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 44
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_stone_bricks",
               "percent": 14
@@ -2314,6 +2316,16 @@
           "worn": [
             {
               "block": "deepslate_bricks",
+              "percent": 25
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 75
+            }
+          ],
+          "grown": [
+            {
+              "block": "deepslate_bricks",
               "percent": 6
             },
             {
@@ -2334,6 +2346,20 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 30
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 35
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 35
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_stone_bricks",
               "percent": 8
@@ -2362,6 +2388,16 @@
           "worn": [
             {
               "block": "cracked_stone_bricks",
+              "percent": 40
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 60
+            }
+          ],
+          "grown": [
+            {
+              "block": "cracked_stone_bricks",
               "percent": 10
             },
             {
@@ -2382,6 +2418,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 56
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 44
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_stone_bricks",
               "percent": 14
@@ -2406,6 +2452,12 @@
           "worn": [
             {
               "block": "mossy_cobblestone",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "mossy_cobblestone",
               "percent": 25
             },
             {
@@ -2424,6 +2476,12 @@
           "worn": [
             {
               "block": "mossy_cobblestone",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "mossy_cobblestone",
               "percent": 25
             },
             {
@@ -2439,7 +2497,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "wall color",
               "percent": 58
@@ -3214,7 +3272,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 15
@@ -3236,7 +3294,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 15
@@ -3258,7 +3316,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "mud_bricks",
               "percent": 60
@@ -3290,7 +3348,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "moss_carpet",
               "percent": 100
@@ -3555,33 +3613,10 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 50
-            },
+          "grown": [
             {
               "block": "moss_carpet",
-              "percent": 50
-            }
-          ]
-        },
-        "edge moss": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
               "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 30
-            },
-            {
-              "block": "moss_carpet",
-              "percent": 70
             }
           ]
         },
@@ -3593,41 +3628,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 25
-            },
+          "grown": [
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 25
+              "percent": 33
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 50
-            }
-          ]
-        },
-        "edge leaves": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 8
-            },
-            {
-              "block": "leaf_litter[segment_amount=2]",
-              "percent": 30
-            },
-            {
-              "block": "leaf_litter[segment_amount=4]",
-              "percent": 62
+              "percent": 67
             }
           ]
         },
@@ -3639,18 +3647,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 40
-            },
+          "grown": [
             {
               "block": "coarse_dirt",
-              "percent": 20
+              "percent": 33
             },
             {
               "block": "moss_block",
-              "percent": 40
+              "percent": 67
             }
           ]
         },
@@ -4766,7 +4770,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "cobweb",
               "percent": 100
@@ -4780,7 +4784,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 80
@@ -4820,7 +4824,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 70
@@ -4845,6 +4849,16 @@
           "worn": [
             {
               "block": "spruce_log",
+              "percent": 67
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 33
+            }
+          ],
+          "grown": [
+            {
+              "block": "spruce_log",
               "percent": 17
             },
             {
@@ -4867,6 +4881,12 @@
           "worn": [
             {
               "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_planks",
               "percent": 25
             },
             {
@@ -4883,6 +4903,12 @@
             }
           ],
           "worn": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "grown": [
             {
               "block": "dark_oak_planks",
               "percent": 25
@@ -4907,6 +4933,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "granite",
+              "percent": 36
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 64
+            }
+          ],
+          "grown": [
             {
               "block": "granite",
               "percent": 9
@@ -4937,6 +4973,12 @@
           "worn": [
             {
               "block": "mud_bricks",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "mud_bricks",
               "percent": 25
             },
             {
@@ -4961,6 +5003,16 @@
           "worn": [
             {
               "block": "dark_oak_planks",
+              "percent": 75
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 25
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_planks",
               "percent": 19
             },
             {
@@ -4981,6 +5033,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 56
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 44
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_stone_bricks",
               "percent": 14
@@ -5011,6 +5073,12 @@
           "worn": [
             {
               "block": "mud_bricks",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "mud_bricks",
               "percent": 25
             },
             {
@@ -5027,6 +5095,20 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 30
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 35
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 35
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_stone_bricks",
               "percent": 8
@@ -5055,6 +5137,16 @@
           "worn": [
             {
               "block": "cracked_stone_bricks",
+              "percent": 40
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 60
+            }
+          ],
+          "grown": [
+            {
+              "block": "cracked_stone_bricks",
               "percent": 10
             },
             {
@@ -5075,6 +5167,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 56
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 44
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_stone_bricks",
               "percent": 14
@@ -5099,6 +5201,12 @@
           "worn": [
             {
               "block": "mossy_cobblestone",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "mossy_cobblestone",
               "percent": 25
             },
             {
@@ -5117,6 +5225,12 @@
           "worn": [
             {
               "block": "mossy_cobblestone",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "mossy_cobblestone",
               "percent": 25
             },
             {
@@ -5132,7 +5246,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "wall color",
               "percent": 58
@@ -5861,7 +5975,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 15
@@ -5883,7 +5997,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 15
@@ -5905,7 +6019,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "mud_bricks",
               "percent": 50
@@ -5937,7 +6051,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "moss_carpet",
               "percent": 100
@@ -6202,33 +6316,10 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 50
-            },
+          "grown": [
             {
               "block": "moss_carpet",
-              "percent": 50
-            }
-          ]
-        },
-        "edge moss": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
               "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 30
-            },
-            {
-              "block": "moss_carpet",
-              "percent": 70
             }
           ]
         },
@@ -6240,41 +6331,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 25
-            },
+          "grown": [
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 25
+              "percent": 33
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 50
-            }
-          ]
-        },
-        "edge leaves": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 8
-            },
-            {
-              "block": "leaf_litter[segment_amount=2]",
-              "percent": 30
-            },
-            {
-              "block": "leaf_litter[segment_amount=4]",
-              "percent": 62
+              "percent": 67
             }
           ]
         },
@@ -6286,18 +6350,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 40
-            },
+          "grown": [
             {
               "block": "coarse_dirt",
-              "percent": 20
+              "percent": 33
             },
             {
               "block": "moss_block",
-              "percent": 40
+              "percent": 67
             }
           ]
         },
@@ -7413,7 +7473,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "cobweb",
               "percent": 100
@@ -7427,7 +7487,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 80
@@ -7467,7 +7527,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 70
@@ -7492,6 +7552,12 @@
           "worn": [
             {
               "block": "stripped_dark_oak_log",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "stripped_dark_oak_log",
               "percent": 25
             },
             {
@@ -7510,6 +7576,12 @@
           "worn": [
             {
               "block": "dark_oak_log",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_log",
               "percent": 25
             },
             {
@@ -7525,7 +7597,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "dark_oak_planks",
               "percent": 25
@@ -7552,6 +7624,12 @@
           "worn": [
             {
               "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_planks",
               "percent": 25
             },
             {
@@ -7574,6 +7652,12 @@
             }
           ],
           "worn": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "grown": [
             {
               "block": "dark_oak_planks",
               "percent": 25
@@ -7600,6 +7684,12 @@
           "worn": [
             {
               "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_planks",
               "percent": 25
             },
             {
@@ -7616,6 +7706,12 @@
             }
           ],
           "worn": [
+            {
+              "block": "dark_oak_log",
+              "percent": 100
+            }
+          ],
+          "grown": [
             {
               "block": "dark_oak_log",
               "percent": 25
@@ -7642,6 +7738,12 @@
           "worn": [
             {
               "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_planks",
               "percent": 25
             },
             {
@@ -7658,6 +7760,12 @@
             }
           ],
           "worn": [
+            {
+              "block": "granite",
+              "percent": 100
+            }
+          ],
+          "grown": [
             {
               "block": "granite",
               "percent": 25
@@ -7678,6 +7786,12 @@
           "worn": [
             {
               "block": "granite",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "granite",
               "percent": 25
             },
             {
@@ -7694,6 +7808,12 @@
             }
           ],
           "worn": [
+            {
+              "block": "granite",
+              "percent": 100
+            }
+          ],
+          "grown": [
             {
               "block": "granite",
               "percent": 25
@@ -7714,6 +7834,12 @@
           "worn": [
             {
               "block": "granite",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "granite",
               "percent": 25
             },
             {
@@ -7732,6 +7858,12 @@
           "worn": [
             {
               "block": "granite",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "granite",
               "percent": 25
             },
             {
@@ -7747,7 +7879,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "wall color",
               "percent": 58
@@ -8518,7 +8650,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 15
@@ -8540,7 +8672,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 15
@@ -8562,7 +8694,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "cobbled_deepslate",
               "percent": 50
@@ -8594,7 +8726,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "moss_carpet",
               "percent": 100
@@ -8859,33 +8991,10 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 50
-            },
+          "grown": [
             {
               "block": "moss_carpet",
-              "percent": 50
-            }
-          ]
-        },
-        "edge moss": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
               "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 30
-            },
-            {
-              "block": "moss_carpet",
-              "percent": 70
             }
           ]
         },
@@ -8897,41 +9006,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 25
-            },
+          "grown": [
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 25
+              "percent": 33
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 50
-            }
-          ]
-        },
-        "edge leaves": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 8
-            },
-            {
-              "block": "leaf_litter[segment_amount=2]",
-              "percent": 30
-            },
-            {
-              "block": "leaf_litter[segment_amount=4]",
-              "percent": 62
+              "percent": 67
             }
           ]
         },
@@ -8943,18 +9025,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 40
-            },
+          "grown": [
             {
               "block": "coarse_dirt",
-              "percent": 20
+              "percent": 33
             },
             {
               "block": "moss_block",
-              "percent": 40
+              "percent": 67
             }
           ]
         },
@@ -10062,7 +10140,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "cobweb",
               "percent": 100
@@ -10076,7 +10154,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 80
@@ -10116,7 +10194,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 70
@@ -10141,6 +10219,16 @@
           "worn": [
             {
               "block": "dark_oak_log",
+              "percent": 81
+            },
+            {
+              "block": "stripped_dark_oak_log",
+              "percent": 19
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_log",
               "percent": 20
             },
             {
@@ -10163,6 +10251,12 @@
           "worn": [
             {
               "block": "dark_oak_log",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_log",
               "percent": 25
             },
             {
@@ -10179,6 +10273,12 @@
             }
           ],
           "worn": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "grown": [
             {
               "block": "dark_oak_planks",
               "percent": 25
@@ -10203,6 +10303,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "deepslate_bricks",
+              "percent": 31
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 69
+            }
+          ],
+          "grown": [
             {
               "block": "deepslate_bricks",
               "percent": 8
@@ -10233,6 +10343,12 @@
           "worn": [
             {
               "block": "cobbled_deepslate",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "cobbled_deepslate",
               "percent": 25
             },
             {
@@ -10257,6 +10373,16 @@
           "worn": [
             {
               "block": "dark_oak_planks",
+              "percent": 75
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 25
+            }
+          ],
+          "grown": [
+            {
+              "block": "dark_oak_planks",
               "percent": 19
             },
             {
@@ -10277,6 +10403,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "calcite",
+              "percent": 49
+            },
+            {
+              "block": "diorite",
+              "percent": 51
+            }
+          ],
+          "grown": [
             {
               "block": "calcite",
               "percent": 12
@@ -10307,6 +10443,16 @@
           "worn": [
             {
               "block": "deepslate_bricks",
+              "percent": 25
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 75
+            }
+          ],
+          "grown": [
+            {
+              "block": "deepslate_bricks",
               "percent": 6
             },
             {
@@ -10327,6 +10473,20 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 30
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 35
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 35
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_stone_bricks",
               "percent": 8
@@ -10355,6 +10515,12 @@
           "worn": [
             {
               "block": "mud_bricks",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "mud_bricks",
               "percent": 25
             },
             {
@@ -10371,6 +10537,12 @@
             }
           ],
           "worn": [
+            {
+              "block": "mud_bricks",
+              "percent": 100
+            }
+          ],
+          "grown": [
             {
               "block": "mud_bricks",
               "percent": 25
@@ -10391,6 +10563,12 @@
           "worn": [
             {
               "block": "mossy_cobblestone",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "mossy_cobblestone",
               "percent": 25
             },
             {
@@ -10409,6 +10587,12 @@
           "worn": [
             {
               "block": "mossy_cobblestone",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "mossy_cobblestone",
               "percent": 25
             },
             {
@@ -10424,7 +10608,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "wall color",
               "percent": 58

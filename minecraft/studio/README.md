@@ -32,7 +32,7 @@ looks good. Check one pack at a time: two at once trip over each other.
   never. Every size a file can have needs at least one.
 - **A label** says a block may change. **A palette** says what it is made of when `new`, when `worn`, and what is left when it is
   `gone`. Without worn blocks it never looks worn, and without gone ones it never falls, as with what holds a building up.
-  `all` is for what goes completely, such as windows: none of it is left on a ruin. Where all blocks of a label shine, it is a lamp: it gets darker from one to the next, down to what a ruin keeps, and their percent doesn't count. What comes with age is air when new. **The mod says when**, never the pack.
+  `all` is for what goes completely, such as windows: none of it is left on a ruin. Where all blocks of a label shine, it is a lamp: it gets darker from one to the next, down to what a ruin keeps, and their percent doesn't count. What comes with age is air when new. Moss and cobwebs are written as `grown`, what a block is with something over it. **The mod says when and how much**, never the pack.
 - A block keeps its form: stairs stay stairs. Give stairs, slabs and walls a label of their own if a mix has blocks without them.
 - `patch` says how many blocks change together: 1 is each alone.
 - `wall color` and `window` are filled in by the file's color, so every building needs some of both.
@@ -66,9 +66,9 @@ block right behind it, and fills everything else inside with black, the same way
 style. That block turns gray and then black as the file ages. It also adds
 cobwebs, moss and creeping bushes for old age. Its labels are
 `window light`, `cobweb`,
-`creeping bush`, `bush tips`, and a `mossy` twin of each label that moss grows on. Each palette says which blocks those are, and the editor can change them. How much
-overgrowth a building gets is in `styles/shared/ruins.py`, the same for every style. A label can have its own patch size there too: 1
-lets every light fade on its own.
+`creeping bush`, `bush tips`, and a `mossy` twin of each label that moss grows on. Each palette says which blocks those are, and the editor can change them. Where
+it can grow is in `styles/shared/ruins.py`, the same for every style, and how many of those places have some on a ruin is a setting of the mod
+(**Moss and cobwebs at a ruin**). A label can have its own patch size there too: 1 lets every light fade on its own.
 
 Which light is brightest depends on the glass in front of it, so each file color has its own row
 under `lights` in a palette, and `LIT` in `styles/shared/ruins.py` says which froglight goes with which. A color

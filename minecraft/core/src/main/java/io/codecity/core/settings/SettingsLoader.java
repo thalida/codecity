@@ -161,6 +161,11 @@ public final class SettingsLoader {
     return number(world, "WEAR", "RUINED");
   }
 
+  /** How much of where moss, leaves and cobwebs can gather has them on a full ruin. */
+  public static double grown() {
+    return number(world, "WEAR", "GROWN");
+  }
+
   /** How much of its light, color and sound something keeps on a full ruin, from 0 to 1. */
   public static double ruinKeeps() {
     return number(world, "WEAR", "KEEPS");

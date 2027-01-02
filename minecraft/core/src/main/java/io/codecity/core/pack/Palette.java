@@ -30,10 +30,15 @@ public final class Palette {
   /**
    * What one label is made of as it goes from new to worn to gone.
    *
+   * @param grown what moss and cobwebs make of it, or nothing where none gather
    * @param gone what is left where a worn one fell, or nothing if it never does
    * @param all whether all of it is gone in the end, as with lights, and not only so much
    */
-  private record Look(List<Choice> fresh, List<Choice> worn, List<Choice> gone, boolean all) {
+  private record Look(
+      List<Choice> fresh, List<Choice> worn, List<Choice> grown, List<Choice> gone,
+      boolean all) {
+    private static final Look NONE = new Look(List.of(), List.of(), List.of(), List.of(), false);
+
     private boolean comesWithAge() {
       return fresh.stream().anyMatch(c -> c.block().equals(AIR));
     }
@@ -115,7 +120,8 @@ public final class Palette {
         WALL,
         new Look(
             List.of(new Choice(BuildingColors.ofFamily(color, ColorStep.VIVID), 100)),
-            List.of(new Choice(BuildingColors.ofFamily(color, ColorStep.FADED), 100)), List.of(), false));
+            List.of(new Choice(BuildingColors.ofFamily(color, ColorStep.FADED), 100)), List.of(),
+            List.of(), false));
   }
 
   /** Only the file's color, for a pack without palettes. */
@@ -140,15 +146,17 @@ public final class Palette {
   /** What the pack leaves out stays as it is: a wall keeps its hue, and the rest never changes. */
   private void read(PackDraft pack, String name, Rows kind, String row, String label) {
     if (!pack.rows(name, kind).contains(row)) return;
-    Look plain = rows.getOrDefault(label, new Look(List.of(), List.of(), List.of(), false));
+    Look plain = rows.getOrDefault(label, Look.NONE);
     List<Choice> fresh = pack.blocks(name, kind, row, Stage.NEW);
     List<Choice> worn = pack.blocks(name, kind, row, Stage.WORN);
+    List<Choice> grown = pack.blocks(name, kind, row, Stage.GROWN);
     List<Choice> gone = pack.blocks(name, kind, row, Stage.GONE);
     rows.put(
         label,
         new Look(
             fresh.isEmpty() ? plain.fresh : fresh, worn.isEmpty() ? plain.worn : worn,
-            gone.isEmpty() ? plain.gone : gone, plain.all || pack.all(name, kind, row)));
+            grown.isEmpty() ? plain.grown : grown, gone.isEmpty() ? plain.gone : gone,
+            plain.all || pack.all(name, kind, row)));
   }
 
   /** The same without anything falling out, for the parts something else still rests on. */
@@ -190,17 +198,15 @@ public final class Palette {
     rows.forEach((label, look) -> lamps.put(label, look.dims(light)));
     Map<Line, Map<Long, Patch>> lines = new LinkedHashMap<>();
     Map<K, Patch> of = new HashMap<>();
+    Map<K, Patch> under = new HashMap<>();
     spots.forEach(
         (k, s) -> {
           Look look = rows.get(s.label);
           if (look == null) return;
-          Patch p =
-              lines.computeIfAbsent(line(s, look), l -> new LinkedHashMap<>())
-                  .computeIfAbsent(patchAt(patch(s.label), file, s.x, s.y, s.z), Patch::new);
-          p.many++;
-          // Every window goes by how worn the building is, and none sooner for being damp.
-          if (s.damp && !s.label.equals(LIGHT)) p.damp++;
-          of.put(k, p);
+          long id = patchAt(patch(s.label), file, s.x, s.y, s.z);
+          of.put(k, join(lines, line(s, look), id, s));
+          if (!look.grown.isEmpty())
+            under.put(k, join(lines, new Line("over " + s.label, false, s.part), id, s));
         });
     double lead = SettingsLoader.wearLead();
     Map<Patch, Double> turns = new IdentityHashMap<>();
@@ -209,17 +215,31 @@ public final class Palette {
           Turns.of(
               line.values(), p -> part(p.id, 1) - lead * p.damp / p.many, p -> p.many,
               p -> part(p.id, 6)));
+    double grown = SettingsLoader.grown() * worn;
     Map<K, String> out = new HashMap<>();
     of.forEach(
         (k, p) -> {
           String label = spots.get(k).label;
           Look look = rows.get(label);
-          Optional<String> block = block(look, turns.get(p), p.id);
-          if (lamps.get(label) && !fell(look, turns.get(p)))
+          double turn = turns.get(p);
+          Optional<String> block;
+          if (!fell(look, turn) && under.containsKey(k) && turns.get(under.get(k)) < grown)
+            block = block(look.grown, turn, p.id);
+          else if (!fell(look, turn) && lamps.get(label))
             block = pick(look.fresh, part(p.id, 2)).map(b -> dimmed(look, b, p.id, light));
+          else block = block(stage(look, turn), turn, p.id);
           block.ifPresent(b -> out.put(k, b));
         });
     return out;
+  }
+
+  private static Patch join(Map<Line, Map<Long, Patch>> lines, Line line, long id, Spot s) {
+    Patch p =
+        lines.computeIfAbsent(line, l -> new LinkedHashMap<>()).computeIfAbsent(id, Patch::new);
+    p.many++;
+    // Every window goes by how worn the building is, and none sooner for being damp.
+    if (s.damp && !s.label.equals(LIGHT)) p.damp++;
+    return p;
   }
 
   private static Line line(Spot s, Look look) {
@@ -227,13 +247,14 @@ public final class Palette {
     return new Line(own ? s.label : "", look.falls(), s.part);
   }
 
-  private Optional<String> block(Look look, double turn, long patch) {
-    return pick(stage(look, turn), part(patch, 2))
+  private Optional<String> block(List<Choice> from, double turn, long patch) {
+    return pick(from, part(patch, 2))
         .flatMap(
             b -> {
               Look wall = rows.get(WALL);
-              if (!b.equals(WALL) || wall == look) return Optional.of(b);
-              return wall == null ? Optional.empty() : block(wall, turn, patch);
+              List<Choice> now = wall == null ? List.of() : stage(wall, turn);
+              return !b.equals(WALL) || now == from
+                  ? Optional.of(b) : pick(now, part(patch, 2));
             });
   }
 

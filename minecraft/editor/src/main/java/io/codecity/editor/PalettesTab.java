@@ -18,9 +18,11 @@ final class PalettesTab extends EditorScreen.Tab {
   private static final int CELL = 24;
   private static final int NAMES = 100;
   private static final Map<Stage, String> SAYS =
-      Map.of(Stage.NEW, "New", Stage.WORN, "Worn", Stage.GONE, "Gone");
+      Map.of(Stage.NEW, "New", Stage.WORN, "Worn", Stage.GROWN, "Grown over", Stage.GONE, "Gone");
   private static final Map<Stage, String> WHEN =
-      Map.of(Stage.NEW, "empty: as drawn", Stage.WORN, "what it wears into", Stage.GONE, "what is left");
+      Map.of(
+          Stage.NEW, "empty: as drawn", Stage.WORN, "what it wears into", Stage.GROWN, "with moss",
+          Stage.GONE, "what is left");
   private static final Map<Rows, String> PAGES = new LinkedHashMap<>();
 
   static {
