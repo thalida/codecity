@@ -814,7 +814,7 @@
       },
       {
         "title": "Glow of pictures and patterns",
-        "tip": "How strongly the pictures on buildings shine by themselves, and the letters and patterns of other files. At 0 only the light around them shows them. They lose the same share of it with wear.",
+        "tip": "How strongly the pictures on buildings shine by themselves, and the letters and patterns of other files. At 0 only the light around them shows them. Wear makes all of them darker by the same share.",
         "of": "BUILDINGS.MEDIA_EMISSION",
         "min": 0,
         "max": 1,
