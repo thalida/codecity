@@ -197,17 +197,16 @@
     "PLAINS": {
       "HILLS": 10,
       "LEVEL": 2,
-      "RISE": 60,
+      "SLOPE": 0.25,
       "WIDTH": 1,
       "WALL": 48
     },
     "WATER": {
-      "PONDS": 3,
-      "WIDTH": 2,
-      "TRIES": 24,
+      "SHARE": 1.5,
       "GAPS": 2,
       "GAP_WIDTH": 12,
       "AWAY": 5,
+      "UNEVEN": 0.4,
       "FALL": 0.9,
       "MIST": 1
     },
@@ -232,8 +231,7 @@
       "DEEP_4": "minecraft:deepslate"
     },
     "BENCHES": {
-      "MANY": 8,
-      "APART": 45
+      "APART": 100
     },
     "UNDERSIDE": {
       "WAVES": 1,
@@ -287,8 +285,8 @@
       "SOFT": 5,
       "FROM": 0.55,
       "GRASS": 1,
-      "CALM": 24,
-      "DRIFTS": 1,
+      "PATCHES": 60,
+      "STEP": 2,
       "ERAS": 48,
       "GRASS_COLOR": "#3f9c86",
       "GRASS_COLOR_2": "#6d7fc0",
@@ -376,8 +374,6 @@
     "LOBBY": {
       "GROUND": 60,
       "LEVEL": 1,
-      "RISE": 12,
-      "CALM": 3,
       "PLANTS": 2,
       "ATLAS_COLOR": "#ffdf94",
       "ATLAS_EDGE": "#4a2509",
@@ -1327,23 +1323,39 @@
         "step": 1
       },
       {
+        "title": "Slope of the land",
+        "tip": "How many blocks the land may rise or fall for each block away from a street, a plot or a lake. Lakes get deeper as fast. Lower is gentler. Shows the next time the city is rebuilt.",
+        "of": "PLAINS.SLOPE",
+        "min": 0.05,
+        "max": 1,
+        "step": 0.05
+      },
+      {
         "title": "Lakes",
-        "tip": "How many lakes there are with land all around them. As many more spill over the edge. Shows the next time the city is rebuilt.",
-        "of": "WATER.PONDS",
+        "tip": "How much of the land outside the city is water, in percent. Lakes of all sizes are added until it is, and spill over where they reach the edge. At 0 there are none. Shows the next time the city is rebuilt. The lobby's small island has more for its size.",
+        "of": "WATER.SHARE",
         "min": 0,
-        "max": 16,
-        "step": 1,
+        "max": 20,
+        "step": 0.5,
         "with": {
-          "WATER.SPILLING": 1
+          "LOBBY.WATER": 2
         }
       },
       {
-        "title": "Benches",
-        "tip": "How many benches a middling island has, beside water, at its edge and on hills that look over the city. Bigger ones have more, and at 0 there are none. Shows the next time the city is rebuilt.",
-        "of": "BENCHES.MANY",
+        "title": "How uneven lakes are",
+        "tip": "How far their shores are from round, their beds from even and the ends of waterfalls from straight. Shows the next time the city is rebuilt.",
+        "of": "WATER.UNEVEN",
         "min": 0,
-        "max": 30,
-        "step": 1
+        "max": 0.8,
+        "step": 0.05
+      },
+      {
+        "title": "Benches",
+        "tip": "How many blocks there are between any two benches. They stand wherever there is a good view: of water, over the edge or back at the city. At 0 there are none. Shows the next time the city is rebuilt.",
+        "of": "BENCHES.APART",
+        "min": 0,
+        "max": 400,
+        "step": 5
       },
       {
         "title": "Blocks of the land",
@@ -1391,6 +1403,25 @@
           "Ore 6": "UNDERSIDE.GEM_6",
           "Ore 7": "UNDERSIDE.GEM_7"
         }
+      },
+      {
+        "title": "Size of patches",
+        "tip": "About how many blocks wide an area of one kind of ground is. Patches of plants, and everything smaller, follow it. Shows the next time the city is rebuilt.",
+        "of": "WILD.PATCHES",
+        "min": 10,
+        "max": 200,
+        "step": 5,
+        "with": {
+          "WILD.DRIFTS": 0.01666667
+        }
+      },
+      {
+        "title": "Steps in size",
+        "tip": "How many times as big each size of patch is as the next smaller one, and a usual lake as the smallest. Higher gives more small ones between the big ones. Shows the next time the city is rebuilt.",
+        "of": "WILD.STEP",
+        "min": 1.5,
+        "max": 4,
+        "step": 0.1
       },
       {
         "title": "Plants, rocks and crystals",
