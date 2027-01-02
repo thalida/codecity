@@ -21,6 +21,14 @@ class AllayLookTest {
   }
 
   @Test
+  void moreCommitsNeverMeanFewerSparkles() {
+    AllayLook look = SettingsLoader.allays();
+    assertEquals(look.left(), look.around(new Amount(0)));
+    for (double share = 0.1; share <= 1; share += 0.1)
+      assertTrue(look.around(new Amount(share)) > look.around(new Amount(share - 0.1)));
+  }
+
+  @Test
   void aSparkleGoesOutByTheEndOfItsTrail() {
     for (double share : new double[] {0, 0.5, 1}) {
       AllayLook.Trail trail = SettingsLoader.allays().trail(new Amount(share));

@@ -702,14 +702,15 @@ public final class Allays {
       Nearest<CityForest.Standing> tree, double bright, Path path, Vec3 eye) {
     int hue = PEOPLE.get(path.who).hue();
     Flyer flyer = FLYERS.get(path.who);
-    for (int i = 0; i < look.left(); i++) {
-      double turns = now / look.stay() + path.phase + (double) i / look.left();
+    int many = look.around(amount(path.who));
+    for (int i = 0; i < many; i++) {
+      double turns = now / look.stay() + path.phase + (double) i / many;
       long turn = (long) Math.floor(turns);
       double age = turns - turn;
       double born = now - age * look.stay();
       if (!look.stays(i) && (flyer == null || !flyer.was(tree.what(), born))) continue;
       long own = tree.what().tree().seed() * 31 + path.who.hashCode();
-      SplittableRandom luck = new SplittableRandom(own * 31 + turn * look.left() + i);
+      SplittableRandom luck = new SplittableRandom(own * 31 + turn * many + i);
       Place on = path.spiral.on(luck.nextDouble(), luck.nextDouble(2 * Math.PI));
       double up = look.drift() * age;
       int near = (int) Math.round(look.hues() * (2 * luck.nextDouble() - 1));

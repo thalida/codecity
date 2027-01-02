@@ -789,6 +789,7 @@ public final class SettingsLoader {
         number(world, own, "LEFT_STAY"),
         number(world, web, "BOB_AMPLITUDE") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "BOB_SPEED"),
+        (int) Math.round(number(world, own, "LEFT_MOST")),
         number(world, web, "EMISSION_STRENGTH"),
         number(world, web, "PULSE_AMPLITUDE"),
         number(world, web, "PULSE_SPEED"),

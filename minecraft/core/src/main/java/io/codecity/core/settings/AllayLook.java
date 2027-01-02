@@ -15,8 +15,9 @@ import io.codecity.core.tree.Flight;
  * @param behind how many times farther away trees behind someone count as
  * @param burst how many sparkles show where one comes or goes at once
  * @param burstLasts how many seconds those stay
- * @param left how many sparkles are around a tree for each that circles it
- * @param away the same for each of its authors whose own is somewhere else
+ * @param left how many sparkles are around a tree for the smallest one that circles it
+ * @param leftMost the same for the biggest
+ * @param away the same as left for each of its authors whose own is somewhere else
  * @param leftSize how big one of those starts, in blocks
  * @param stay how many seconds one of those takes to come and go
  * @param bob how far they drift up and down, in blocks
@@ -44,7 +45,7 @@ public record AllayLook(
     boolean shown, double least, double most, Flight.Rules flies, boolean comes, boolean moves,
     int among, double behind,
     int burst,
-    double burstLasts, int left, int away, double leftSize, double stay, double bob, double bobSpeed,
+    double burstLasts, int left, int leftMost, int away, double leftSize, double stay, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double turns,
     double low, double high, double near, double far, double narrow,
     double growsFrom, double seen, double above, Trail small, Trail big, boolean shapes,
@@ -103,6 +104,11 @@ public record AllayLook(
   /** @param person how much an author made of it */
   public double size(Amount person) {
     return person.between(least, most);
+  }
+
+  /** How many sparkles someone has around a tree while theirs circles it. */
+  public int around(Amount person) {
+    return (int) Math.round(person.between(left, leftMost));
   }
 
   /** Whether this one of the sparkles on a tree is there without an allay. They are spread out. */

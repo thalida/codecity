@@ -1765,7 +1765,7 @@
       },
       {
         "title": "Sparkles",
-        "tip": "How many sparkles twinkle around a tree for each allay that is circling it, in its color. The ones on their trails and when they come follow it.",
+        "tip": "How many sparkles twinkle around a tree for each allay that is circling it, in its color. Whoever made the fewest commits gets this many, and whoever made the most twice as many. The ones on their trails and when they come follow it.",
         "of": "ALLAYS.LEFT",
         "min": 0,
         "max": 60,
@@ -1774,6 +1774,7 @@
           "ALLAYS.LEFT_AWAY": 0.5,
           "ALLAYS.BURST": 0.75,
           "ALLAYS.SPARKLES": 0.08333333,
+          "ALLAYS.LEFT_MOST": 2,
           "ALLAYS.SPARKLES_SMALL": 0.04166667
         }
       }
