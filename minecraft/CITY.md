@@ -200,11 +200,9 @@ These are yours from before this page, but for what is marked as mine.
   end. A gate has a shape of its own, so its outline alone shows its era, as with
   buildings (Yours, 2027-01-02). An arch is a proper round one at any height, never angular (Yours, 2027-01-02).
   A style's gates lead up to its grandest one step by step, and the largest have the same heft in every style. The gates of
-  Medieval and Aetherpunk were redrawn for that and are approved as they are (Yours, 2027-01-02. To build, as they are not
-  in the game yet). The obsidian cap over
-  Aetherpunk's arches "looks a little weird" (Yours, 2027-01-02. To build): only a thin setting around the jewel is obsidian,
-  and the arch is of the same stone as its legs (Mine). Little towers that rise with the arch lead up to the great ones in both (Mine).
-  Modern's largest gets redrawn: a thicker, higher white ring between tall fins with glass and crystal (Yours, 2027-01-02. To build).
+  Medieval, Modern and Aetherpunk were redrawn for that, and all gates are approved as they are (Yours, 2027-01-02). Smaller
+  towers or fins that rise with the arch lead up to the great ones. In Aetherpunk, only a thin setting around the jewel is
+  obsidian, and the arch is of the same stone as its legs (Mine).
 - **Every street can be walked,** through its gate and up to every door, however worn and overgrown.
 - **Even a ruin stands:** it has gaps and holes, nothing floats, and it still shows its file's color.
 
