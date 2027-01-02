@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
@@ -99,11 +100,12 @@ public final class Palette {
 
   /**
    * @param wear from 0, new, to 1, a full ruin
-   * @param part how far it is to the next style, from 0
+   * @param turned the labels of what is made as in the next style by now, as {@link #turned} has them
    */
-  public Palette(PackDraft pack, String name, String color, double wear, double part) {
+  public Palette(
+      PackDraft pack, String name, String color, double wear, List<String> turned) {
     this(color, wear, pack.patch(name));
-    labels(pack, name, part);
+    labels(pack, name, turned);
     read(pack, name, Rows.WALLS, color, WALL);
     read(pack, name, Rows.WINDOWS, color, WINDOW);
     if (rows.containsKey(LIGHT)) read(pack, name, Rows.LIGHTS, color, LIGHT);
@@ -134,15 +136,15 @@ public final class Palette {
 
   /** For what belongs to no single file, such as a street, so has no file color. */
   public static Palette uncolored(
-      PackDraft pack, Optional<String> name, double wear, double part) {
+      PackDraft pack, Optional<String> name, double wear, List<String> turned) {
     Palette p = new Palette(wear, name.map(pack::patch).orElse(1), true);
-    name.ifPresent(n -> p.labels(pack, n, part));
+    name.ifPresent(n -> p.labels(pack, n, turned));
     return p;
   }
 
-  private void labels(PackDraft pack, String name, double part) {
+  private void labels(PackDraft pack, String name, List<String> turned) {
     for (String label : pack.rows(name, Rows.LABELS)) label(pack, name, label);
-    pack.next().ifPresent(n -> turned(pack, n, part).forEach(l -> {
+    pack.next().ifPresent(n -> turned.forEach(l -> {
       rows.remove(l);
       patches.remove(l);
       label(pack, n, l);
@@ -152,10 +154,16 @@ public final class Palette {
   /**
    * The parts that are made as in the next style by now. Each is there as a whole or not at all, and
    * what moss grows on goes with the part it is on.
+   *
+   * @param part how far it is to the next style, from 0
+   * @param has whether there is anything with this label, as what isn't there can't turn
    */
-  private static List<String> turned(PackDraft pack, String next, double part) {
-    List<String> all = pack.rows(next, Rows.LABELS);
-    List<String> own = all.stream().filter(l -> !l.startsWith(MOSSY)).toList();
+  public static List<String> turned(PackDraft pack, double part, Predicate<String> has) {
+    List<String> all = pack.next().map(n -> pack.rows(n, Rows.LABELS)).orElse(List.of());
+    List<String> own =
+        all.stream()
+            .filter(l -> !l.startsWith(MOSSY) && (has.test(l) || has.test(MOSSY + l)))
+            .toList();
     List<String> now = own.subList(0, new Amount(part).step(own.size() + 1));
     return all.stream()
         .filter(l -> now.contains(l.startsWith(MOSSY) ? l.substring(MOSSY.length()) : l))

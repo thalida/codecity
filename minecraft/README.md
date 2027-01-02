@@ -149,7 +149,7 @@ few repos written down, so a change shows what it does to all of them.
 
 **Styles blend into the next.** One palette of a pack can say what parts turn into on the way to
 the next style, here called `Next`. No building is made of it. The farther a file is, the more of
-its rows take the place of the usual ones, from the top, always a whole part at a time. Streets and
+its rows take the place of the usual ones, from the top, always a whole part at a time. What a building doesn't have is skipped. Streets and
 gates do the same. Put first what only shows from close by, and last what the style is known by.
 How far a file is goes by the day: 0 when it just got to its style, and 1 would be the next one.
 

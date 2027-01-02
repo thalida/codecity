@@ -1,5 +1,8 @@
 package io.codecity.mod.pack;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import io.codecity.core.amount.Amount;
 import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.Grow.Span;
@@ -43,6 +46,9 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   private static final int UPPER = 3;
   /** As high as you walk up without a jump, in blocks. */
   private static final double STEP = 0.5;
+  /** The labels on any piece of a pack's streets. They turn together, a road and its crossing too. */
+  private static final LoadingCache<BuildingPack, Set<String>> ON_STREETS =
+      CacheBuilder.newBuilder().weakKeys().build(CacheLoader.from(BuildingPack::onStreets));
 
   /**
    * What CodeCity knows about a file.
@@ -175,16 +181,28 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
         .map(p -> new Materials(p, part));
   }
 
-  private Palette paint(Optional<Materials> of, String color, double wear) {
+  private Palette paint(Optional<Materials> of, Building b, String color, double wear) {
     return of
-        .map(m -> new Palette(draft, m.palette(), color, wear, m.part()))
+        .map(m -> new Palette(draft, m.palette(), color, wear, turned(m, b::uses)))
         .orElseGet(() -> Palette.plain(color, wear));
+  }
+
+  private List<String> turned(Materials m, Predicate<String> has) {
+    return Palette.turned(draft, m.part(), has);
+  }
+
+  private Set<String> onStreets() {
+    Set<String> out = new HashSet<>();
+    for (Building b : buildings.values())
+      if (b.use() != Use.BUILDING && b.use() != Use.BILLBOARD)
+        b.marks().keySet().forEach(p -> out.add(b.label(p)));
+    return out;
   }
 
   /** One of the fitting buildings, in a palette of choice. Without one, only the file's color. */
   public Made make(Wanted w, String name, Optional<Materials> palette, Builder builder) {
-    Palette paint = paint(palette, w.color, w.wear);
     Building b = buildings.get(name);
+    Palette paint = paint(palette, b, w.color, w.wear);
     Grown grown = b.shape().on(w.plot, w.floors, w.file).orElseThrow();
     Vec3i size = new Vec3i(grown.x().length, grown.y().length, grown.z().length);
     // Right at the street, with any room left behind it.
@@ -243,7 +261,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
               if (covered(b, from)) covers.add(to);
             });
     return new Framed(
-        builder.build(b, grown, paint(palette, w.color, w.wear), w.file), picture(covers));
+        builder.build(b, grown, paint(palette, b, w.color, w.wear), w.file), picture(covers));
   }
 
   /**
@@ -358,7 +376,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Grown grown = slices(b, g).orElseThrow();
     Palette paint = Palette.uncolored(
             draft, palette.map(Materials::palette), g.wear,
-            palette.map(Materials::part).orElse(0.0));
+            palette.map(m -> turned(m, ON_STREETS.getUnchecked(this)::contains)).orElse(List.of()));
     BlockPos at =
         new BlockPos((g.wide - grown.x().length) / 2, -b.ground(), g.deep - grown.z().length);
     Map<BlockPos, BlockState> blocks = built(b, grown, at, paint, g.seed, builder);
@@ -456,7 +474,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
 
   private Entrance entrance(Building b) {
     int from = b.entrance();
-    Palette any = Palette.uncolored(draft, draft.palettes().stream().findFirst(), 0, 0);
+    Palette any = Palette.uncolored(draft, draft.palettes().stream().findFirst(), 0, List.of());
     int high = 0;
     double top = 0;
     for (BlockPos p : b.blocks().keySet()) {

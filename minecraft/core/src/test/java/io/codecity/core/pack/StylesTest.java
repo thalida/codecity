@@ -49,7 +49,7 @@ class StylesTest {
 
   private static Map<String, Long> made(PackDraft pack, String palette, String label, int wear) {
     Map<Integer, String> now =
-        CUBE.of(new Palette(pack, palette, "red", wear / 100.0, 0), label);
+        CUBE.of(new Palette(pack, palette, "red", wear / 100.0, List.of()), label);
     Map<String, Integer> spots = new TreeMap<>();
     for (int i = 0; i < CUBE.size(); i++)
       spots.merge(now.getOrDefault(i, "as drawn"), 1, Integer::sum);
