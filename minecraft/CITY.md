@@ -172,9 +172,9 @@ These are yours from before this page, but for what is marked as mine.
 
 - **The city has one story:** it began magical and medieval, and grew into a glowing future. Every style has some of that magic
   in its own form.
-- **Everything built stands for something in the code.** Only lights and small things beside a street are free, one block of
-  ground and at most two high. No trees on plots or in streets, as a tree is a commit.
-- **No code symbols** anywhere: no editor windows, brackets, server racks or loading bars. The whole city already is the code.
+- **Everything built stands for something in the code.** Only lights and small things beside a street are free (how small is mine: one block
+  of ground and at most two high). No trees on plots or in streets, as a tree is a commit.
+- **No code symbols** anywhere: no editor windows, brackets, server racks or loading bars. The whole city already is the code (Mine).
 - **Only Minecraft's own blocks.**
 - **The file's color** is on the walls of every building in one of 11 colors, and on its glass, easy to see new and worn.
 - **You never see inside.** Behind the glass is light and then black, and windows are never boarded up.
@@ -184,7 +184,7 @@ These are yours from before this page, but for what is marked as mine.
 - **No yards and no sidewalks,** and nothing marks where a plot ends. Buildings stand right at the street with plain grass
   around them.
 - **Every street** has a curb, lamps that dim (that none ever goes missing was mine, and is open), a gate small on a lane and grand on a wide street, and a wall at its far
-  end. No two gates are alike.
+  end. No two gates are alike (Mine).
 - **Every street can be walked,** through its gate and up to every door, however worn and overgrown.
 - **Even a ruin stands:** it has gaps and holes, nothing floats, and it still shows its file's color.
 
