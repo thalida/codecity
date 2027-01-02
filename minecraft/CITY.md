@@ -184,11 +184,11 @@ These are yours, from before this page or from 2027-01-02, but for what is marke
 - **Each feels like a good Minecraft build,** from all four sides. It follows real ones, matches its era, fits next to the other
   buildings, and has an outline no other has.
 - **It makes sense from the inside out.** Every floor shows on the outside, by a line or a gap, and balconies line up with the
-  floors. So you can count them, and they are the file's lines (Mine). To build: checked only in Aetherpunk's redrawn ones.
+  floors. A floor stands for some of the file's lines, so you can count them (Mine). To build: checked only in Aetherpunk's redrawn ones.
 - **You never see inside.** Behind the glass is light and then black, and windows are never boarded up.
 - **The file's color** is on its walls and glass, one of 11, easy to see new and worn.
-- **You can tell the front:** the back is plain, and the sides are a little plainer than the front (Mine).
-- **A chimney shows its smoke** and never its fire (Mine).
+- **You can tell the front:** the back is plain, and the sides are a little plainer than the front.
+- **A chimney shows its smoke** and never its fire.
 - **No yards and no sidewalks.** Buildings stand right at the street, with plain grass around them and nothing that marks a plot.
 
 **Streets and gates**
