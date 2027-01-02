@@ -57,11 +57,10 @@ final class Folders {
     return out;
   }
 
-  /** @param around of the folder it is in, for what its own files can't say */
+  /** @param around of the folder it is in, for the look of what its own files can't say */
   static Work work(List<FileFacts> files, Work around, Eras styles, double outliers) {
-    Integer weeks = weeks(files, styles);
-    if (weeks == null) weeks = around.weeks();
-    if (files.isEmpty()) return Work.of(weeks, around, styles, around.wear(), null, around.usual());
+    // It looks like the street it leaves, but says nothing about files that aren't in it.
+    if (files.isEmpty()) return Work.of(null, around, styles, around.wear(), null, null);
     Long edited =
         files.stream()
             .map(f -> f.work().edited()).filter(Objects::nonNull).max(Long::compare).orElse(null);
@@ -82,7 +81,7 @@ final class Folders {
       dated += part;
     }
     return Work.of(
-        weeks, around, styles, wear / (last - first), edited,
+        weeks(files, styles), around, styles, wear / (last - first), edited,
         dated > 0 ? Math.round(days / dated) : null);
   }
 

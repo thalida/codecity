@@ -737,10 +737,10 @@ folder | d0/d1/d1/d1 | d1 | BlockRect[minX=-122, minZ=-152, maxX=-117, maxZ=-102
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.064852 | Fresh | 6% | no edits for avg 2 months
  | 2 | [2 files] | [Edited Oct 22, 2026]
 folder | d0/d1/d1/d2 | d2 | BlockRect[minX=-71, minZ=-188, maxX=-66, maxZ=-152] | 4 | 1 | 0.000000
- | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.250000 | A little worn | 25% | last edit unknown
+ | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | 1 | [1 file] | [date unknown]
 folder | d0/d1/d1/d3 | d3 | BlockRect[minX=-70, minZ=-152, maxX=-65, maxZ=-127] | 4 | 1 | 0.000000
- | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.250000 | A little worn | 25% | last edit unknown
+ | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | 1 | [1 file] | [date unknown]
 folder | d0/d1/d1/d4 | d4 | BlockRect[minX=-43, minZ=-152, maxX=-38, maxZ=-118] | 4 | 1 | 0.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across avg 11 weeks | 0.152971 | A little worn | 15% | no edits for avg 5 months
@@ -755,10 +755,10 @@ folder | d1/d0/d0/d2 | d2 | BlockRect[minX=240, minZ=-306, maxX=245, maxZ=-256] 
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across avg 11 weeks | 0.128392 | A little worn | 12% | no edits for avg 10 months
  | 1 | [1 file] | [Edited Feb 14, 2026]
 folder | d1/d0/d0/d3 | d3 | BlockRect[minX=257, minZ=-350, maxX=262, maxZ=-306] | 4 | 1 | 0.000000
- | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.250000 | A little worn | 25% | last edit unknown
+ | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | 1 | [1 file] | [date unknown]
 folder | d1/d0/d0/d4 | d4 | BlockRect[minX=292, minZ=-306, maxX=297, maxZ=-260] | 4 | 1 | 0.000000
- | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.250000 | A little worn | 25% | last edit unknown
+ | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | 1 | [1 file] | [date unknown]
 folder | d0/d0/d0/d0/d0 | d0 | BlockRect[minX=-457, minZ=-513, maxX=-370, maxZ=-506] | 5 | 5 | 0.730423
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.136336 | A little worn | 13% | no edits for avg 10 months
@@ -776,7 +776,7 @@ folder | d0/d1/d0/d0/d2 | d2 | BlockRect[minX=-317, minZ=-73, maxX=-280, maxZ=-6
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across avg 7 weeks | 0.088717 | Fresh | 8% | no edits for avg 1 month
  | 1 | [1 file] | [Edited Nov 22, 2026]
 folder | d0/d1/d0/d0/d3 | d3 | BlockRect[minX=-280, minZ=-41, maxX=-235, maxZ=-36] | 5 | 1 | 0.000000
- | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.250000 | A little worn | 25% | last edit unknown
+ | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | 1 | [1 file] | [date unknown]
 folder | d0/d1/d0/d0/d4 | d4 | BlockRect[minX=-312, minZ=-34, maxX=-280, maxZ=-29] | 5 | 1 | 0.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across avg 11 weeks | 0.101063 | A little worn | 10% | no edits for avg 14 days

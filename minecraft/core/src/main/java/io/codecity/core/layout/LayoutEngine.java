@@ -48,7 +48,6 @@ public final class LayoutEngine {
   private final Collator names = Collator.getInstance(ULocale.ENGLISH).freeze();
   // By identity: comparing two folders by value would walk everything in them.
   private final Map<DirNode, Reach> reaches = new IdentityHashMap<>();
-  private final Map<DirNode, Double> widths = new IdentityHashMap<>();
   private final Map<DirNode, List<TreeNode>> sorted = new IdentityHashMap<>();
 
   private LayoutEngine(
@@ -82,7 +81,6 @@ public final class LayoutEngine {
       double half = reserved.width() / 2;
       occupancy.insert(new Entry(-reserved.depth(), -half, 0, half, Kind.STREET, true, false));
     }
-    widen(manifest.tree());
     estimateReach(manifest.tree(), 0);
     Part city = new Part();
     layoutDir(manifest.tree(), Axis.X, 0, 0, occupancy, city);
@@ -111,18 +109,9 @@ public final class LayoutEngine {
     return s.endBuffer() ? clear : 0;
   }
 
-  /** Finds how wide a folder's street is, never narrower than a street coming off it. */
-  private double widen(DirNode dir) {
-    double width = sizes.streetWidth(dir);
-    for (TreeNode child : dir.children())
-      if (child instanceof DirNode d) width = Math.max(width, widen(d));
-    widths.put(dir, width);
-    return width;
-  }
-
   /** An upper bound on a folder's size, found before anything is placed. */
   private Reach estimateReach(DirNode dir, double parentWidth) {
-    double width = widths.get(dir);
+    double width = sizes.streetWidth(dir);
     Pads pads = pads(width, parentWidth);
     double[] farEdge = {Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY};
     double[] previousGap = {0, 0};
@@ -174,7 +163,7 @@ public final class LayoutEngine {
       double parentReach,
       Occupancy occupancy,
       Part out) {
-    double width = widths.get(dir);
+    double width = sizes.streetWidth(dir);
     Pads pads = pads(width, parentWidth);
     boolean alongX = axis == Axis.X;
     if (parentWidth > 0) {
@@ -220,7 +209,7 @@ public final class LayoutEngine {
           placed = place(rects, axis, priorStems, pads, clearTo, Kind.STREET, occupancy);
           for (PlacedStreet x : part.streets) commit(x, axis, placed, true, occupancy, out);
           for (PlacedBuilding x : part.buildings) commit(x, axis, placed, true, occupancy, out);
-          halfAlong = widths.get(d) / 2;
+          halfAlong = sizes.streetWidth(d) / 2;
         }
       }
       priorStems[placed.side()] = placed.stem();

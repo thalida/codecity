@@ -92,9 +92,9 @@ class FoldersTest {
             List.of(since(900L, 0), since(100L, 0.8), since(300L, 0.9), since(null, 0.95)));
     assertEquals(200L, street.usual());
     assertEquals(900L, street.edited());
-    // A street without files looks like the one it's on, so it says the same but for the date.
+    // A street without files looks like the one it's on, but says nothing about its files.
     Work empty = Folders.work(List.of(), street, STYLES, 0.25);
-    assertEquals(200L, empty.usual());
+    assertNull(empty.usual());
     assertEquals(street.wear(), empty.wear());
     assertNull(empty.edited());
   }
@@ -124,10 +124,13 @@ class FoldersTest {
   }
 
   @Test
-  void aStreetNobodyCountedForGoesByTheOneItLeaves() {
+  void aStreetNobodyCountedForLooksLikeTheOneItLeaves() {
     Work around = folder(0, List.of(worked(9)));
-    assertEquals(9, Folders.work(List.of(worked(null)), around, STYLES, 0).weeks());
-    assertEquals(9, Folders.work(List.of(), around, STYLES, 0).weeks());
+    for (var files : List.of(List.of(worked(null)), List.<FileFacts>of())) {
+      Work street = Folders.work(files, around, STYLES, 0);
+      assertEquals(around.style(), street.style());
+      assertNull(street.weeks());
+    }
     Work unknown = folder(0, List.of(worked(null)));
     assertNull(unknown.weeks());
     assertEquals(STYLES.middle(), unknown.style());

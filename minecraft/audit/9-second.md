@@ -30,14 +30,12 @@ No findings: only how the layout looks up what is in the way, and rounding (EPS)
 ## core/settings/LayoutSettings.java
 
 19. **Hidden decision** `core/settings/LayoutSettings.java:67-73` Where everything in a repo is as big, or there is only one folder, Scale gives the middle. So a repo of one folder has a main street of the third of five widths, and equal files get buildings half way to the widest. Not on CITY.md. -> Amount: say so there
-20. **Hidden decision** `core/settings/LayoutSettings.java:68` Files of unknown size are left out of the scale, and Dimensions.java:79 then draws them as 1 byte, the narrowest. Unknown looks like tiny, and nobody is told. Not on CITY.md. -> Facts
-21. **Contradicts CITY.md** `core/settings/LayoutSettings.java:69-71` Files with an unknown number of lines are left out, and a text file like that gets 1 floor (Dimensions.java:62). CITY.md: 'Another file without lines: 0.7 of its width'. -> the same row for both
-23. **Decided twice** `core/settings/LayoutSettings.java:72` This 'inside' counts folders too, while cards say how many files there are and the gate goes by buildings. Three ways to say how big a folder is. -> Facts
-24. **Decided twice** `core/settings/LayoutSettings.java:42-43` 'Folders holding at least this many items get a street this wide' is not how it works in the game: with a repo's own scale only the widths count (Dimensions.java:39-42). The counts 0, 4, 8, 16 and 32 in settings.json do nothing, and the editor's tip still speaks of descendant counts. -> remove the counts
-25. **Decided twice** `core/settings/LayoutSettings.java:16, 22, 28` `repo` null, FULL_HEIGHT_LINES and FULL_WIDTH_KB are a second formula for sizes, the web app's. Only tests use it, as CityFactory.java:49 always sets the repo's own scale. -> delete
-26. **Decided twice** `core/settings/LayoutSettings.java:24` EMPTY_SLAB_FLOORS only sets PlacedBuilding.h, which nothing in the game reads. Dead setting. -> delete
-27. **Hidden decision** `core/settings/LayoutSettings.java:38-39` The gem is a share of the main street's width, but never under a least size, and that keeps the start of the main street free. So a small repo gets a relatively bigger gem. CITY.md gives the gem no size. -> Amount, and a row on CITY.md
-28. **Scenery or behavior rule** `core/settings/LayoutSettings.java:32-36` The room between buildings (8), between streets (32) and around side streets (8 blocks) is fixed for every repo, the two for streets through a 'whichever is more' (LayoutEngine.java:142). Two settings for one gap. Not on CITY.md. -> Place
+20. **Contradicts CITY.md** `core/settings/LayoutSettings.java:69-71` Files with an unknown number of lines are left out, and a text file like that gets 1 floor (Dimensions.java:62). CITY.md: 'Another file without lines: 0.7 of its width'. -> the same row for both
+21. **Decided twice** `core/settings/LayoutSettings.java:42-43` 'Folders holding at least this many items get a street this wide' is not how it works in the game: with a repo's own scale only the widths count (Dimensions.java:39-42). The counts 0, 4, 8, 16 and 32 in settings.json do nothing, and the editor's tip still speaks of descendant counts. -> remove the counts
+22. **Decided twice** `core/settings/LayoutSettings.java:16, 22, 28` `repo` null, FULL_HEIGHT_LINES and FULL_WIDTH_KB are a second formula for sizes, the web app's. Only tests use it, as CityFactory.java:49 always sets the repo's own scale. -> delete
+23. **Decided twice** `core/settings/LayoutSettings.java:24` EMPTY_SLAB_FLOORS only sets PlacedBuilding.h, which nothing in the game reads. Dead setting. -> delete
+24. **Hidden decision** `core/settings/LayoutSettings.java:38-39` The gem is a share of the main street's width, but never under a least size, and that keeps the start of the main street free. So a small repo gets a relatively bigger gem. CITY.md gives the gem no size. -> Amount, and a row on CITY.md
+25. **Scenery or behavior rule** `core/settings/LayoutSettings.java:32-36` The room between buildings (8), between streets (32) and around side streets (8 blocks) is fixed for every repo, the two for streets through a 'whichever is more' (LayoutEngine.java:142). Two settings for one gap. Not on CITY.md. -> Place
 
 ## core/store/CityStore.java
 
@@ -80,11 +78,10 @@ No findings: only how the layout looks up what is in the way, and rounding (EPS)
 54. **Contradicts CITY.md** `mod/CityBuildings.java:147 (BuildingPack.java:82-88)` Of the designs that fit, only those that leave little of the plot empty beside them are picked from, and how little comes from a rule of its own. CITY.md: 'any that fits'. Some designs never come up at some sizes. -> name it on CITY.md
 55. **Hidden decision** `mod/CityBuildings.java:159-162, 274` A building is mirrored when that keeps its door farther from the gate. So two files with the same design can look left-right swapped. Not on CITY.md. -> Place
 56. **Decided twice** `mod/CityBuildings.java:47` The room in front of a door is 3 blocks here, and a setting with another meaning in STREET_LOOK.DOOR_ROOM (1 to each side and 2 deep, CityStreets.java:321-323). -> one setting
-58. **Hidden decision** `mod/CityBuildings.java:95-101, 137, 198-200` If no design fits, or making one fails, the file gets a plain box without style, wear or badge, and only the log says so. Not on CITY.md. -> a pack must fit every size, checked by a test
-59. **Contradicts CITY.md** `mod/CityBuildings.java:115-130` If the pack has no drawing for an empty file, its plot stays bare ground. CITY.md: 'Nothing in it: a roped-off plot'. -> checked by a test
-60. **Contradicts CITY.md** `mod/CityBuildings.java:116, 266-272 (FileNode.java:36-40)` A file also counts as empty when it has bytes but 0 lines. CITY.md: 'Nothing in it'. A file of a few bytes can get a roped-off plot. -> Facts: 0 bytes only
-61. **Contradicts CITY.md** `mod/CityBuildings.java:276-277 (Billboards.java:57-72)` A picture, letter or pattern is left out when no frame finds room on the front wall. CITY.md: 'on its front'. Some picture files have no picture, and nothing says why. -> Place, or a word on CITY.md
-62. **Hidden decision** `mod/CityBuildings.java:209-215` The icon hangs over the middle of the upper third of the building (BuildingPack.UPPER), one over a plain box one block higher than its roof. Not on CITY.md. Small. -> Show
+57. **Hidden decision** `mod/CityBuildings.java:95-101, 137, 198-200` If no design fits, or making one fails, the file gets a plain box without style, wear or badge, and only the log says so. Not on CITY.md. -> a pack must fit every size, checked by a test
+58. **Contradicts CITY.md** `mod/CityBuildings.java:115-130` If the pack has no drawing for an empty file, its plot stays bare ground. CITY.md: 'Nothing in it: a roped-off plot'. -> checked by a test
+59. **Contradicts CITY.md** `mod/CityBuildings.java:276-277 (Billboards.java:57-72)` A picture, letter or pattern is left out when no frame finds room on the front wall. CITY.md: 'on its front'. Some picture files have no picture, and nothing says why. -> Place, or a word on CITY.md
+60. **Hidden decision** `mod/CityBuildings.java:209-215` The icon hangs over the middle of the upper third of the building (BuildingPack.UPPER), one over a plain box one block higher than its roof. Not on CITY.md. Small. -> Show
 
 ## mod/CityPicture.java
 
