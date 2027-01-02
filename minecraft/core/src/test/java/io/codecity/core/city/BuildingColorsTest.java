@@ -51,15 +51,8 @@ class BuildingColorsTest {
     assertEquals("red", dye(359));
   }
 
-  private static String block(int hue, ColorStep step) {
-    String family = BuildingColors.families().get(BuildingColors.family(hue));
-    return BuildingColors.ofFamily(family, step);
-  }
-
   private static String dye(int hue) {
-    return block(hue, ColorStep.VIVID)
-        .replace("minecraft:", "")
-        .replace("_concrete", "");
+    return BuildingColors.families().get(BuildingColors.family(hue));
   }
 
   @Test
@@ -92,21 +85,12 @@ class BuildingColorsTest {
   }
 
   @Test
-  void paintFadesWhenTheCardSaysItIsWorn() {
-    assertEquals(ColorStep.VIVID, ColorStep.of(WearWords.of(WearWords.WORN.from() - 0.01)));
-    assertEquals(ColorStep.MUTED, ColorStep.of(WearWords.of(WearWords.WORN.from())));
-    assertEquals(ColorStep.MUTED, ColorStep.of(WearWords.of(WearWords.OLD.from() - 0.01)));
-    assertEquals(ColorStep.FADED, ColorStep.of(WearWords.of(WearWords.OLD.from())));
-  }
-
-  @Test
-  void wallsAreOnlyConcreteWoolOrTerracotta() {
+  void wallsAreOnlyConcreteOrTerracotta() {
     Set<String> seen = new HashSet<>();
     for (int hue = 0; hue < 360; hue++) {
       String dye = dye(hue);
-      assertEquals("minecraft:" + dye + "_concrete", block(hue, ColorStep.VIVID));
-      assertEquals("minecraft:" + dye + "_wool", block(hue, ColorStep.MUTED));
-      assertEquals("minecraft:" + dye + "_terracotta", block(hue, ColorStep.FADED));
+      assertEquals("minecraft:" + dye + "_concrete", BuildingColors.vivid(dye));
+      assertEquals("minecraft:" + dye + "_terracotta", BuildingColors.faded(dye));
       seen.add(dye);
     }
     assertEquals(11, seen.size());

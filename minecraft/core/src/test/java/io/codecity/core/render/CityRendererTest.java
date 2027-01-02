@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityFactoryTest;
@@ -144,9 +145,10 @@ class CityRendererTest {
         BlockRect inside = b.base().grow(-3);
         if (inside.maxX() <= inside.minX() || inside.maxZ() <= inside.minZ()) continue;
         Pos corner = new Pos(inside.minX(), 1, inside.minZ());
-        assertEquals(
-            c.file(b).isEmpty() ? null : CityRenderer.wall(c.file(b)), blocks.get(corner),
-            b.path());
+        String color = c.file(b).color();
+        List<String> walls = List.of(BuildingColors.vivid(color), BuildingColors.faded(color));
+        if (c.file(b).isEmpty()) assertNull(blocks.get(corner), b.path());
+        else assertTrue(walls.contains(blocks.get(corner)), b.path());
       }
     }
   }

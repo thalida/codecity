@@ -2,7 +2,6 @@ package io.codecity.core.pack;
 
 import io.codecity.core.amount.Turns;
 import io.codecity.core.city.BuildingColors;
-import io.codecity.core.city.ColorStep;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
@@ -119,8 +118,8 @@ public final class Palette {
     rows.put(
         WALL,
         new Look(
-            List.of(new Choice(BuildingColors.ofFamily(color, ColorStep.VIVID), 100)),
-            List.of(new Choice(BuildingColors.ofFamily(color, ColorStep.FADED), 100)), List.of(),
+            List.of(new Choice(BuildingColors.vivid(color), 100)),
+            List.of(new Choice(BuildingColors.faded(color), 100)), List.of(),
             List.of(), false));
   }
 

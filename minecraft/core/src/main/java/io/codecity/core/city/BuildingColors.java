@@ -14,7 +14,6 @@ import java.util.List;
 public final class BuildingColors {
   private static final JsonArray FAMILIES = loadFamilies();
   private static final List<String> NAMES = names();
-  private static final String[][] BLOCKS = blocks();
 
   private BuildingColors() {}
 
@@ -60,28 +59,23 @@ public final class BuildingColors {
     return own != null && NAMES.contains(own) ? own : NAMES.get(family(hue(extension, p)));
   }
 
-  public static String ofFamily(String family, ColorStep step) {
-    return BLOCKS[NAMES.indexOf(family)][step.ordinal()];
+  /** What a wall in this color is made of when it's new. */
+  public static String vivid(String family) {
+    return about(family, "vivid");
+  }
+
+  /** What that wears into, unless a style says otherwise. */
+  public static String faded(String family) {
+    return about(family, "faded");
+  }
+
+  private static String about(String family, String what) {
+    return FAMILIES.get(NAMES.indexOf(family)).getAsJsonObject().get(what).getAsString();
   }
 
   /** A family's color as RGB, light enough to read on an icon's dark badge. */
   public static int ofIcon(String family) {
-    var about = FAMILIES.get(NAMES.indexOf(family)).getAsJsonObject();
-    return Integer.parseInt(about.get("icon").getAsString().substring(1), 16);
-  }
-
-  private static String[][] blocks() {
-    String[][] out = new String[FAMILIES.size()][];
-    for (int i = 0; i < out.length; i++) {
-      var family = FAMILIES.get(i).getAsJsonObject();
-      out[i] =
-          new String[] {
-            family.get("vivid").getAsString(),
-            family.get("muted").getAsString(),
-            family.get("faded").getAsString()
-          };
-    }
-    return out;
+    return Integer.parseInt(about(family, "icon").substring(1), 16);
   }
 
   private static JsonArray loadFamilies() {
