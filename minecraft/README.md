@@ -15,6 +15,8 @@ You need JDK 25 (`brew install openjdk@25`). Then:
 
 ```sh
 just test-mc                # every test, including those inside a real server
+just test-mc-only "*gate*"  # only the tests in the game with this in their name
+just mc-apart NAME test-mc  # any of these on a copy, so you can keep changing files, or run several at once
 just mc-client              # play it
 just mc-editor              # change the building packs in the game
 just mc-look owner/repo     # tour a city in the real game and save pictures
@@ -51,6 +53,7 @@ just mc-look owner/repo lobby # a new CodeCity world, from the lobby into the re
 just mc-look owner/repo atlas # the atlas with few and many cities, then the repo picked over another
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-update              # put the mod in the Modrinth app on this Mac
+just mc-ship COMMIT         # test that commit and put exactly it in the Modrinth app, once the game is closed
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
 just mc-export              # refresh what the tests compare against
 just mc-export-check        # fail if that is out of date

@@ -13,6 +13,8 @@ You need JDK 25, Python 3 and ffmpeg. Everything the tools write goes in
 just mc-pack-draw neon      # draw styles/neon and write its pack into the mod
 just mc-pack-check neon     # grow every size a file can have, new and ruined
 just mc-pack-check neon new # the same for new buildings only, which is quicker
+just mc-pack-check-all      # new buildings of all five packs at once
+just mc-pack-changes        # which drawings differ from the last commit, and in which blocks
 ```
 
 `styles/<style>/` draws the buildings as blocks and labels, and

@@ -152,7 +152,11 @@ leaving those containers pointing at a gone network (`just dev` then fails with
 `just --list` is the source. The ones you'll want most: `just dev`, `just test`,
 `just lint`, `just gen-types`. `just release` ships to production.
 `just test-mc`, `just mc-client` and `just mc-look` test, play and photograph the
-Minecraft mod.
+Minecraft mod. Never run its Gradle by hand or from a script of your own: if no
+recipe does what you need, add one. `just mc-apart NAME RECIPE` runs any of them
+on a copy, so files can change meanwhile. `just mc-pack-check-all` tries every
+size of every building, `just mc-pack-changes` lists which blocks changed, and
+`just mc-ship COMMIT` tests a commit and puts it in the Modrinth app.
 `just hero-image` recaptures the landing's fallback wallpaper from the showcase
 pose, so the still and the live backdrop stay the same city.
 

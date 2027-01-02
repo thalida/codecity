@@ -167,8 +167,20 @@ mc-export:
 # Test the Minecraft mod. Needs JDK 25: `brew install openjdk@25`.
 test-mc: (_mc "-Pstudio" "test" ":mod:runGameTest" ":editor:runGameTest" ":editor:neverShipped" ":studio:grow:compileGametestJava")
 
+# Only the Minecraft game tests with this in their name, such as "*every_pane*".
+test-mc-only name: (_mc ":mod:runGameTest" ("-Ptest=" + quote("*:" + name)))
+
+# Run any of these on a copy, so files can change meanwhile and several can run at once: a name, then the recipe.
+mc-apart name +recipe:
+    @python3 minecraft/studio/tools/apart.py {{name}} {{recipe}}
+
 # Play the Minecraft mod in a development game.
 mc-client: (_mc ":mod:runClient")
+
+# Test a commit and put exactly that in a profile of the Modrinth app. Waits while the game is open.
+mc-ship commit="HEAD" profile="CodeCity":
+    @python3 minecraft/studio/tools/apart.py ship --at {{commit}} test-mc
+    @while true; do python3 minecraft/studio/tools/apart.py ship --at {{commit}} mc-update {{profile}}; r=$?; [ $r = 2 ] || exit $r; sleep 60; done
 
 # Make the pack file that the Modrinth app imports, in minecraft/mod/build/modpack.
 mc-pack: (_mc ":mod:modpack")
@@ -193,6 +205,14 @@ mc-pack-draw style:
 # Grow every size of a pack and list what is broken: `every` age, or only `new` ones, which is quicker.
 mc-pack-check style ages="every": (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{ages}}
+
+# The same for every pack, each on its own copy. Two at a time, as each keeps several cores busy.
+mc-pack-check-all ages="new":
+    @ls minecraft/studio/styles | grep -v shared | xargs -P 2 -I STYLE python3 minecraft/studio/tools/apart.py STYLE mc-pack-check STYLE {{ages}}
+
+# List which drawings changed since a commit, and which blocks became which.
+mc-pack-changes commit="HEAD":
+    @python3 minecraft/studio/tools/changes.py {{commit}}
 
 # List what every block of every pack wears into, and where styles differ. With an earlier list, what changed.
 mc-wear to before="":
