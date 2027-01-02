@@ -31,7 +31,7 @@ Each thing says only this: which fact, what it looks like at 0 and at 1, how it 
 | Bats                                                     | wear                                                     | none to as many as a setting says                                                    | around their building                     | nearest first                                         |
 | Street                                                   | how much is inside it, wear, style                       | narrow to wide, new to worn to gone, its own style to parts of the next              | by the layout                             | always                                                |
 | Gate                                                     | buildings right on its street, wear, style               | low to high, new to worn to gone, its own style to parts of the next                 | at its street's start                     | always                                                |
-| Lamps, carts, barrels                                    | none: decoration, but they wear with the street          |                                                                                      | along streets, as busy as a setting says  | always                                                |
+| Lamps, barrels, pots and the like                        | none: decoration, but they wear with the street          |                                                                                      | along streets, as busy as a setting says  | always                                                |
 | Fog, creaks, old specks                                  | wear of the street you are on                            | none to the most                                                                     |                                           | where you are                                         |
 | Hum, new specks                                          | wear of the street you are on                            | the most to none                                                                     |                                           | where you are                                         |
 | Lamp light, music, arrival sound                         | wear and style of the street you are on                  | all of it to what a ruin keeps                                                       |                                           | where you are                                         |
@@ -74,18 +74,21 @@ Each time something moves to its row, the code, settings, tests and notes it use
 
 ## Order
 
-Each step ends with the tests green, a look in the game, and the old code gone.
+Each step ends with the tests green, a look in the game, the old code gone, and no note left for it in [audit/](audit/). Only then
+it is ticked, and only then the next one starts (Mine, 2027-01-02).
 
 - [x] **Audit**: every file read against CITY.md, in [audit/](audit/). It is how this table is checked, not a list of fixes. A blind second
       read found that the first missed about a third, so each part is read again before it is built. What a part covers goes from
       there in the same step, and the folder goes with the last one
-- [x] **Facts**, and cards, landmarks and maps read them
+- [ ] **Facts**, and cards, landmarks and maps read them. Ticked too early: what a street is, is still worked out three times,
+      and a file's color and icon come from two lists that don't agree
 - [ ] **Amount**: one bend, from a date or a count all the way to what you see
 - [x] **The blend between styles** (Thalida, 2027-01-02): one amount for how far a file is to its next style, used by buildings,
       streets and gates. The fixed Early and Late sets of materials go. Right after Amount
 - [x] **The packs' files and folders get the names the game shows**: `medieval`, `victorian`, `art_deco`, `modern`, `aetherpunk`
       (Thalida, 2027-01-02). Right after the blend, as both change the same files
-- [x] **Show**: where you are, what you look at, what appears, fades and wins
+- [ ] **Show**: where you are, what you look at, what appears, fades and wins. Ticked too early: how big a name is, is still one
+      rule written five times
 - [ ] **Place**: lakes, benches, plants, lamps, crystals, groves, the island
 - [ ] **Look**: what is still in the code goes to a style or a setting
 - [ ] **Nothing left outside**: a second reader checks a random part of the code again, and says how much was missed

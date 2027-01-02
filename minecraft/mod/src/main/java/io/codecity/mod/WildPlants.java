@@ -58,10 +58,13 @@ record WildPlants(
       PlacementContext in, RandomSource random, BlockPos corner, Consumer<BlockPos> out) {
     if (!(in.generator() instanceof CityChunkGenerator city)) return;
     WildLook look = city.wild();
+    int kind = (what + count + drift + share).hashCode();
+    long seed = city.seed();
+    // The game goes on with this one for what comes up there, so that is the city's own too.
+    random.setSeed(corner.asLong() ^ (seed << 32) ^ kind);
     double tries = count * look.amount(what);
     int whole = (int) tries + (random.nextDouble() < tries % 1 ? 1 : 0);
     if (whole == 0) return;
-    int kind = (what + count + drift + share).hashCode();
     Collection<BlockRect> built =
         city.built(corner.getX() >> 4, corner.getZ() >> 4, (int) Math.ceil(edge));
     List<CityStreets.Entrance> streets =
@@ -74,7 +77,8 @@ record WildPlants(
       double chance = random.nextDouble();
       if (pond >= 0 && city.pond(x, z) > pond) continue;
       if (BlockRect.away(built, x, z) < edge) continue;
-      double here = Drifts.at(kind, drift * look.drifts(), share, x, z);
+      double here =
+          Drifts.at(kind, drift * look.drifts(), share, Drifts.from(seed, x), z);
       if (chance < here * fits(streets, look, x, z)) out.accept(new BlockPos(x, corner.getY(), z));
     }
   }

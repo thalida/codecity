@@ -97,7 +97,9 @@ public final class CityRenderer {
     this.plains = new Plains(land, shape);
     this.look = look;
     this.trees = new Trees(city.trees(), look);
-    this.island = land.island().shown() ? new Island(standing(look), land.island(), shape) : null;
+    this.island =
+        land.island().shown()
+            ? new Island(standing(look), land.island(), shape, city.seed()) : null;
 
     for (CityBuilding b : city.buildings()) {
       b.base().grow(halo).chunks((cx, cz) -> contents(key(cx, cz)).buildings.add(b));
@@ -118,7 +120,7 @@ public final class CityRenderer {
         new Waters(
             land, island, plains.shape(),
             Scale.of(city.streets().stream().mapToDouble(CityStreet::width)).usual(), high,
-            city.name().hashCode());
+            city.seed());
     BlockRect all = land().grow(CHUNK);
     int step = Math.max(2, (int) Math.ceil(Math.sqrt(all.area() / MOST_SQUARES)));
     List<BlockRect> forest = new ArrayList<>();
@@ -136,7 +138,7 @@ public final class CityRenderer {
               return water != null ? water.top() : waters.shaped(x, z, high.applyAsInt(x, z));
             },
             city.buildings().stream().mapToDouble(CityBuilding::height).max().orElse(0),
-            city.name().hashCode());
+            city.seed());
     return wet = new Wet(waters, cover, benches.all());
   }
 

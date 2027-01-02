@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.ToIntFunction;
@@ -43,6 +44,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
@@ -66,6 +68,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -483,6 +486,33 @@ public class CityWorldsGameTest {
         assertClear(helper, level, door.add(out.scale(far)), "door " + door + " of " + b);
     }
     helper.succeed();
+  }
+
+  /** Whatever world a repo's city is in, and another repo has others. */
+  @GameTest
+  public void wildPlantsGoByTheRepo(GameTestHelper helper) {
+    ServerLevel one = worlds(helper).open(TestCities.save(server(helper), "wild-1", "one-file"));
+    ServerLevel two = worlds(helper).open(TestCities.save(server(helper), "wild-2", "one-file"));
+    List<BlockPos> here = wild(one, 1);
+    helper.assertFalse(here.isEmpty(), "Nothing grows");
+    helper.assertTrue(here.equals(wild(one, 2)), "The world decides what grows where");
+    helper.assertFalse(here.equals(wild(two, 1)), "Two repos have the same plants");
+    helper.succeed();
+  }
+
+  /** Where one kind grows around a city's middle, in a world with this number. */
+  private static List<BlockPos> wild(ServerLevel city, long world) {
+    WildPlants plants = new WildPlants("FLOWERS", 40, 14, 1, 0, 0, 1, -1);
+    PlacementContext in =
+        new PlacementContext(city, city.getChunkSource().getGenerator(), Optional.empty());
+    RandomSource random = RandomSource.create(world);
+    List<BlockPos> out = new ArrayList<>();
+    for (int x = -4; x < 4; x++)
+      for (int z = -4; z < 4; z++)
+        plants.modify(in, random, new BlockPos(x * 16, 0, z * 16), out::add);
+    // What comes up there goes by this too.
+    out.add(BlockPos.of(random.nextLong()));
+    return out;
   }
 
   /** Such as a street's flowers where a stone path to a door covers their soil. */

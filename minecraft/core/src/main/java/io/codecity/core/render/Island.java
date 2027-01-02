@@ -154,6 +154,7 @@ public final class Island {
 
   private final Look look;
   private final Plains.Shape shape;
+  private final long seed;
   private final double radius;
   /** How far each spot is from the sky around the island, and where its smoothest edge would be. */
   private final Room room;
@@ -168,9 +169,10 @@ public final class Island {
   private final double flat;
   private final Map<Long, List<Crystal>> clusters = new ConcurrentHashMap<>();
 
-  Island(List<BlockRect> standing, Look look, Plains.Shape shape) {
+  Island(List<BlockRect> standing, Look look, Plains.Shape shape, long seed) {
     this.look = look;
     this.shape = shape;
+    this.seed = seed;
     BlockRect all = standing.stream().reduce(BlockRect::union).orElseThrow();
     double across = Math.max(all.maxX() - all.minX(), all.maxZ() - all.minZ());
     double buffer = across * look.buffer();
@@ -438,7 +440,7 @@ public final class Island {
   }
 
   /** The one place in each square where a light hangs. */
-  private static boolean middle(int x, int z) {
+  private boolean middle(int x, int z) {
     int column = Math.floorDiv(x, CELL);
     int row = Math.floorDiv(z, CELL);
     SplittableRandom random = random(column, row);
@@ -446,8 +448,8 @@ public final class Island {
     return x == column * CELL + random.nextInt(CELL) && z == row * CELL + random.nextInt(CELL);
   }
 
-  private static SplittableRandom random(int column, int row) {
-    return new SplittableRandom(column * 341_873_128_712L + row * 132_897_987_541L);
+  private SplittableRandom random(int column, int row) {
+    return new SplittableRandom(seed ^ (column * 341_873_128_712L + row * 132_897_987_541L));
   }
 
   private record Crystal(double x, double z, double length) {}

@@ -30,6 +30,11 @@ public record City(
     return facts.repo();
   }
 
+  /** What everything by chance in it goes by, so a repo always gets the same city. */
+  public long seed() {
+    return name().hashCode();
+  }
+
   public FileFacts file(CityBuilding b) {
     return facts.files().get(b.path());
   }

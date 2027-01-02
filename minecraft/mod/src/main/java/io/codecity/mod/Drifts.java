@@ -10,12 +10,20 @@ final class Drifts {
   /** How far from its middle to its edge a patch thins out, next to how far apart they rise. */
   private static final double SOFT = 0.45;
 
+  /** How far apart two cities' patches can be, so they aren't the same. */
+  private static final long FAR = 100_000;
+
   private static final int GRASS = 7;
   private static final double GRASS_ACROSS = 90;
 
   private static final Map<Integer, SimplexNoise> KINDS = new ConcurrentHashMap<>();
 
   private Drifts() {}
+
+  /** A spot as seen from a city's own stretch of them. */
+  static double from(long seed, double x) {
+    return x + seed % FAR;
+  }
 
   /** How high or low it is here, from -1 to 1. */
   static double wave(int kind, double across, double x, double z) {

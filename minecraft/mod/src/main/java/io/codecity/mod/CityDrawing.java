@@ -55,7 +55,7 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
       City city, CityBuildings buildings, Plains.Land land, HolderLookup.Provider game) {
     return new CityRenderer(
         city, SettingsLoader.worldHalo(), land,
-        CityLand.of(game, city.name().hashCode()), SettingsLoader.trees(),
+        CityLand.of(game, city.seed()), SettingsLoader.trees(),
         b -> !buildings.stands(b));
   }
 

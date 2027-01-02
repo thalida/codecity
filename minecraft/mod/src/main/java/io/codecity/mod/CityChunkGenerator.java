@@ -82,6 +82,11 @@ final class CityChunkGenerator extends ChunkGenerator {
         .toList();
   }
 
+  /** What everything by chance goes by here, whatever world it is in. */
+  long seed() {
+    return city.get().map(c -> c.city().seed()).orElse(0L);
+  }
+
   WildLook wild() {
     return lobby ? SettingsLoader.lobbyWild() : SettingsLoader.wild();
   }

@@ -38,8 +38,6 @@ final class CityLand implements Plains.Shape {
 
   /** The setting at which hills are as the game has them. */
   private static final double NATURAL = 10;
-  /** How far apart two cities' rough edges can be, so they aren't the same. */
-  private static final long FAR = 100_000;
 
   private final DensitySampler rough;
   private final DensitySampler broad;
@@ -95,7 +93,7 @@ final class CityLand implements Plains.Shape {
 
   @Override
   public double wave(int kind, double across, double x, double z) {
-    return Drifts.wave(kind, across, x + seed % FAR, z);
+    return Drifts.wave(kind, across, Drifts.from(seed, x), z);
   }
 
   @Override

@@ -2,6 +2,7 @@ package io.codecity.core.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class CityRendererTest {
@@ -368,6 +370,37 @@ class CityRendererTest {
   }
 
   @Test
+  void everyRepoHasCrystalsAndGemsOfItsOwn() {
+    City c = CityFactoryTest.city("edge-files");
+    List<BlockRect> on = List.of(c.plaza(), c.bounds());
+    Map<Pos, String> one = under(new Island(on, LAND.island(), ROLLING, 1));
+    assertEquals(one, under(new Island(on, LAND.island(), ROLLING, 1)));
+    Map<Pos, String> two = under(new Island(on, LAND.island(), ROLLING, 2));
+    for (String kind : List.of("minecraft:amethyst_block", "minecraft:gem")) {
+      Set<Pos> here = of(one, kind);
+      assertFalse(here.isEmpty(), "no " + kind);
+      assertNotEquals(here, of(two, kind), kind);
+    }
+  }
+
+  private static Set<Pos> of(Map<Pos, String> blocks, String kind) {
+    return blocks.entrySet().stream()
+        .filter(e -> e.getValue().equals(kind)).map(Map.Entry::getKey).collect(Collectors.toSet());
+  }
+
+  private static Map<Pos, String> under(Island island) {
+    Map<Pos, String> out = new HashMap<>();
+    BlockRect all = island.bounds();
+    for (int x = all.minX(); x < all.maxX(); x++)
+      for (int z = all.minZ(); z < all.maxZ(); z++)
+        if (island.has(x, z))
+          island.under(
+              x, 0, z, Island.Above.MEADOW,
+              (atX, y, atZ, block) -> out.put(new Pos(atX, y, atZ), block));
+    return out;
+  }
+
+  @Test
   void anIslandHasGems() {
     City c = CityFactoryTest.city("edge-files");
     CityRenderer r = new CityRenderer(c, 0, LAND, ROLLING, LOOK, b -> true);
@@ -443,7 +476,7 @@ class CityRendererTest {
                 new Waters.Look(share, 2, 0.12, 4, 0.3, 0.8, BED), LAND.cover(), Benches.Look.NONE);
         CityRenderer r = new CityRenderer(c, 0, land, ROLLING, LOOK, b -> true);
         double water = r.water().stream().mapToDouble(BlockRect::area).sum();
-        Island on = new Island(List.of(c.plaza(), c.bounds()), LAND.island(), ROLLING);
+        Island on = new Island(List.of(c.plaza(), c.bounds()), LAND.island(), ROLLING, c.seed());
         double is = water / on.open(4).area();
         assertTrue(Math.abs(is - share) <= share / 3, name + " at " + share + " has " + is);
       }
