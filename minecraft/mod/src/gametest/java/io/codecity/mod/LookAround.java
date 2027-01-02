@@ -2859,7 +2859,11 @@ public final class LookAround implements FabricClientGameTest {
     world
         .getServer()
         .runOnServer(
-            s -> CityMaps.lend(player(s), CityMaps.id(player(s).level().dimension()), "city"));
+            s -> {
+              // Whoever only watches can't swap hands.
+              player(s).setGameMode(GameType.CREATIVE);
+              CityMaps.lend(player(s), CityMaps.id(player(s).level().dimension()), "city");
+            });
     holdMap(game);
     StreetPlan side = world.getServer().computeOnServer(s -> crossing(city(s)));
     Turned road = new Turned(side.road(), side.entrance());

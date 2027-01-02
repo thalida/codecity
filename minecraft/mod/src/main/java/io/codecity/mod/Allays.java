@@ -489,7 +489,8 @@ public final class Allays {
     if (!look.shown() || near.isEmpty()) return;
     var camera = frame.levelState().cameraRenderState;
     view = new Frustum(camera.cullFrustum);
-    var nearest = Nearest.of(near, Allays::space, camera.pos, view);
+    // Out of all of them, as the first one left out is what the last ones fade towards.
+    var nearest = Nearest.of(forest.trees(), Allays::space, camera.pos, view);
     var shown = Hover.with(nearest, CityForest.Standing.class, Allays::middle, camera.pos);
     Map<Identifier, List<Sparkle>> sparkles = new LinkedHashMap<>();
     for (var n : shown) {
