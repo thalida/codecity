@@ -38,6 +38,9 @@ looks good. Check one pack at a time: two at once trip over each other.
 - `wall color` and `window` are filled in by the file's color, so every building needs some of both.
 - **Streets** are drawn the same way, with the front to the south. Their front is the gate, and only what is before it
   repeats. `r.up` marks the rows of a gate's legs it can go without.
+- **A gate** tells its era by its outline alone, low or high, so put all five beside each other. Every width also has a low one
+  (`tall_gate`) whose legs stretch up to where the tall one starts, with 3 blocks of room to walk at its lowest. An arch goes
+  straight up, bends, and is nearly flat on top. Two flights of stairs leaning on each other are not an arch.
 - **A billboard** is drawn standing up. The picture goes on the blocks labeled `picture`, which need a column and a row that
   repeat alone.
 
