@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import com.mojang.datafixers.util.Either;
 import io.codecity.core.city.FileFacts;
+import io.codecity.core.facts.Landmark;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.render.Ahead;
 import io.codecity.core.render.BlockRect;
@@ -71,7 +72,7 @@ public final class Landmarks {
   private static final int LOOKS_EVERY = 10;
 
   /** Something to find your way by. */
-  private static final class Landmark extends TrackedWaypoint {
+  private static final class Waymark extends TrackedWaypoint {
     final String path;
     final String name;
     final String picture;
@@ -84,7 +85,7 @@ public final class Landmarks {
     double middle;
     double before;
 
-    Landmark(String path, String name, String style, String picture, int color, Grounds ground,
+    Waymark(String path, String name, String style, String picture, int color, Grounds ground,
         double y) {
       UUID id = UUID.nameUUIDFromBytes(("codecity:" + path).getBytes(StandardCharsets.UTF_8));
       super(Either.left(id), new Waypoint.Icon(), null);
@@ -174,7 +175,7 @@ public final class Landmarks {
   }
 
   /** Those on the bar, by their path, along with those still on their way out. */
-  private static final Map<String, Landmark> SHOWN = new HashMap<>();
+  private static final Map<String, Waymark> SHOWN = new HashMap<>();
   private static Set<String> wanted = Set.of();
   /** The streets someone is on, which is more than one where they meet. */
   private static Set<String> under = Set.of();
@@ -298,7 +299,7 @@ public final class Landmarks {
           s -> {
             now.add(s.path());
             show(by, s.path(), () ->
-                new Landmark(
+                new Waymark(
                     s.path(), s.name(), "gem", "gem", colors.getFirst(), s.grounds(), s.ground()));
           });
     if (SettingsLoader.landmarkStarts()) start(by, city, eye).ifPresent(now::add);
@@ -318,7 +319,7 @@ public final class Landmarks {
             s -> {
               now.add(s.path());
               show(by, s.path(), () ->
-                  new Landmark(s.path(), s.name(), "folder", "folder_0", rarest(colors),
+                  new Waymark(s.path(), s.name(), "folder", "folder_0", rarest(colors),
                       s.grounds(), s.ground()));
             });
     wanted = now;
@@ -327,13 +328,13 @@ public final class Landmarks {
   private static Optional<String> portal(
       ClientPacketListener by, CityIcons city, CityIcons.Street main) {
     return city.finds().stream()
-        .filter(f -> f.kind() == CityIcons.Kind.PORTAL)
+        .filter(f -> f.kind() == Landmark.PORTAL)
         .findFirst()
         .map(
             f -> {
               show(by, PORTAL, () ->
-                  new Landmark(
-                      PORTAL, f.kind().says, "portal", "portal", f.kind().color(),
+                  new Waymark(
+                      PORTAL, f.kind().says(), "portal", "portal", f.kind().color(),
                       Grounds.of(f.at()), main.ground()));
               return PORTAL;
             });
@@ -353,7 +354,7 @@ public final class Landmarks {
               int x = Mth.floor(s.x());
               int z = Mth.floor(s.z());
               show(by, key, () ->
-                  new Landmark(
+                  new Waymark(
                       key, s.name() + " entrance", "gate", "gate", 0xFFFFFF,
                       Grounds.of(new BlockRect(x, z, x + 1, z + 1)), s.ground()));
               return key;
@@ -370,9 +371,9 @@ public final class Landmarks {
         .orElse(colors.getFirst());
   }
 
-  private static void show(ClientPacketListener by, String key, Supplier<Landmark> made) {
+  private static void show(ClientPacketListener by, String key, Supplier<Waymark> made) {
     if (SHOWN.containsKey(key)) return;
-    Landmark one = made.get();
+    Waymark one = made.get();
     one.fade(0);
     if (key.equals(ahead)) one.slide(1);
     one.before = one.middle;
@@ -381,8 +382,8 @@ public final class Landmarks {
   }
 
   /** The one ahead, or else the one closest to the middle, or null. */
-  private static Landmark facing(Vec3 from, double yaw) {
-    Landmark first = ahead == null ? null : SHOWN.get(ahead);
+  private static Waymark facing(Vec3 from, double yaw) {
+    Waymark first = ahead == null ? null : SHOWN.get(ahead);
     if (first != null) return first;
     double within = Math.min(SIDE, SettingsLoader.landmarkNameWithin());
     return SHOWN.values().stream()
@@ -399,7 +400,7 @@ public final class Landmarks {
     if (CityTitle.isShown()) return;
     Vec3 from = eye.getEyePosition(1);
     double yaw = eye.getViewYRot(1);
-    Landmark facing = facing(from, yaw);
+    Waymark facing = facing(from, yaw);
     if (facing == null) return;
     boolean first = facing.path.equals(ahead);
     double least = first ? 0 : facing.turn(from, yaw, 1);

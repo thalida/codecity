@@ -1,0 +1,61 @@
+file | blob.TS | BlockRect[minX=-16, minZ=-17, maxX=-4, maxZ=-5] | 8 | lime | typescript | false | BYTES | 1.000000
+ | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.106684 | A little worn | 10% | no edits for 1 year
+ | [4.0 KB] | [Edited Dec 8, 2025]
+file | empty.txt | BlockRect[minX=5, minZ=-16, maxX=14, maxZ=-7] | 0 | green | document | true | NONE | 1.000000
+ | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.250000 | A little worn | 25% | null
+ | [0 lines, 0 B] | []
+file | flat.bin | BlockRect[minX=5, minZ=-57, maxX=45, maxZ=-17] | 16 | light_blue | document | false | IMAGE | 0.000100
+ | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
+ | [9999×1, 50.0 KB] | []
+file | one.c | BlockRect[minX=-13, minZ=-27, maxX=-4, maxZ=-18] | 68 | light_blue | c | false | NONE | 1.000000
+ | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
+ | [1 line, 1 B] | []
+file | photo.png | BlockRect[minX=-44, minZ=-68, maxX=-4, maxZ=-28] | 24 | cyan | image | false | IMAGE | 0.562500
+ | 13 | 4 | 0.076923 | 0 | 1.000000 | edited across 12+ weeks | 0.250000 | A little worn | 25% | null
+ | [1920×1080, 50.0 KB] | [Created Jul 12, 2018]
+file | tall.mp4 | BlockRect[minX=5, minZ=-67, maxX=14, maxZ=-58] | 24 | yellow | video | false | BYTES | 1.000000
+ | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.051054 | Fresh | 5% | no edits for 6 months
+ | [1×9999, size unknown] | [Edited Jul 3, 2026]
+file | unmeasured.c | BlockRect[minX=5, minZ=-77, maxX=14, maxZ=-68] | 68 | light_blue | c | false | NONE | 1.000000
+ | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.009697 | Fresh | 0% | no edits for 1 month
+ | [size unknown] | [Edited Nov 27, 2026]
+file | unsized.webp | BlockRect[minX=-44, minZ=-109, maxX=-4, maxZ=-69] | 40 | cyan | image | false | IMAGE | 0.000000
+ | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.104252 | A little worn | 10% | no edits for 5 months
+ | [0×0, 50.0 KB] | [Edited Jul 28, 2026]
+file | wide.woff2 | BlockRect[minX=5, minZ=-118, maxX=45, maxZ=-78] | 28 | orange | font | false | LETTER | 1.000000
+ | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.074909 | Fresh | 7% | no edits for 9 months
+ | [1920×1080, 50.0 KB] | [Edited Apr 2, 2026]
+file | zero.svg | BlockRect[minX=-13, minZ=-119, maxX=-4, maxZ=-110] | 68 | yellow | svg | false | NONE | 1.000000
+ | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.188494 | A little worn | 18% | no edits for 1 year
+ | [0×0, 1 line, 120 B] | [Edited Jul 15, 2025]
+folder | . | a/edge-files | BlockRect[minX=-4, minZ=-124, maxX=5, maxZ=0] | 0 | 10 | 0.500000
+ | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.162377 | A little worn | 16% | no edits for avg 11 months
+ | 10 | [10 files] | [Edited Nov 27, 2026]
+commit | 91e38ca1f82f5097 | -43 | 59 | 8.486575 | 23.226129 | 0.020274 | 9.580645 | -8791012725392054681 | 0.440871 | Oct 19, 2026 | edited 9 files | committed 2 months ago
+commit | 1ed4f236fe82ae4b | -35 | -155 | 8.420822 | 29.867385 | 0.017534 | 9.903226 | -6695454362422992923 | 0.662246 | Oct 29, 2026 | edited 15 files | committed 2 months ago
+commit | 1ce2f9aff27426e5 | 21 | -71 | 8.348493 | 10.000000 | 0.014521 | 10.266667 | -3547839589566869669 | 0.000000 | Nov 9, 2026 | edited 1 file | committed 1 month ago
+commit | 6d2f24ad7a55623b | -45 | 31 | 8.348493 | 19.067424 | 0.014521 | 10.266667 | -4526134479018964413 | 0.302247 | Nov 9, 2026 | edited 6 files | committed 1 month ago
+commit | b0c90d89702b23e7 | -11 | 71 | 8.315616 | 26.773871 | 0.013151 | 10.433333 | 5860394100580038908 | 0.559129 | Nov 14, 2026 | edited 12 files | committed 1 month ago
+commit | 9addaebe85a34e6c | -3 | -165 | 8.295890 | 32.609892 | 0.012329 | 10.533333 | -346560894453068349 | 0.753663 | Nov 17, 2026 | edited 18 files | committed 1 month ago
+commit | 8d61b2cdc05a1042 | -37 | -125 | 8.269589 | 27.849585 | 0.011233 | 10.666667 | -717227198082421259 | 0.594986 | Nov 21, 2026 | edited 13 files | committed 1 month ago
+commit | 50a99be62ca7cbcb | 21 | -137 | 8.223562 | 34.279491 | 0.009315 | 10.900000 | 4328392166930144377 | 0.809316 | Nov 28, 2026 | edited 20 files | committed 1 month ago
+commit | e11e120b3dbbca83 | -11 | -135 | 8.190685 | 25.648106 | 0.007945 | 11.064516 | 3854131341126980804 | 0.521604 | Dec 3, 2026 | edited 11 files | committed 1 month ago
+commit | cd785589c5065118 | 63 | -5 | 8.131507 | 40.000000 | 0.005479 | 11.354839 | -2563320154385950171 | 1.000000 | Dec 12, 2026 | edited 28 files | committed 24 days ago
+commit | 020fb8da369d13c4 | 37 | 41 | 8.118356 | 35.072991 | 0.004932 | 11.419355 | 2702864858899244435 | 0.835766 | Dec 14, 2026 | edited 21 files | committed 22 days ago
+commit | 31d4494dec013888 | 5 | 41 | 8.105205 | 23.226129 | 0.004384 | 11.483871 | -1685793179096437010 | 0.440871 | Dec 16, 2026 | edited 9 files | committed 20 days ago
+commit | 8133c58af13dffe7 | 29 | 1 | 8.059178 | 26.773871 | 0.002466 | 11.709677 | 6313813768180769545 | 0.559129 | Dec 23, 2026 | edited 12 files | committed 13 days ago
+commit | 9eb16c871e590b90 | -31 | 7 | 8.026301 | 33.459087 | 0.001096 | 11.870968 | 4295624089327157583 | 0.781970 | Dec 28, 2026 | edited 19 files | committed 8 days ago
+commit | bb320213529c7516 | -21 | 37 | 8.026301 | 24.467405 | 0.001096 | 11.870968 | 3332903179826416244 | 0.482247 | Dec 28, 2026 | edited 10 files | committed 8 days ago
+person | Ada | 180 | 9 | 0.000000 | 3
+person | Grace | 300 | 25 | 0.465171 | 1
+person | Linus | 300 | 25 | 0.465171 | 2
+person | Margaret | 480 | 64 | 1.000000 | 11
+OLDEST | zero.svg
+LATEST | unmeasured.c
+MOST_EDITED | photo.png
+LONGEST | zero.svg
+BIGGEST_FILE | unsized.webp
+FIRST_COMMIT | 91e38ca1f82f5097
+LAST_COMMIT | bb320213529c7516
+BIGGEST_COMMIT | cd785589c5065118
+BIGGEST_FOLDER | .

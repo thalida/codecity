@@ -44,4 +44,9 @@ public final class Fixtures {
   public static Manifest manifest(String name) {
     return manifest(json(name));
   }
+
+  /** One of them as CodeCity sends a repo people worked on, with all that can be missing. */
+  public static JsonObject lived(String name) {
+    return Lived.in(json(name).getAsJsonObject("manifest"));
+  }
 }

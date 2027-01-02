@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import io.codecity.core.city.FileFacts;
+import io.codecity.core.facts.Landmark;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
@@ -90,7 +91,7 @@ final class MapScreen extends Screen {
    * @param on what it takes up on the map, which can be more than one piece
    */
   private record Place(
-      String kind, String name, List<String> says, List<CityIcons.Kind> finds, BlockRect at,
+      String kind, String name, List<String> says, List<Landmark> finds, BlockRect at,
       MapTravel.Go to, List<MapView.Box> on) {}
 
   /** What the mouse is on, which has a line around it, or null. */
@@ -305,7 +306,7 @@ final class MapScreen extends Screen {
       BlockRect at = m.find.at();
       for (CityIcons.Street s : icons.streets())
         if (s.road().equals(at)) return street(icons, s, at, List.of(on));
-      if (m.find.kind() == CityIcons.Kind.PORTAL)
+      if (m.find.kind() == Landmark.PORTAL)
         return new Place(
             "Portal", icons.sign().name(), List.of(), List.of(), at, null, List.of(on));
       return Allays.trees().stream()
@@ -477,7 +478,7 @@ final class MapScreen extends Screen {
     MapTip.draw(
         g, font,
         List.of(
-            about, p.finds.stream().map(f -> colored(f.says, f.color())).toList()),
+            about, p.finds.stream().map(f -> colored(f.says(), f.color())).toList()),
         x, y);
   }
 
@@ -499,7 +500,7 @@ final class MapScreen extends Screen {
       for (CityIcons.Find f : icons.finds())
         places.add(
             Card.Row.main(
-                Card.Mark.pin(f.kind()), f.kind().says, ""));
+                Card.Mark.pin(f.kind()), f.kind().says(), ""));
     if (places.size() == 1) places.clear();
     List<Card.Row> styles = new ArrayList<>(List.of(Card.Row.heading("Styles by edit weeks")));
     List<Integer> from = icons.eras().eras().from();

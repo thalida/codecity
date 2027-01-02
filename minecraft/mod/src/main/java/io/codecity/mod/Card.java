@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import com.mojang.blaze3d.platform.Window;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.facts.Landmark;
 import io.codecity.core.render.Shortened;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.AirNames;
@@ -91,13 +92,13 @@ final class Card {
     private static final int SYMBOL = 12;
 
     /** What marks a place on the map: a pin in a color nothing else there has. */
-    static Mark pin(CityIcons.Kind kind) {
+    static Mark pin(Landmark kind) {
       return new Mark(
           PIN, PIN * PIN_HIGH, g -> pin(g, kind));
     }
 
     /** At its own size, from the upper left corner on. Its point is in the middle at the bottom. */
-    static void pin(GuiGraphicsExtractor g, CityIcons.Kind kind) {
+    static void pin(GuiGraphicsExtractor g, Landmark kind) {
       pin(g, 0, AROUND);
       pin(g, 1, kind.color());
       String symbol = SettingsLoader.mapPlace(kind.name());
@@ -281,9 +282,9 @@ final class Card {
     }
 
     /** That something is one of the places the map marks, in the color it marks them in. */
-    static Row find(CityIcons.Kind kind) {
+    static Row find(Landmark kind) {
       return new Row(
-          Mark.pin(kind), kind.says, "", kind.color(), 1, null, false);
+          Mark.pin(kind), kind.says(), "", kind.color(), 1, null, false);
     }
 
     /** @param room how long it can be, in the font's own pixels. What comes after stays whole */

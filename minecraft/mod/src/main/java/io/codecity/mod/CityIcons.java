@@ -7,17 +7,23 @@ import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.Picture;
+import io.codecity.core.city.StreetPlan;
+import io.codecity.core.facts.Landmark;
+import io.codecity.core.facts.Picks;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Grounds;
 import io.codecity.core.settings.SettingsLoader;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -310,40 +316,11 @@ public record CityIcons(
     }
   }
 
-  /** What there is to find in every city, in the order the map's key has them. */
-  public enum Kind {
-    OLDEST("FILE", "Oldest file"),
-    LATEST("FILE", "Newest edit"),
-    MOST_EDITED("FILE", "Most edited"),
-    LONGEST("FILE", "Longest file"),
-    BIGGEST_FILE("FILE", "Biggest file"),
-    FIRST_COMMIT("COMMIT", "Oldest commit"),
-    LAST_COMMIT("COMMIT", "Newest commit"),
-    BIGGEST_COMMIT("COMMIT", "Biggest commit"),
-    BIGGEST_FOLDER("FOLDER", "Biggest folder"),
-    FRESHEST("FOLDER", "Freshest folder"),
-    STALEST("FOLDER", "Stalest folder"),
-    PORTAL("PORTAL", "Lobby portal");
-
-    private final String type;
-    final String says;
-
-    Kind(String type, String says) {
-      this.type = type;
-      this.says = says;
-    }
-
-    /** What its pin and its name have. All places of one type share it. */
-    int color() {
-      return SettingsLoader.mapPinColor(type);
-    }
-  }
-
   /** @param at the ground it takes up, which is a tree's whole crown or a street's road */
-  public record Find(Kind kind, BlockRect at) {
+  public record Find(Landmark kind, BlockRect at) {
     static final StreamCodec<ByteBuf, Find> CODEC =
         StreamCodec.composite(
-            ByteBufCodecs.idMapper(i -> Kind.values()[i], Kind::ordinal), Find::kind,
+            ByteBufCodecs.idMapper(i -> Landmark.values()[i], Landmark::ordinal), Find::kind,
             BASE, Find::at,
             Find::new);
   }
@@ -383,14 +360,23 @@ public record CityIcons(
   }
 
   /** What there is to find at the ground of a building or street or under the crown of a tree. */
-  List<Kind> findsAt(BlockRect at) {
+  List<Landmark> findsAt(BlockRect at) {
     return finds.stream().filter(f -> f.at.equals(at)).map(Find::kind).toList();
   }
 
   private static List<Find> finds(ServerLevel level, CityDrawing drawing) {
-    List<Find> out = new ArrayList<>(Discoveries.of(drawing));
+    City city = drawing.city();
+    Map<String, BlockRect> at = new HashMap<>();
+    city.buildings().forEach(b -> at.put(b.path(), b.base()));
+    city.trees().forEach(t -> at.put(t.commit().sha(), CityMap.Tree.crown(t)));
+    List<StreetPlan> streets =
+        drawing.streets().entrances().stream().map(CityStreets.Entrance::street).toList();
+    streets.forEach(s -> at.put(s.street().path(), s.road()));
+    List<Find> out = new ArrayList<>();
+    Picks.of(city.buildings(), city.trees(), streets)
+        .forEach((kind, what) -> out.add(new Find(kind, at.get(what))));
     if (CityWorlds.isCity(level.dimension()))
-      out.add(new Find(Kind.PORTAL, MapRoom.wayBack(level.getServer(), drawing.city().plaza())));
+      out.add(new Find(Landmark.PORTAL, MapRoom.wayBack(level.getServer(), city.plaza())));
     return out;
   }
 
