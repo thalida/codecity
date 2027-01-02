@@ -14,7 +14,6 @@ import io.codecity.core.client.RepoAddress;
 import io.codecity.core.facts.Facts;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
-import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
@@ -77,7 +76,7 @@ class CityRendererTest {
     for (CityBuilding b : buildings) bounds = bounds.union(b.base());
     for (CityStreet s : streets) bounds = bounds.union(s.base());
     RepoAddress repo = new RepoAddress("https://github.com/a/b", null);
-    return new City("a/b", repo, Facts.none("a/b"), buildings, streets, PLAZA, bounds, List.of(), List.of());
+    return new City("a/b", repo, Facts.none("a/b"), buildings, streets, PLAZA, bounds, List.of());
   }
 
   private static CityBuilding building(BlockRect base, int height, Facing door) {
@@ -267,13 +266,13 @@ class CityRendererTest {
   @Test
   void anIslandEndsPastTheLastTreeAndHasNoHoles() {
     City bare = CityFactoryTest.city("edge-files");
-    Commit commit = new Commit("abc123", "2020-05-01", 3, "", List.of("Ada"), "Start");
     CityTree tree =
-        new CityTree(bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, commit);
+        new CityTree(
+            bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, "abc123");
     City c =
         new City(
             "a/b", bare.repo(), bare.facts(), bare.buildings(), bare.streets(), bare.plaza(),
-            bare.bounds(), List.of(tree), List.of());
+            bare.bounds(), List.of(tree));
     CityRenderer r = new CityRenderer(c, 0, LAND, Plains.Shape.FLAT, LOOK, b -> true);
     BlockRect land = r.land();
     Set<Pos> blocks = new HashSet<>();
@@ -509,15 +508,14 @@ class CityRendererTest {
   /** On hills, across chunks and beside a street, a tree is whole and hangs over nothing built. */
   @Test
   void treesStandOnTheGroundAndNeverOverTheCity() {
-    Commit commit = new Commit("abc123", "2020-05-01", 3, "", List.of("Ada"), "Start");
     CityStreet road = street("root", new BlockRect(-4, -200, 4, 0), Axis.Y, 0);
     City bare = city(List.of(), List.of(road));
     for (int x : new int[] {12, 90}) {
-      CityTree tree = new CityTree(x, -100, 30, 28, 0.95, 4.3, commit);
+      CityTree tree = new CityTree(x, -100, 30, 28, 0.95, 4.3, "abc123");
       City c =
           new City(
               "a/b", bare.repo(), bare.facts(), bare.buildings(), bare.streets(), bare.plaza(),
-              bare.bounds(), List.of(tree), List.of());
+              bare.bounds(), List.of(tree));
       CityRenderer r = new CityRenderer(c, 0, ENDLESS, HILLS, LOOK, b -> true);
       BlockRect area = new BlockRect(x - 48, -148, x + 48, -52);
       Map<Pos, String> with = draw(r, area);

@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import io.codecity.core.city.FileFacts;
+import io.codecity.core.facts.CommitFacts;
 import io.codecity.core.facts.Landmark;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
@@ -10,7 +11,6 @@ import io.codecity.core.render.CityMap;
 import io.codecity.core.render.MapView;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
-import io.codecity.core.tree.CityTree;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -310,8 +310,7 @@ final class MapScreen extends Screen {
         return new Place(
             "Portal", icons.sign().name(), List.of(), List.of(), at, null, List.of(on));
       return Allays.trees().stream()
-          .map(CityForest.Standing::tree)
-          .filter(t -> CityMap.Tree.crown(t).equals(at))
+          .filter(t -> CityMap.Tree.crown(t.tree()).equals(at))
           .findFirst()
           .map(t -> tree(icons, t, on))
           .orElseGet(() -> file(icons, at, on));
@@ -329,14 +328,14 @@ final class MapScreen extends Screen {
       least = away;
     }
     if (house != null) best = file(icons, house.at(), roof(view, house, tall));
-    CityTree tree = null;
+    CityForest.Standing tree = null;
     for (CityForest.Standing s : Allays.trees()) {
       double away = away(box(view, CityMap.Tree.crown(s.tree()), 0), atX, atY);
       if (away >= least) continue;
-      tree = s.tree();
+      tree = s;
       least = away;
     }
-    if (tree != null) best = tree(icons, tree, box(view, CityMap.Tree.crown(tree), 0));
+    if (tree != null) best = tree(icons, tree, box(view, CityMap.Tree.crown(tree.tree()), 0));
     for (CityIcons.Street s : icons.streets()) {
       List<MapView.Box> on = s.grounds().parts().stream().map(r -> box(view, r, 0)).toList();
       MapView.Box nearest =
@@ -371,14 +370,14 @@ final class MapScreen extends Screen {
     return new Place(s.kind(), s.name(), says, icons.findsAt(s.road()), at, null, on);
   }
 
-  private Place tree(CityIcons icons, CityTree of, MapView.Box on) {
-    Commit commit = of.commit();
-    BlockRect at = CityMap.Tree.crown(of);
+  private Place tree(CityIcons icons, CityForest.Standing of, MapView.Box on) {
+    CommitFacts commit = of.commit();
+    BlockRect at = CityMap.Tree.crown(of.tree());
     String name = font.plainSubstrByWidth(commit.subject(), LONGEST);
     if (!name.equals(commit.subject())) name = name.strip() + "...";
     return new Place(
         "Commit", name, FileCard.made(commit, LONGEST), icons.findsAt(at), at,
-        new MapTravel.Go(of.x(), of.z()), List.of(on));
+        new MapTravel.Go(of.tree().x(), of.tree().z()), List.of(on));
   }
 
   /** @param lean how far north its roof is drawn */

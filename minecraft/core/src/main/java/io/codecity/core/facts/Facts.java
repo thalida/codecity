@@ -15,6 +15,7 @@ import io.codecity.core.settings.Scale;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
@@ -33,13 +34,13 @@ import java.util.stream.Stream;
  * @param styles which ones there were to give out
  * @param files by their path from the top of the repo
  * @param folders by their path too, each after the one it is in
- * @param commits newest first, without those nobody knows the date of
+ * @param commits by their number, newest first, without those nobody knows the date of
  * @param people everyone who worked on it, those with the most commits first, then by name
  * @param landmarks the path of the file or folder each is, or the number of the commit
  */
 public record Facts(
     String repo, long now, Eras styles, Map<String, FileFacts> files,
-    Map<String, FolderFacts> folders, List<CommitFacts> commits, List<Person> people,
+    Map<String, FolderFacts> folders, Map<String, CommitFacts> commits, List<Person> people,
     Map<Landmark, String> landmarks, Ends ends) {
   /**
    * From the smallest through the usual to the biggest there is of everything.
@@ -63,7 +64,7 @@ public record Facts(
   public static Facts none(String name) {
     Scale all = Scale.of(DoubleStream.empty());
     return new Facts(
-        name, 0, new Eras(List.of(0)), Map.of(), Map.of(), List.of(), List.of(), Map.of(),
+        name, 0, new Eras(List.of(0)), Map.of(), Map.of(), Map.of(), List.of(), Map.of(),
         new Ends(all, all, all, all, all, all));
   }
 
@@ -129,13 +130,14 @@ public record Facts(
     Facts facts() {
       Map<String, FolderFacts> folders =
           Folders.of(repo, sums, styles, SettingsLoader.streetLook().outliers());
-      List<CommitFacts> commits = commits(folders);
+      Map<String, CommitFacts> commits = commits(folders);
       Map<String, Integer> lately = lately();
       return new Facts(
-          repo, now, styles, files, folders, commits, people(commits),
-          Picks.of(files.values(), commits, folders.values(), f -> nodes.get(f.path()).changes(),
-              f -> lately.get(f.path())),
-          ends(folders, commits));
+          repo, now, styles, files, folders, commits, people(commits.values()),
+          Picks.of(
+              files.values(), commits.values(), folders.values(),
+              f -> nodes.get(f.path()).changes(), f -> lately.get(f.path())),
+          ends(folders, commits.values()));
     }
 
     private FileFacts file(FileNode f) {
@@ -188,8 +190,9 @@ public record Facts(
       return out;
     }
 
-    private List<CommitFacts> commits(Map<String, FolderFacts> folders) {
-      return scan.commits().stream()
+    private Map<String, CommitFacts> commits(Map<String, FolderFacts> folders) {
+      Map<String, CommitFacts> out = new LinkedHashMap<>();
+      scan.commits().stream()
           .filter(c -> Days.second(c.date()) != null)
           .map(
               c ->
@@ -197,7 +200,8 @@ public record Facts(
                       c.sha(), c.subject(), Days.second(c.date()), c.files(), c.folder(),
                       home(c.folder(), folders), c.authors()))
           .sorted(Comparator.comparingLong(CommitFacts::second).reversed())
-          .toList();
+          .forEach(c -> out.put(c.number(), c));
+      return out;
     }
 
     private static String home(String folder, Map<String, FolderFacts> folders) {
@@ -207,7 +211,7 @@ public record Facts(
       return null;
     }
 
-    private List<Person> people(List<CommitFacts> commits) {
+    private List<Person> people(Collection<CommitFacts> commits) {
       Map<String, Person> out = new HashMap<>();
       for (Author a : scan.authors())
         out.put(a.name(), new Person(a.name(), a.commits(), a.hue()));
@@ -222,7 +226,7 @@ public record Facts(
           .toList();
     }
 
-    private Ends ends(Map<String, FolderFacts> folders, List<CommitFacts> commits) {
+    private Ends ends(Map<String, FolderFacts> folders, Collection<CommitFacts> commits) {
       List<FileNode> full = nodes.values().stream().filter(f -> !f.isEmpty()).toList();
       return new Ends(
           Scale.of(full.stream().filter(f -> f.size() != null).mapToDouble(FileNode::size)),

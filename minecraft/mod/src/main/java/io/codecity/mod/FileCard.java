@@ -2,6 +2,8 @@ package io.codecity.mod;
 
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.WearWords;
+import io.codecity.core.facts.CommitFacts;
+import io.codecity.core.facts.Says;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
@@ -399,7 +401,7 @@ public final class FileCard {
   }
 
   private static List<Card.Side> cards(CityForest.Standing of, int room) {
-    Commit commit = of.tree().commit();
+    CommitFacts commit = of.commit();
     List<String> title = new ArrayList<>();
     Font font = Minecraft.getInstance().font;
     double line = Card.line(room, SettingsLoader.fileCardName());
@@ -413,8 +415,12 @@ public final class FileCard {
             "Commit", Shortened.start(title, SettingsLoader.fileCardMessage(), line, font::width),
             null, made(commit, Card.line(room, 1)), room),
         finds(CityMap.Tree.crown(of.tree())),
-        Stream.concat(headed("Tree", grew(of.tree())).stream(),
-                headed(commit.authors().size() == 1 ? "Allay" : "Allays", allays(commit.authors())).stream()).toList());
+        Stream.concat(
+                headed("Tree", grew(of)).stream(),
+                headed(
+                    commit.people().size() == 1 ? "Allay" : "Allays", allays(commit.people()))
+                    .stream())
+            .toList());
   }
 
   /**
@@ -447,14 +453,14 @@ public final class FileCard {
   }
 
   /** Who made a commit, as many as fit on a line in front of the day they did. */
-  static List<String> made(Commit commit, double line) {
+  static List<String> made(CommitFacts commit, double line) {
     ToDoubleFunction<String> width = Minecraft.getInstance().font::width;
-    String day = FileFacts.made(commit);
-    String after = day.isEmpty() || commit.authors().isEmpty() ? day : BETWEEN + day;
+    String day = Says.made(commit);
+    String after = commit.people().isEmpty() ? day : BETWEEN + day;
     String who =
         Shortened.list(
-            commit.authors(), line - width.applyAsDouble(after), width);
-    return (who + after).isEmpty() ? List.of() : List.of(who + after);
+            commit.people(), line - width.applyAsDouble(after), width);
+    return List.of(who + after);
   }
 
   /** What made something what it is, to go after that, unless nobody knows. */
@@ -517,8 +523,9 @@ public final class FileCard {
   }
 
   /** Why a tree looks the way it does: the month, the age and the size of its commit. */
-  private static List<List<Card.Row>> grew(CityTree tree) {
+  private static List<List<Card.Row>> grew(CityForest.Standing of) {
     if (!SettingsLoader.fileCardTree()) return List.of();
+    CityTree tree = of.tree();
     TreeLook look = SettingsLoader.trees();
     String leaves = look.leaves(tree.when());
     String kind = AirNames.item(leaves).getDefaultInstance().getHoverName().getString();
@@ -526,7 +533,7 @@ public final class FileCard {
     if (look.isSnowy(tree)) kind = "Snowy " + kind.toLowerCase(Locale.ENGLISH);
     String month =
         Month.of((int) tree.when() % 12 + 1).getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-    int canopy = (int) (look.share(tree.width()) * (CANOPY.size() - 0.01));
+    int canopy = (int) (Allays.changed(of.commit()) * (CANOPY.size() - 0.01));
     int at = (int) (tree.grown() * (GROWTH.size() - 1));
     int first = SettingsLoader.fileCardYoung();
     int last = SettingsLoader.fileCardGrown();
@@ -542,11 +549,11 @@ public final class FileCard {
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardCanopy()),
                 CANOPY.get(canopy) + " canopy",
-                why(FileFacts.changed(tree.commit().files())))),
+                why(Says.changed(of.commit())))),
         List.of(
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardSapling()), GROWTH.get(at),
-                why(FileFacts.age(tree.commit(), FileFacts.today()))),
+                why(Says.age(of.commit(), FileFacts.today().toEpochDay()))),
             Card.Row.of(new Card.Bar(steps, tree.grown()))));
   }
 

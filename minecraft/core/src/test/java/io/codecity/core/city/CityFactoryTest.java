@@ -30,7 +30,7 @@ public class CityFactoryTest {
     return city(Fixtures.manifest(parityCase));
   }
 
-  static City city(Manifest m) {
+  public static City city(Manifest m) {
     return city(m, SettingsLoader.layoutDefaults());
   }
 

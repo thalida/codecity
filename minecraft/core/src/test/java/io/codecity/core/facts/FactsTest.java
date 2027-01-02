@@ -82,13 +82,12 @@ class FactsTest {
                     commit("moved", "2024-02-01", "a/gone/deep"), commit("never", null, "a"),
                     commit("gone", "2024-02-02", "gone/b"), commit("bad", "someday", "a"))));
     assertEquals(
-        List.of("new", "gone", "moved", "old"),
-        all.commits().stream().map(CommitFacts::number).toList());
-    assertEquals("a/b", all.commits().get(0).home());
-    assertNull(all.commits().get(1).home());
-    assertEquals("a", all.commits().get(2).home());
-    assertEquals(RepoPath.TOP, all.commits().get(3).home());
-    assertEquals(277, all.age(all.commits().get(3)));
+        List.of("new", "gone", "moved", "old"), List.copyOf(all.commits().keySet()));
+    assertEquals("a/b", all.commits().get("new").home());
+    assertNull(all.commits().get("gone").home());
+    assertEquals("a", all.commits().get("moved").home());
+    assertEquals(RepoPath.TOP, all.commits().get("old").home());
+    assertEquals(277, all.age(all.commits().get("old")));
   }
 
   @Test

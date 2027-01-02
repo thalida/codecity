@@ -14,7 +14,6 @@ import io.codecity.core.client.RepoAddress;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.Timeline;
-import io.codecity.core.scan.Author;
 import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.tree.CityTree;
@@ -26,7 +25,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -83,18 +81,14 @@ class AnswersTest {
       work(f.work(), Says.AVERAGE);
       say("", f.files(), Says.contents(f), Says.dates(f.work()));
     }
-    Map<String, CommitFacts> commits = new HashMap<>();
-    facts.commits().forEach(c -> commits.put(c.number(), c));
     for (CityTree t : city.trees()) {
-      CommitFacts c = commits.get(t.commit().sha());
+      CommitFacts c = facts.commits().get(t.commit());
       say("commit", c.number(), t.x(), t.z(), t.height(), t.width(), t.grown(), t.when(),
           t.seed(), facts.ends().changed().share(c.files()), Says.made(c), Says.changed(c),
           Says.age(c, TODAY));
     }
     Map<String, Integer> shapes =
-        AuthorShapes.of(
-            facts.people().stream().map(p -> new Author(p.name(), p.commits(), p.hue())).toList(),
-            12);
+        AuthorShapes.of(facts.people(), 12);
     for (Person p : facts.people())
       say("person", p.name(), p.hue(), p.commits(), facts.ends().commits().share(p.commits()),
           shapes.get(p.name()));

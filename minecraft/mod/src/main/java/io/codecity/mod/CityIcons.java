@@ -128,7 +128,7 @@ public record CityIcons(
           .map(Grounds::new, g -> new ArrayList<>(g.parts()));
 
   /** Something that is null when nobody knows it. */
-  private static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
+  static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
     return ByteBufCodecs.optional(is).map(o -> o.orElse(null), Optional::ofNullable);
   }
 
@@ -366,7 +366,7 @@ public record CityIcons(
     City city = drawing.city();
     Map<String, BlockRect> at = new HashMap<>();
     city.buildings().forEach(b -> at.put(b.path(), b.base()));
-    city.trees().forEach(t -> at.put(t.commit().sha(), CityMap.Tree.crown(t)));
+    city.trees().forEach(t -> at.put(t.commit(), CityMap.Tree.crown(t)));
     drawing.streets().entrances()
         .forEach(e -> at.put(e.street().street().path(), e.street().road()));
     List<Find> out = new ArrayList<>();

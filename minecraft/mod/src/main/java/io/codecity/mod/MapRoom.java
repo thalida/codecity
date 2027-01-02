@@ -53,7 +53,7 @@ final class MapRoom {
     int west = -size.getX() / 2;
     BlockRect ground = new BlockRect(west, 0, west + size.getX(), size.getZ());
     return new City(
-        NAME, HOME, Facts.none(NAME), List.of(), List.of(), ground, ground, List.of(), List.of());
+        NAME, HOME, Facts.none(NAME), List.of(), List.of(), ground, ground, List.of());
   }
 
   /** What lies in the lobby's land, which has to be level there. */

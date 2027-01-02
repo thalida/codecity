@@ -1,8 +1,6 @@
 package io.codecity.core.city;
 
-import io.codecity.core.scan.Author;
-import java.util.Collection;
-import java.util.Comparator;
+import io.codecity.core.facts.Person;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -15,27 +13,23 @@ public final class AuthorShapes {
 
   /**
    * A shape for everyone, by its place among them. It goes by their name, so it's mostly the same in
-   * every repo, and nobody shares one before all are taken. Those with the most commits pick first.
+   * every repo, and nobody shares one before all are taken. They pick in this order, those with
+   * the most commits first.
    */
-  public static Map<String, Integer> of(Collection<Author> authors, int shapes) {
+  public static Map<String, Integer> of(List<Person> people, int shapes) {
     Map<String, Integer> out = new HashMap<>();
     Set<Integer> taken = new HashSet<>();
-    List<Author> busiest =
-        authors.stream()
-            .sorted(
-                Comparator.comparingInt(Author::commits).reversed().thenComparing(Author::name))
-            .toList();
-    for (Author a : busiest) {
+    for (Person p : people) {
       if (taken.size() == shapes) taken.clear();
-      int shape = own(a.name(), shapes);
+      int shape = own(p.name(), shapes);
       while (!taken.add(shape)) shape = (shape + 1) % shapes;
-      out.put(a.name(), shape);
+      out.put(p.name(), shape);
     }
     return out;
   }
 
   /** The one a name would pick if all were free. */
-  public static int own(String name, int shapes) {
+  private static int own(String name, int shapes) {
     return Math.floorMod(name.hashCode() * 31 + name.length(), shapes);
   }
 }

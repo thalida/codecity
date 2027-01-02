@@ -49,11 +49,6 @@ public record TreeLook(
     return narrow + (wide - narrow) * share;
   }
 
-  /** How big the commit of a tree this wide is, from 0 to 1. */
-  public double share(double width) {
-    return wide == narrow ? 0.5 : Math.clamp((width - narrow) / (wide - narrow), 0, 1);
-  }
-
   /** The shape of one tree, which is like its season's in its own way. */
   public TreeForm form(CityTree t) {
     return form(t.grown(), t.when(), t.seed());

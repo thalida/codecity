@@ -7,11 +7,11 @@ import com.mojang.math.Axis;
 import io.codecity.core.city.AuthorColors;
 import io.codecity.core.city.AuthorShapes;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.facts.CommitFacts;
+import io.codecity.core.facts.Person;
 import io.codecity.core.render.Trees;
-import io.codecity.core.scan.Author;
 import io.codecity.core.settings.AllayLook;
 import io.codecity.core.settings.HoverLook;
-import io.codecity.core.settings.Scale;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
@@ -34,7 +34,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import java.util.stream.DoubleStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -103,7 +102,7 @@ public final class Allays {
 
   /** The last one a server told of, or null. */
   private static CityForest forest;
-  private static final Map<String, Author> AUTHORS = new HashMap<>();
+  private static final Map<String, Person> PEOPLE = new HashMap<>();
   private static final Map<String, Integer> SHAPE_OF = new HashMap<>();
   private static int shapes;
   private static final Map<CityTree, CityForest.Standing> STANDING = new HashMap<>();
@@ -111,7 +110,6 @@ public final class Allays {
       new HashMap<>();
   private static AllayLook pathsBy;
   private static Trees trees;
-  private static Scale commits = Scale.of(DoubleStream.empty());
   private static List<CityForest.Standing> near = List.of();
   /**
    * The trees that each of their authors flies between, the closest first. They are all in front of
@@ -159,17 +157,22 @@ public final class Allays {
 
   /** The color someone's allays have in every city. */
   static int color(String author) {
-    return ARGB.opaque(AuthorColors.of(author(author).hue()));
+    return ARGB.opaque(AuthorColors.of(PEOPLE.get(author).hue()));
   }
 
   /** How many commits someone made, or 0 if nobody counted. */
   static int commits(String author) {
-    return author(author).commits();
+    return PEOPLE.get(author).commits();
   }
 
   /** How many commits someone made, from 0 for the fewest to 1 for the most. It sets their size. */
   static double share(String author) {
-    return commits.share(commits(author));
+    return forest.commits().share(commits(author));
+  }
+
+  /** How many files a commit changed, from 0 for the fewest to 1 for the most. */
+  static double changed(CommitFacts commit) {
+    return forest.changed().share(commit.files());
   }
 
   /** Where someone's allay is, or null while it is nowhere near. */
@@ -182,12 +185,6 @@ public final class Allays {
     return !near.isEmpty();
   }
 
-  private static Author author(String name) {
-    // A scan from before they were counted has none.
-    Author known = AUTHORS.get(name);
-    return known != null ? known : new Author(name, 0, Math.floorMod(name.hashCode(), 360));
-  }
-
   private static void forget() {
     forest = null;
     trees = null;
@@ -196,7 +193,7 @@ public final class Allays {
     rounds = Map.of();
     FLYERS.clear();
     STARTED.clear();
-    AUTHORS.clear();
+    PEOPLE.clear();
     SHAPE_OF.clear();
     STANDING.clear();
     PATHS.clear();
@@ -205,11 +202,10 @@ public final class Allays {
   private static void use(CityForest now) {
     forget();
     forest = now;
-    now.authors().forEach(a -> AUTHORS.put(a.name(), a));
+    now.people().forEach(p -> PEOPLE.put(p.name(), p));
     shapes = shapes();
-    SHAPE_OF.putAll(AuthorShapes.of(now.authors(), shapes));
+    SHAPE_OF.putAll(AuthorShapes.of(now.people(), shapes));
     now.trees().forEach(t -> STANDING.put(t.tree(), t));
-    commits = Scale.of(now.authors().stream().mapToDouble(Author::commits));
     trees =
         new Trees(
             now.trees().stream().map(CityForest.Standing::tree).toList(), SettingsLoader.trees());
@@ -232,7 +228,7 @@ public final class Allays {
 
   /** The shape of someone's sparkles, on the picture of them all. */
   private static FileIcons.Spot shape(String author) {
-    int at = SHAPE_OF.computeIfAbsent(author, a -> AuthorShapes.own(a, shapes));
+    int at = SHAPE_OF.get(author);
     return new FileIcons.Spot((float) at / shapes, 0, (at + 1f) / shapes, 1);
   }
 
@@ -269,7 +265,7 @@ public final class Allays {
       Vec3 from = middle(t).subtract(eye.getEyePosition(1));
       if (look.clear(from.length(), -from.y - t.tree().height() / 2) == 0) continue;
       counts.put(t, look.counts(from.length(), from.normalize().dot(ahead)));
-      for (String who : t.tree().commit().authors())
+      for (String who : t.commit().people())
         all.computeIfAbsent(who, k -> new ArrayList<>()).add(t);
     }
     all.replaceAll(
@@ -318,7 +314,7 @@ public final class Allays {
         Spiral.around(
             parts, look.low() * tree.height(), look.high() * tree.height(), look.narrow());
     List<Path> out = new ArrayList<>();
-    for (String who : tree.commit().authors()) {
+    for (String who : at.commit().people()) {
       SplittableRandom own = new SplittableRandom(tree.seed() * 31 + who.hashCode());
       double wide = Mth.lerp(own.nextDouble(), look.near(), look.far());
       Spiral spiral =
@@ -430,7 +426,7 @@ public final class Allays {
     }
 
     private void leave(AllayLook look, Place from, double drift, double now, double lasts) {
-      int hue = author(who).hue() + (int) Math.round(look.hues() * side());
+      int hue = PEOPLE.get(who).hue() + (int) Math.round(look.hues() * side());
       trail.add(
           new Left(
               from, new Place(drift * side(), drift * side(), drift * side()), now,
@@ -703,7 +699,7 @@ public final class Allays {
   private static void twinkle(
       Map<Identifier, List<Sparkle>> out, AllayLook look, double now,
       Nearest<CityForest.Standing> tree, double bright, Path path, Vec3 eye) {
-    int hue = author(path.who).hue();
+    int hue = PEOPLE.get(path.who).hue();
     Flyer flyer = FLYERS.get(path.who);
     for (int i = 0; i < look.left(); i++) {
       double turns = now / look.stay() + path.phase + (double) i / look.left();

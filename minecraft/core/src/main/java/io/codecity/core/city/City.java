@@ -3,7 +3,6 @@ package io.codecity.core.city;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.facts.Facts;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.scan.Author;
 import io.codecity.core.tree.CityTree;
 import java.util.List;
 
@@ -20,16 +19,14 @@ public record City(
     List<CityStreet> streets,
     BlockRect plaza,
     BlockRect bounds,
-    List<CityTree> trees,
-    List<Author> authors) {
+    List<CityTree> trees) {
   public City {
     // Cities saved before commits had trees are without any.
     if (trees == null) trees = List.of();
-    if (authors == null) authors = List.of();
   }
 
-  City with(List<CityTree> planted, List<Author> by) {
-    return new City(name, repo, facts, buildings, streets, plaza, bounds, planted, by);
+  City with(List<CityTree> planted) {
+    return new City(name, repo, facts, buildings, streets, plaza, bounds, planted);
   }
 
   /** Cities saved before streets had names get them from their folders. */
@@ -40,6 +37,6 @@ public record City(
             .map(s -> s.named(s.root() ? name : s.path().substring(s.path().lastIndexOf('/') + 1)))
             .toList();
     return new City(
-        name, repo, facts, buildings, named, plaza, bounds, trees, authors);
+        name, repo, facts, buildings, named, plaza, bounds, trees);
   }
 }

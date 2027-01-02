@@ -2,22 +2,18 @@ package io.codecity.core.tree;
 
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityStreet;
+import io.codecity.core.facts.CommitFacts;
+import io.codecity.core.facts.Facts;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Room;
-import io.codecity.core.scan.Commit;
-import io.codecity.core.scan.Manifest;
-import io.codecity.core.settings.Scale;
 import io.codecity.core.settings.TreeLook;
-import java.time.DateTimeException;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.IntStream;
 
 /**
@@ -47,8 +43,7 @@ public final class Forest {
 
   /** A tree that has no place yet. */
   private record Seedling(
-      Commit commit, Home home, double when, double grown, double height, double width,
-      double reach) {}
+      CommitFacts commit, Home home, double grown, double height, double width, double reach) {}
 
   /** Newest first. */
   private final List<Seedling> all;
@@ -118,9 +113,9 @@ public final class Forest {
   }
 
   /** Where every commit's tree stands. The same repo always gets the same forest. */
-  public static List<CityTree> plant(City city, Manifest m, TreeLook look) {
+  public static List<CityTree> plant(City city, TreeLook look) {
     if (!look.shown()) return List.of();
-    List<Seedling> all = seedlings(city, m, look);
+    List<Seedling> all = seedlings(city, look);
     if (all.isEmpty()) return List.of();
     // Every commit has a tree, so where they don't fit the forest reaches out farther.
     for (double extra = 1; ; extra *= 1.5) {
@@ -129,48 +124,43 @@ public final class Forest {
     }
   }
 
-  private static List<Seedling> seedlings(City city, Manifest m, TreeLook look) {
-    record Dated(Commit commit, LocalDate day) {}
-    List<Dated> dated =
-        m.commits().stream()
-            .map(c -> new Dated(c, day(c.date())))
-            .filter(d -> d.day != null)
-            .sorted(
-                Comparator.comparing(Dated::day).thenComparing(d -> d.commit.date()).reversed())
-            .toList();
-    if (dated.isEmpty()) return List.of();
-    LocalDate now = Objects.requireNonNullElse(day(m.scannedAt()), dated.getFirst().day);
-    Scale files = Scale.of(dated.stream().mapToDouble(d -> d.commit.files()));
+  private static List<Seedling> seedlings(City city, TreeLook look) {
+    Facts facts = city.facts();
     Map<String, BlockRect> streets = new HashMap<>();
     city.streets().forEach(s -> streets.put(s.path(), s.base()));
-    Map<BlockRect, Home> homes = new HashMap<>();
+    Map<String, Home> homes = new HashMap<>();
     List<BlockRect> main = mainStreet(city);
-    long lining = dated.stream().filter(d -> d.commit.folder().isEmpty()).count();
+    long lining = facts.commits().values().stream().filter(Forest::isAboutAll).count();
     long lined = 0;
     OldForest gone =
         new OldForest(
             city,
-            dated.stream()
-                .map(d -> d.commit.folder())
-                .filter(f -> !f.isEmpty() && street(f, streets) == null)
-                .toList(),
+            facts.commits().values().stream()
+                .filter(c -> c.home() == null).map(CommitFacts::folder).toList(),
             look.oldGrove(), PART);
-    List<Seedling> out = new ArrayList<>(dated.size());
-    for (Dated d : dated) {
-      double grown = look.grown(Math.max(0, now.toEpochDay() - d.day.toEpochDay()));
+    List<Seedling> out = new ArrayList<>(facts.commits().size());
+    for (CommitFacts c : facts.commits().values()) {
+      double grown = look.grown(facts.age(c));
       double height = look.height(grown);
-      double width = look.width(files.share(d.commit.files()));
-      String folder = d.commit.folder();
-      BlockRect street = street(folder, streets);
+      double width = look.width(facts.ends().changed().share(c.files()));
       Home home;
-      if (folder.isEmpty()) home = new Home(0, main.get((int) (lined++ * main.size() / lining)));
-      else if (street == null) home = new Home(-1 - gone.which(folder), gone.next(folder));
-      else home = homes.computeIfAbsent(street, at -> new Home(homes.size() + 1, at));
-      long seed = CityTree.seed(d.commit);
-      double reach = Tree.reach(height, width, look.form(grown, when(d.day), seed));
-      out.add(new Seedling(d.commit, home, when(d.day), grown, height, width, reach));
+      if (isAboutAll(c)) home = new Home(0, main.get((int) (lined++ * main.size() / lining)));
+      else if (c.home() == null)
+        home = new Home(-1 - gone.which(c.folder()), gone.next(c.folder()));
+      else
+        home =
+            homes.computeIfAbsent(
+                c.home(), at -> new Home(homes.size() + 1, streets.get(at)));
+      long seed = CityTree.seed(c.number());
+      double reach = Tree.reach(height, width, look.form(grown, c.when(), seed));
+      out.add(new Seedling(c, home, grown, height, width, reach));
     }
     return out;
+  }
+
+  /** Whether a commit is about no folder more than the others. */
+  private static boolean isAboutAll(CommitFacts c) {
+    return RepoPath.TOP.equals(c.home());
   }
 
   /** The main street in short parts, from where the city starts to its far end. */
@@ -199,27 +189,6 @@ public final class Forest {
     return starts ? parts : parts.reversed();
   }
 
-  /** A folder's street, or that of the closest one around it that has any, or null. */
-  private static BlockRect street(String folder, Map<String, BlockRect> streets) {
-    for (String at = folder; !at.isEmpty(); at = at.substring(0, Math.max(0, at.lastIndexOf('/'))))
-      if (streets.containsKey(at)) return streets.get(at);
-    return null;
-  }
-
-  private static LocalDate day(String date) {
-    if (date == null || date.length() < 10) return null;
-    try {
-      return LocalDate.parse(date.substring(0, 10));
-    } catch (DateTimeException e) {
-      return null;
-    }
-  }
-
-  /** From 0, the first of January, to 12, the end of December. */
-  private static double when(LocalDate day) {
-    return day.getMonthValue() - 1 + (day.getDayOfMonth() - 1.0) / day.lengthOfMonth();
-  }
-
   private int patch(int n) {
     return n / room.wide / PATCH * across + n % room.wide / PATCH;
   }
@@ -237,7 +206,9 @@ public final class Forest {
       if (at < 0) return null;
       keep(at, s);
       out.add(
-          new CityTree(room.x(at), room.z(at), s.height, s.width, s.grown, s.when, s.commit));
+          new CityTree(
+              room.x(at), room.z(at), s.height, s.width, s.grown, s.commit.when(),
+              s.commit.number()));
     }
     return out.reversed();
   }

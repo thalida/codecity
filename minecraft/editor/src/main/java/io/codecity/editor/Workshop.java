@@ -1,10 +1,16 @@
 package io.codecity.editor;
 
+import io.codecity.core.facts.Facts;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.pack.PackDraft;
+import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Trees;
 import io.codecity.core.scan.Author;
 import io.codecity.core.scan.Commit;
+import io.codecity.core.scan.DirNode;
+import io.codecity.core.scan.Manifest;
+import io.codecity.core.scan.RangeStat;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
@@ -430,11 +436,11 @@ public final class Workshop {
       double wide = look.width(0.5);
       if (n % row == 0) x0 = 0;
       // The same tree at every age, as one commit's would grow.
-      Commit commit = new Commit("tree" + (year ? n : n / row), "", 0, "", NAMES, "");
       CityTree tree =
           new CityTree(
               (int) (x0 + wide / 2), (int) (n / row * deep), look.height(grown), wide, grown,
-              year ? n + 0.5 : month.ordinal() + 0.5, commit);
+              year ? n + 0.5 : month.ordinal() + 0.5,
+              "tree" + (year ? n : n / row));
       trees.add(tree);
       Trees.alone(tree, look)
           .forEach(
@@ -457,18 +463,28 @@ public final class Workshop {
     Vec3 middle = Vec3.atLowerCornerOf(at).add(size.getX() / 2.0, size.getY(), size.getZ() / 2.0);
     int dx = at.getX() - x.getMin();
     int dz = at.getZ() - z.getMin();
-    List<CityForest.Standing> standing =
+    List<CityTree> standing =
         trees.stream()
             .map(
                 t ->
-                    new CityForest.Standing(
-                        new CityTree(
-                            t.x() + dx, t.z() + dz, t.height(), t.width(), t.grown(), t.when(),
-                            t.commit()),
-                        GROUND))
+                    new CityTree(
+                        t.x() + dx, t.z() + dz, t.height(), t.width(), t.grown(), t.when(),
+                        t.commit()))
             .toList();
-    preview = new Preview(Use.EMPTY, all, all, "", "", middle, 0, middle, new CityForest(world.dimension(), standing, AUTHORS));
+    CityForest forest = CityForest.of(world.dimension(), standing, t -> GROUND, made(trees));
+    preview = new Preview(Use.EMPTY, all, all, "", "", middle, 0, middle, forest);
     show();
+  }
+
+  /** A repo with only these commits, which everyone worked on. */
+  private static Facts made(List<CityTree> trees) {
+    List<Commit> commits =
+        trees.stream().map(t -> new Commit(t.commit(), "2026-01-01", 0, "", NAMES, "")).toList();
+    RangeStat none = new RangeStat(0, 0);
+    DirNode empty = new DirNode("", RepoPath.TOP, List.of(), 0, 0);
+    return Facts.of(
+        "", new Manifest(empty, none, none, null, commits, AUTHORS), Timeline.NONE.eras(),
+        SettingsLoader.worldPalette());
   }
 
   /** Takes in whatever players changed in the world. */

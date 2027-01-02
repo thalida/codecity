@@ -47,7 +47,7 @@ class CityStoreTest {
     City named =
         new City(
             "a/" + name, repo(name), c.facts(), c.buildings(), c.streets(), c.plaza(), c.bounds(),
-            c.trees(), c.authors());
+            c.trees());
     return new CityLoader.Loaded(named, ("scan of " + name).getBytes(StandardCharsets.UTF_8));
   }
 

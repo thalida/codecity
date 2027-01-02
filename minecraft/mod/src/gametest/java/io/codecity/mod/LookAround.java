@@ -21,7 +21,6 @@ import io.codecity.core.render.CityRenderer;
 import io.codecity.core.render.MapView;
 import io.codecity.core.render.Plains;
 import io.codecity.core.render.Trees;
-import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.settings.WorldSettings;
@@ -932,7 +931,8 @@ public final class LookAround implements FabricClientGameTest {
       CodeCityMod.LOG.info("LOOK street {} at {}", s.path(), s.base());
     for (CityTree t : city.trees())
       CodeCityMod.LOG.info(
-          "LOOK tree {} {} {} {} in {}", t.x(), t.z(), t.width(), t.grown(), t.commit().folder());
+          "LOOK tree {} {} {} {} in {}", t.x(), t.z(), t.width(), t.grown(),
+          city.facts().commits().get(t.commit()).folder());
     for (int season = 0; season < 4; season++) {
       int which = season;
       List<CityTree> some = city.trees().stream().filter(t -> season(t) == which).toList();
@@ -958,7 +958,7 @@ public final class LookAround implements FabricClientGameTest {
       shoot(game, "forest-" + season + "-card");
       game.getInput().pressKey(InputConstants.KEY_F1);
       CityForest.Standing seen = game.computeOnClient(mc -> FileCard.tree());
-      CodeCityMod.LOG.info("LOOK a card for {}", seen == null ? "nothing" : seen.tree().commit());
+      CodeCityMod.LOG.info("LOOK a card for {}", seen == null ? "nothing" : seen.commit());
       game.runOnClient(mc -> fog(false));
       look(game, world, new Vec3(t.x() + 70, 75, t.z() + 90), new Vec3(t.x(), 0, t.z()));
       game.waitTicks(100);
@@ -1011,10 +1011,15 @@ public final class LookAround implements FabricClientGameTest {
     WorldSettings.shipped().use();
   }
 
+  /** Who made the commit of a tree. */
+  private static List<String> people(City city, CityTree t) {
+    return city.facts().commits().get(t.commit()).people();
+  }
+
   /** A city's trees, those that most people made first. */
   private static List<CityTree> byAuthors(City city) {
     List<CityTree> trees = new ArrayList<>(city.trees());
-    trees.sort(Comparator.comparingInt(t -> -t.commit().authors().size()));
+    trees.sort(Comparator.comparingInt(t -> -people(city, t).size()));
     return trees;
   }
 
@@ -1039,12 +1044,12 @@ public final class LookAround implements FabricClientGameTest {
     game.waitFor(mc -> Allays.isShown(), WAIT_TICKS);
     List<CityTree> alone =
         city.trees().stream()
-            .filter(t -> t.commit().authors().size() == 1)
-            .sorted(Comparator.comparingInt(t -> Allays.commits(t.commit().authors().getFirst())))
+            .filter(t -> people(city, t).size() == 1)
+            .sorted(Comparator.comparingInt(t -> Allays.commits(people(city, t).getFirst())))
             .toList();
     for (int i : new int[] {0, alone.size() / 3, alone.size() - 1}) {
       byTree(game, world, city, alone.get(i));
-      String who = alone.get(i).commit().authors().getFirst();
+      String who = people(city, alone.get(i)).getFirst();
       CodeCityMod.LOG.info("LOOK trail {} of {}: {} commits", i, alone.size(), Allays.commits(who));
       pointed(game, "trail-" + i, FileCard::tree);
     }
@@ -1064,7 +1069,7 @@ public final class LookAround implements FabricClientGameTest {
   /** Says how many allays someone who just arrived could see from there. */
   private static void flying(ClientGameTestContext game, City city, int when) {
     List<String> everyone =
-        city.trees().stream().flatMap(t -> t.commit().authors().stream()).distinct().toList();
+        city.trees().stream().flatMap(t -> people(city, t).stream()).distinct().toList();
     game.runOnClient(
         mc -> {
           Vec3 eye = mc.player.getEyePosition(1);
@@ -1076,7 +1081,7 @@ public final class LookAround implements FabricClientGameTest {
                 when, there.stream().filter(a -> a.distanceTo(eye) < within).count(),
                 city.trees().stream()
                     .filter(t -> Math.hypot(t.x() - eye.x, t.z() - eye.z) < within)
-                    .flatMap(t -> t.commit().authors().stream())
+                    .flatMap(t -> people(city, t).stream())
                     .distinct()
                     .count(),
                 within,
@@ -1129,7 +1134,7 @@ public final class LookAround implements FabricClientGameTest {
     }
     walk(game, world, city);
     CityTree t = byAuthors(city).getFirst();
-    String who = t.commit().authors().getFirst();
+    String who = people(city, t).getFirst();
     byTree(game, world, city, t);
     pointed(game, "allay-warm", FileCard::tree);
     float at = game.computeOnClient(mc -> mc.player.getXRot());
@@ -1556,9 +1561,8 @@ public final class LookAround implements FabricClientGameTest {
 
   private static CityTree tree(
       TreeLook look, int x, int z, double grown, double share, double when) {
-    Commit commit = new Commit("tree " + x + when, "2026-01-01", 1, "", List.of(), "");
     return new CityTree(
-        x, z, look.height(grown), look.width(share), grown, when, commit);
+        x, z, look.height(grown), look.width(share), grown, when, "tree " + x + when);
   }
 
   private static void stand(TestSingleplayerContext world, TreeLook look, List<CityTree> trees) {
@@ -2632,7 +2636,7 @@ public final class LookAround implements FabricClientGameTest {
         City city =
             new City(
                 "failed", repo("a/b"), Facts.none("failed"), List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base,
-                List.of(), List.of());
+                List.of());
         CityRenderer r = new CityRenderer(
                 city, 0, SettingsLoader.plains(), Plains.Shape.FLAT, SettingsLoader.trees(), x -> true);
         for (int cx = 0; cx <= plot >> 4; cx++)

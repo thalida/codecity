@@ -3,7 +3,6 @@ package io.codecity.core.facts;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -28,7 +27,7 @@ final class Picks {
    * @param lately in how many weeks someone worked on each of a folder's own files lately
    */
   static Map<Landmark, String> of(
-      Collection<FileFacts> files, List<CommitFacts> commits, Collection<FolderFacts> folders,
+      Collection<FileFacts> files, Collection<CommitFacts> commits, Collection<FolderFacts> folders,
       Function<FileFacts, Integer> changes, Function<FolderFacts, Integer> lately) {
     var file = new Known<FileFacts>(f -> f.work().edited(), FileFacts::path, FileFacts::path);
     var commit =
