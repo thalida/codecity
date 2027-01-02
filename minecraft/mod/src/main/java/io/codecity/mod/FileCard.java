@@ -8,10 +8,8 @@ import io.codecity.core.facts.Work;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Heading;
 import io.codecity.core.render.Shortened;
-import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
@@ -350,10 +348,10 @@ public final class FileCard {
   }
 
   /** Which of the places the map marks something is. */
-  private static List<Card.Row> finds(BlockRect at) {
+  private static List<Card.Row> finds(String of) {
     CityIcons here = IconRenderer.here();
     if (here == null || !SettingsLoader.fileCardFinds()) return List.of();
-    return here.findsAt(at).stream().map(Card.Row::find).toList();
+    return here.finds(of).stream().map(Card.Row::find).toList();
   }
 
   private static List<Card.Side> cards(
@@ -370,7 +368,7 @@ public final class FileCard {
         about(
             "File", List.of(f.name()), f.folder(),
             lines(Stream.of(Says.contents(f), Says.dates(f)), room), room),
-        finds(file.base()),
+        finds(f.path()),
         headed(
             "Building",
             List.of(
@@ -385,7 +383,7 @@ public final class FileCard {
         about(
             s.kind(), List.of(s.name()), s.isMain() ? null : s.facts().folder(),
             lines(Stream.of(Says.contents(s.facts()), Says.dates(work)), room), room),
-        finds(s.road()),
+        finds(s.path()),
         headed(
             "Street",
             List.of(
@@ -412,7 +410,7 @@ public final class FileCard {
         about(
             "Commit", Shortened.start(title, SettingsLoader.fileCardMessage(), line, font::width),
             null, made(commit, Card.line(room, 1)), room),
-        finds(CityMap.Tree.crown(of.tree())),
+        finds(commit.number()),
         Stream.concat(
                 headed("Tree", grew(of, today)).stream(),
                 headed(

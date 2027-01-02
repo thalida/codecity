@@ -302,11 +302,15 @@ public record CityIcons(
     }
   }
 
-  /** @param at the ground it takes up, which is a tree's whole crown or a street's road */
-  public record Find(Landmark kind, BlockRect at) {
+  /**
+   * @param of the path of the file or folder it is, the number of the commit, or empty
+   * @param at the ground it takes up, which is a tree's whole crown or a street's road
+   */
+  public record Find(Landmark kind, String of, BlockRect at) {
     static final StreamCodec<ByteBuf, Find> CODEC =
         StreamCodec.composite(
             ByteBufCodecs.idMapper(i -> Landmark.values()[i], Landmark::ordinal), Find::kind,
+            ByteBufCodecs.STRING_UTF8, Find::of,
             BASE, Find::at,
             Find::new);
   }
@@ -347,9 +351,9 @@ public record CityIcons(
         finds(level, drawing));
   }
 
-  /** What there is to find at the ground of a building or street or under the crown of a tree. */
-  List<Landmark> findsAt(BlockRect at) {
-    return finds.stream().filter(f -> f.at.equals(at)).map(Find::kind).toList();
+  /** Which landmarks a file, a folder or a commit is, by its path or number. */
+  List<Landmark> finds(String of) {
+    return finds.stream().filter(f -> f.of.equals(of)).map(Find::kind).toList();
   }
 
   private static List<Find> finds(ServerLevel level, CityDrawing drawing) {
@@ -357,17 +361,17 @@ public record CityIcons(
     Map<String, BlockRect> at = new HashMap<>();
     city.buildings().forEach(b -> at.put(b.path(), b.base()));
     city.trees().forEach(t -> at.put(t.commit(), CityMap.Tree.crown(t)));
-    drawing.streets().entrances()
-        .forEach(e -> at.put(e.street().street().path(), e.street().road()));
+    drawing.streets().entrances().forEach(e -> at.put(e.facts().path(), e.street().road()));
     List<Find> out = new ArrayList<>();
     city.facts().landmarks()
         .forEach(
-            (kind, what) -> {
+            (kind, of) -> {
               // Commits have none where no trees are shown.
-              if (at.containsKey(what)) out.add(new Find(kind, at.get(what)));
+              if (at.containsKey(of)) out.add(new Find(kind, of, at.get(of)));
             });
     if (CityWorlds.isCity(level.dimension()))
-      out.add(new Find(Landmark.PORTAL, MapRoom.wayBack(level.getServer(), city.plaza())));
+      out.add(
+          new Find(Landmark.PORTAL, "", MapRoom.wayBack(level.getServer(), city.plaza())));
     return out;
   }
 

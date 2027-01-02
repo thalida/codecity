@@ -140,7 +140,7 @@ public record Facts(
           Picks.of(
               files.values(), commits.values(), folders.values(),
               f -> nodes.get(f.path()).edits(), f -> lately.get(f.path())),
-          ends(folders, commits.values()));
+          ends(folders.values(), commits.values()));
     }
 
     private FileFacts file(FileNode f) {
@@ -227,17 +227,17 @@ public record Facts(
           .toList();
     }
 
-    private Ends ends(Map<String, FolderFacts> folders, Collection<CommitFacts> commits) {
-      List<FileNode> full = nodes.values().stream().filter(f -> !f.isEmpty()).toList();
+    private Ends ends(Collection<FolderFacts> folders, Collection<CommitFacts> commits) {
+      List<FileFacts> full = files.values().stream().filter(f -> !f.isEmpty()).toList();
       return new Ends(
-          Scale.of(full.stream().filter(f -> f.size() != null).mapToDouble(FileNode::size)),
+          Scale.of(full.stream().filter(f -> f.bytes() != null).mapToDouble(FileFacts::bytes)),
           Scale.of(
-              full.stream().filter(f -> f.lines() != null && f.lines() > 0)
+              nodes.values().stream()
+                  .filter(f -> !f.isEmpty() && f.lines() != null && f.lines() > 0)
                   .mapToDouble(FileNode::lines)),
-          Scale.of(folders.values().stream().mapToDouble(FolderFacts::inside)),
+          Scale.of(folders.stream().mapToDouble(FolderFacts::inside)),
           Scale.of(
-              folders.values().stream().filter(f -> !f.isRepo())
-                  .mapToDouble(FolderFacts::beside)),
+              folders.stream().filter(f -> !f.isRepo()).mapToDouble(FolderFacts::beside)),
           Scale.of(commits.stream().mapToDouble(CommitFacts::files)),
           Scale.of(scan.authors().stream().mapToDouble(Author::commits)));
     }

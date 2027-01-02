@@ -38,7 +38,7 @@ public final class Atlas {
   static final String NAME = "Atlas";
   private static final int LONGEST = 512;
   /** Changes with what a map has in it, as older ones would be read wrong. */
-  private static final int KEPT_AS = 0xC17E0002;
+  private static final int KEPT_AS = 0xC17E0003;
 
   /** A city in the book. @param build how often it was built again, as its picture changes then */
   public record City(int number, int build, String name) {

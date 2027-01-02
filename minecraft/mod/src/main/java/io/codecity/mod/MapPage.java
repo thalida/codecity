@@ -92,7 +92,7 @@ record MapPage(
   /** It is part of the street that starts there. */
   private int plaza() {
     return city.streets().stream()
-        .filter(s -> s.at().grow(1).overlaps(city.plaza()))
+        .filter(CityMap.Street::main)
         .findFirst()
         .map(this::color)
         .orElse(colors.paper());

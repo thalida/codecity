@@ -35,7 +35,6 @@ import net.minecraft.world.phys.Vec3;
 public final class CityTravel {
   /** How far in from the plaza's back edge players arrive, leaving room for the way back. */
   private static final double FROM_BACK = 3.5;
-  private static final float EAST = -90;
   private static final float NORTH = 180;
 
   /** Where people arrive, and which way they look. */

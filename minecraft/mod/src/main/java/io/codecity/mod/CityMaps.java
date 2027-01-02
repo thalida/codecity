@@ -5,7 +5,6 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
-import io.codecity.core.city.CityStreet;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
@@ -95,11 +94,11 @@ public final class CityMaps {
   private static CityMap draw(MinecraftServer server, CityDrawing drawing) {
     // You can walk past the land that is the city's own, and the map goes along.
     Relief relief = drawing.ground().relief((int) SettingsLoader.mapDistance());
-    Map<CityStreet, CityStreets.Entrance> streets = new HashMap<>();
-    drawing.streets().entrances().forEach(e -> streets.put(e.street().street(), e));
+    Map<String, CityStreets.Entrance> streets = new HashMap<>();
+    drawing.streets().entrances().forEach(e -> streets.put(e.facts().path(), e));
     return CityMap.of(
         drawing.city(), drawing.ground().land(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves,
-        s -> era(streets.get(s).badge()),
+        s -> era(streets.get(s.path()).badge()),
         things(server, drawing), relief);
   }
 
@@ -109,7 +108,7 @@ public final class CityMaps {
     drawing.ground().water().forEach(r -> out.add(new CityMap.Thing(Kind.WATER, r)));
     drawing.ground().falls().forEach(r -> out.add(new CityMap.Thing(Kind.FALLS, r)));
     for (CityStreets.Entrance e : drawing.streets().entrances()) {
-      BlockRect at = drawing.gates().get(e.street().street().path());
+      BlockRect at = drawing.gates().get(e.facts().path());
       if (at != null) out.add(new CityMap.Thing(Kind.GATE, at, era(e.badge())));
     }
     out.add(

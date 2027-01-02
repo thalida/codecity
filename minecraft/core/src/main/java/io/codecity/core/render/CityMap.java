@@ -5,7 +5,7 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.facts.FileFacts;
-import io.codecity.core.facts.RepoPath;
+import io.codecity.core.facts.FolderFacts;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.tree.CityTree;
 import java.util.Arrays;
@@ -31,23 +31,26 @@ public record CityMap(
   /**
    * One folder.
    *
+   * @param main whether it is the repo's own, which starts at the plaza
    * @param at its road, up to the one it leaves, so no two lie over each other
    * @param along whether it runs east to west
    * @param era the color of the era it is from
    * @param wear how worn it is, from 0 to 1
    */
-  public record Street(BlockRect at, boolean along, String name, int era, double wear) {}
+  public record Street(
+      boolean main, BlockRect at, boolean along, String name, int era, double wear) {}
 
   /**
    * One file.
    *
+   * @param path from the top of the repo
    * @param height in blocks, or 0 for an empty file, which is only ground
    * @param color its icon's
    * @param wear how worn it is, from 0 to 1
    * @param era the color of the era it is from
    */
   public record House(
-      BlockRect at, int height, int color, String icon, double wear, int era) {
+      String path, BlockRect at, int height, int color, String icon, double wear, int era) {
     public double x() {
       return (at.minX() + at.maxX()) / 2.0;
     }
@@ -112,17 +115,19 @@ public record CityMap(
         city.plaza(),
         city.streets().stream()
             .map(
-                s ->
-                    new Street(
-                        road(city, s, byPath), s.axis() == Axis.X, city.folder(s).name(),
-                        road.applyAsInt(s), city.folder(s).work().wear()))
+                s -> {
+                  FolderFacts f = city.folder(s);
+                  return new Street(
+                      f.isRepo(), road(s, f.isRepo() ? null : byPath.get(f.folder())),
+                      s.axis() == Axis.X, f.name(), road.applyAsInt(s), f.work().wear());
+                })
             .toList(),
         city.buildings().stream()
             .map(
                 b -> {
                   FileFacts f = city.file(b);
                   return new House(
-                      b.base(), f.isEmpty() ? 0 : Math.max(1, b.height()),
+                      b.path(), b.base(), f.isEmpty() ? 0 : Math.max(1, b.height()),
                       BuildingColors.ofIcon(f.color()), f.icon(), f.work().wear(),
                       era.applyAsInt(b));
                 })
@@ -132,17 +137,14 @@ public record CityMap(
         relief);
   }
 
-  private static BlockRect road(City city, CityStreet s, Map<String, CityStreet> byPath) {
-    CityStreet from = city.folder(s).isRepo() ? null : byPath.get(RepoPath.above(s.path()));
+  /** @param from the street it leaves, or null for the main one */
+  private static BlockRect road(CityStreet s, CityStreet from) {
     return from == null ? s.base() : s.base().upTo(from.base(), s.axis() == Axis.X);
   }
 
   /** Where the main street begins, at the edge of the plaza. */
   public Spot start() {
-    boolean east = streets.stream().anyMatch(s -> s.along && s.at.grow(1).overlaps(plaza));
-    return east
-        ? new Spot(plaza.maxX(), (plaza.minZ() + plaza.maxZ()) / 2.0)
-        : new Spot((plaza.minX() + plaza.maxX()) / 2.0, plaza.minZ());
+    return new Spot((plaza.minX() + plaza.maxX()) / 2.0, plaza.minZ());
   }
 
   public record Spot(double x, double z) {}

@@ -23,7 +23,7 @@ class MapViewTest {
 
   private static CityMap.Street street(String name, int minX, int minZ, int maxX, int maxZ) {
     BlockRect r = new BlockRect(minX, minZ, maxX, maxZ);
-    return new CityMap.Street(r, maxX - minX > maxZ - minZ, name, 0, 0);
+    return new CityMap.Street(false, r, maxX - minX > maxZ - minZ, name, 0, 0);
   }
 
   private static double width(String name) {

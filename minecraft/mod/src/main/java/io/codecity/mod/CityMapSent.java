@@ -25,6 +25,7 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           BlockRect::new);
   private static final StreamCodec<ByteBuf, CityMap.House> HOUSE =
       StreamCodec.composite(
+          ByteBufCodecs.STRING_UTF8, CityMap.House::path,
           RECT, CityMap.House::at,
           ByteBufCodecs.VAR_INT, CityMap.House::height,
           ByteBufCodecs.INT, CityMap.House::color,
@@ -34,6 +35,7 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           CityMap.House::new);
   private static final StreamCodec<ByteBuf, CityMap.Street> STREET =
       StreamCodec.composite(
+          ByteBufCodecs.BOOL, CityMap.Street::main,
           RECT, CityMap.Street::at,
           ByteBufCodecs.BOOL, CityMap.Street::along,
           ByteBufCodecs.STRING_UTF8, CityMap.Street::name,

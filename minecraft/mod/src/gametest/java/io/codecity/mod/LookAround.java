@@ -506,7 +506,7 @@ public final class LookAround implements FabricClientGameTest {
     CityBuilding b =
         all.stream()
             .filter(o -> !city.file(o).isEmpty())
-            .filter(o -> !here.findsAt(o.base()).isEmpty())
+            .filter(o -> !here.finds(o.path()).isEmpty())
             // Any higher and its middle is too far away for a card.
             .filter(o -> o.height() < SettingsLoader.fileCardDistance(false))
             .max(Comparator.comparingDouble(o -> room(o, all)))

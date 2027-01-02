@@ -18,6 +18,7 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.Map;
 import net.minecraft.server.MinecraftServer;
 
@@ -52,7 +53,10 @@ final class TestCities {
         JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
             .getAsJsonObject()
             .getAsJsonObject("manifest");
-    date(manifest.getAsJsonObject("tree"), 0);
+    JsonObject tree = manifest.getAsJsonObject("tree");
+    date(tree, 0);
+    // As new as its newest file, or a city of one file would be a ruin.
+    if (!manifest.has("scanned_at")) manifest.addProperty("scanned_at", newest(tree));
     if (!manifest.has("commits")) manifest.add("commits", commits());
     return manifest.toString();
   }
@@ -84,6 +88,14 @@ final class TestCities {
       return;
     }
     item.getAsJsonArray("children").forEach(c -> date(c.getAsJsonObject(), own));
+  }
+
+  private static String newest(JsonObject item) {
+    if (!item.has("children")) return item.get("modified").getAsString();
+    return item.getAsJsonArray("children").asList().stream()
+        .map(c -> newest(c.getAsJsonObject()))
+        .max(Comparator.naturalOrder())
+        .orElseThrow();
   }
 
   static CityStore.Entry save(MinecraftServer server, String repo, String parityCase) {

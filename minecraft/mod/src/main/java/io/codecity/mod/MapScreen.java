@@ -9,7 +9,6 @@ import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.MapView;
-import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -48,6 +47,7 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 final class MapScreen extends Screen {
   private static final String KEY = "key.codecity.map";
+  private static final String FILE = "File";
   private static final int AWAY = 8;
   /** How wide the letter with the arrow and a drawn face are. */
   private static final int ARROW = 8;
@@ -270,8 +270,7 @@ final class MapScreen extends Screen {
 
   /** Whether the mouse is on a building. */
   boolean onFile() {
-    CityMap city = city();
-    return on != null && city != null && city.houses().stream().anyMatch(h -> h.at().equals(on.at));
+    return on != null && on.kind.equals(FILE);
   }
 
   /** Whether the mouse is on a tree. */
@@ -304,16 +303,16 @@ final class MapScreen extends Screen {
               m.x - m.wide / 2, m.y - m.wide * Card.Mark.PIN_HIGH, m.x + m.wide / 2, m.y);
       if (away(on, atX, atY) > 0) continue;
       BlockRect at = m.find.at();
-      for (CityIcons.Street s : icons.streets())
-        if (s.road().equals(at)) return street(icons, s, at, List.of(on));
       if (m.find.kind() == Landmark.PORTAL)
         return new Place(
             "Portal", icons.sign().name(), List.of(), List.of(), at, null, List.of(on));
+      for (CityIcons.Street s : icons.streets())
+        if (s.path().equals(m.find.of())) return street(icons, s, at, List.of(on));
       return Allays.trees().stream()
-          .filter(t -> CityMap.Tree.crown(t.tree()).equals(at))
+          .filter(t -> t.commit().number().equals(m.find.of()))
           .findFirst()
           .map(t -> tree(icons, t, on))
-          .orElseGet(() -> file(icons, at, on));
+          .orElseGet(() -> file(icons, m.find.of(), at, on));
     }
     double tall = SettingsLoader.mapTallness();
     Place best = null;
@@ -327,7 +326,7 @@ final class MapScreen extends Screen {
       house = h;
       least = away;
     }
-    if (house != null) best = file(icons, house.at(), roof(view, house, tall));
+    if (house != null) best = file(icons, house.path(), house.at(), roof(view, house, tall));
     CityForest.Standing tree = null;
     for (CityForest.Standing s : Allays.trees()) {
       double away = away(box(view, CityMap.Tree.crown(s.tree()), 0), atX, atY);
@@ -352,22 +351,22 @@ final class MapScreen extends Screen {
     return box(view, h.at(), MapPage.lean(h, tall, view));
   }
 
-  private static Place file(CityIcons icons, BlockRect at, MapView.Box on) {
+  private static Place file(CityIcons icons, String path, BlockRect at, MapView.Box on) {
     CityIcons.Icon of =
-        icons.icons().stream().filter(i -> i.base().equals(at)).findFirst().orElse(null);
-    if (of == null) return new Place("File", "", List.of(), List.of(), at, null, List.of(on));
+        icons.icons().stream().filter(i -> i.facts().path().equals(path)).findFirst().orElse(null);
+    if (of == null) return new Place(FILE, "", List.of(), List.of(), at, null, List.of(on));
     List<String> says = new ArrayList<>(List.of(Says.place(of.facts().folder())));
     String left = Says.untouched(of.facts().work(), icons.today(), "");
     if (left != null)
       says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
-    return new Place("File", of.facts().name(), says, icons.findsAt(at), at, null, List.of(on));
+    return new Place(FILE, of.facts().name(), says, icons.finds(path), at, null, List.of(on));
   }
 
   /** @param at the part of it that the mouse is on */
   private static Place street(
       CityIcons icons, CityIcons.Street s, BlockRect at, List<MapView.Box> on) {
     List<String> says = s.isMain() ? List.of() : List.of(Says.place(s.facts().folder()));
-    return new Place(s.kind(), s.name(), says, icons.findsAt(s.road()), at, null, on);
+    return new Place(s.kind(), s.name(), says, icons.finds(s.path()), at, null, on);
   }
 
   private Place tree(CityIcons icons, CityForest.Standing of, MapView.Box on) {
@@ -376,7 +375,7 @@ final class MapScreen extends Screen {
     String name = font.plainSubstrByWidth(commit.subject(), LONGEST);
     if (!name.equals(commit.subject())) name = name.strip() + "...";
     return new Place(
-        "Commit", name, FileCard.made(commit, LONGEST), icons.findsAt(at), at,
+        "Commit", name, FileCard.made(commit, LONGEST), icons.finds(commit.number()), at,
         new MapTravel.Go(of.tree().x(), of.tree().z()), List.of(on));
   }
 
@@ -410,7 +409,7 @@ final class MapScreen extends Screen {
     List<Mark> out = new ArrayList<>();
     for (CityIcons.Find f : icons.finds()) {
       // What is more than one of them has one pin, and says all it is.
-      if (out.stream().anyMatch(m -> m.find.at().equals(f.at()))) continue;
+      if (out.stream().anyMatch(m -> m.find.of().equals(f.of()))) continue;
       double x = view.x((f.at().minX() + f.at().maxX()) / 2.0);
       double y = view.y((f.at().minZ() + f.at().maxZ()) / 2.0);
       if (Math.min(x, y) >= 0 && Math.max(x, y) <= MapDrawer.SIZE)
