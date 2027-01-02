@@ -107,7 +107,7 @@ Every block goes **new, then worn, then gone**. How worn the thing is says how f
 | How much is in it  | one of five widths                                           | the formula. A folder holds more than any in it, so its street is never narrower                                                                                                                  | Yours, 2027-01-02           |
 | The styles in it   | the style of the street                                      | the most common one. In a tie, the newer                                                                                                                                                          | Yours, 2027-01-02           |
 | The wear in it     | how worn the street is                                       | the average, without the quarter that is least worn and the quarter that is most worn                                                                                                             | Yours                       |
-| How many buildings | how high its gate is                                         | the formula. Every width of street in a style starts low, just high enough to walk through (5 to 8 blocks), and wide streets get higher ones than lanes. Today each width has a lowest of its own | Yours, 2027-01-02. To build |
+| How many buildings | how high its gate is                                         | the formula. Every width of street in a style starts low, just high enough to walk through (5 to 9 blocks), and wide streets get higher ones than lanes. Today each width has a lowest of its own | Yours, 2027-01-02. To build |
 | No files in it     | the style and the wear of the street it leaves               | its card says they are unknown                                                                                                                                                                    | Mine                        |
 | It is the root     | the main street, its fixed gate, the gem and the repo's name |                                                                                                                                                                                                   | Yours                       |
 
@@ -175,7 +175,7 @@ These are yours from before this page, but for what is marked as mine.
 - **Everything built stands for something in the code.** Only lights and small things beside a street are free, as long as the
   street can be walked. No trees on plots or in streets, as a tree is a commit.
 - **Aetherpunk is magic, not computers.** A building like a server rack makes no sense in it, or in a magical world (Yours,
-  2027-01-02. To build: two of its buildings, the slim towers, are still drawn as racks).
+  2027-01-02. To build: `towers`, `towers_slim`, `blade` and `vine_wall` still look like one and get redrawn).
 - **Only Minecraft's own blocks.**
 - **The file's color** is on the walls of every building in one of 11 colors, and on its glass, easy to see new and worn.
 - **You never see inside.** Behind the glass is light and then black, and windows are never boarded up.
